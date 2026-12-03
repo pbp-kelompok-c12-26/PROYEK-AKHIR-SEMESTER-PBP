@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/items_for_swap_screen.dart';
+import 'screens/login.dart';
 import 'screens/outfit_calendar_screen.dart';
 import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
@@ -18,25 +21,51 @@ class SwapDrobeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     const plum = Color(0xFF8C3F5B);
 
-    return MaterialApp(
-      title: 'SwapDrobe',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: plum),
-        scaffoldBackgroundColor: const Color(0xFFFFFAFC),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFFFAFC),
-          foregroundColor: Color(0xFF34252B),
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
+    // Satu CookieRequest untuk seluruh aplikasi (pola Tutorial 8):
+    // menyimpan cookie sesi Django supaya semua modul memakai login yang sama.
+    return Provider(
+      create: (_) => CookieRequest(),
+      child: MaterialApp(
+        title: 'SwapDrobe',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: plum),
+          scaffoldBackgroundColor: const Color(0xFFFFFAFC),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFFFFFAFC),
+            foregroundColor: Color(0xFF34252B),
+            elevation: 0,
+            surfaceTintColor: Colors.transparent,
+          ),
+          navigationBarTheme: const NavigationBarThemeData(
+            backgroundColor: Color(0xFFFFFAFC),
+            indicatorColor: Color(0xFFF2DCE5),
+          ),
         ),
-        navigationBarTheme: const NavigationBarThemeData(
-          backgroundColor: Color(0xFFFFFAFC),
-          indicatorColor: Color(0xFFF2DCE5),
-        ),
+        home: const AuthGate(),
       ),
-      home: const AppShell(),
+    );
+  }
+}
+
+/// Halaman awal: AppShell kalau sesi login tersimpan, selain itu halaman Login.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final request = context.read<CookieRequest>();
+    return FutureBuilder<void>(
+      future: request.init(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return request.loggedIn ? const AppShell() : const LoginPage();
+      },
     );
   }
 }
@@ -60,11 +89,8 @@ class _AppShellState extends State<AppShell> {
   ];
 
   void _openAccount() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const AccountScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
   }
 
   @override
@@ -103,10 +129,7 @@ class _AppShellState extends State<AppShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
