@@ -78,7 +78,8 @@ void main() {
 
     await tester.tap(find.text('Kalender'));
     await tester.pumpAndSettle();
-    expect(find.text('Jadwal outfit akan tampil di sini'), findsOneWidget);
+    // Modul Outfit Calendar: tanpa backend, tampil pesan gagal muat.
+    expect(find.text('Kalender belum bisa dimuat'), findsOneWidget);
 
     await tester.tap(find.text('Item Swap'));
     await tester.pumpAndSettle();
