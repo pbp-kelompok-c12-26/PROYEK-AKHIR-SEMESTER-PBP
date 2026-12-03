@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wajib untuk APK release: aplikasi mengakses backend Django (PWS) lewat internet -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="swapdrobe_mobile"
         android:name="${applicationName}"
