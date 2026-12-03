@@ -71,7 +71,10 @@ void main() {
 
     await tester.tap(find.text('Lemari'));
     await tester.pumpAndSettle();
-    expect(find.text('Lemari digitalmu akan tampil di sini'), findsOneWidget);
+    // Modul Digital Wardrobe: tanpa backend (HTTP di test selalu 400) halaman
+    // tetap tampil dengan hero dan pesan gagal muat + tombol Coba lagi.
+    expect(find.text('Lemari Digital Saya'), findsOneWidget);
+    expect(find.text('Lemari belum bisa dimuat'), findsOneWidget);
 
     await tester.tap(find.text('Kalender'));
     await tester.pumpAndSettle();
