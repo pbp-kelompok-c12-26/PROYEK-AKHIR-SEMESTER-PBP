@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>SwapDrobe memakai kamera untuk memotret pakaian yang ingin kamu simpan di Lemari Digital.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SwapDrobe membuka galeri untuk memilih foto pakaian yang ingin kamu simpan di Lemari Digital.</string>
 </dict>
 </plist>
