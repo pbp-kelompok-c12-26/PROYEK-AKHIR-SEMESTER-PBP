@@ -12,7 +12,7 @@ Aplikasi mobile dibuat dengan Flutter dan dirancang untuk menggunakan web servic
 
 - **Repositori aplikasi Flutter**: [PROYEK-AKHIR-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP)
 - **Website PWS / layanan backend**: [stephanie-revalina-swapdrobe.pws.cs.ui.ac.id](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
-- **Desain Figma SwapDrobe**: [Figma Low-Fi Design SwapDrobe](https://www.figma.com/design/EC91kdm0tnJODFQhxwIQul/Prototype-Web-PBP?node-id=0-1&p=f&t=eQtZICktQfXXkBwX-0) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
+- **Desain Figma SwapDrobe**: [Figma Mobile Design SwapDrobe](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
 - **APK**: akan ditambahkan setelah Checkpoint 1.
 
 ## Anggota Kelompok
@@ -101,8 +101,87 @@ Alur data:
 
 Setelah integrasi selesai, perubahan data dari website maupun aplikasi mobile akan tersimpan pada backend yang sama. Setiap modul akan mengakses endpoint sesuai kontrak API DRF pada proyek PWS; Flutter tidak mengakses database secara langsung.
 
+## Modul Digital Wardrobe (Mobile)
+
+Modul Lemari di aplikasi mobile adalah versi Flutter dari halaman Digital Wardrobe di website. Aturan bisnis, teks, dan desainnya mengikuti website; perbedaannya hanya pada platform. Semua data diambil dari API DRF yang sama, jadi perubahan dari aplikasi langsung terlihat di website dan sebaliknya.
+
+### Fitur
+
+- **Lemari Digital Saya**: statistik jumlah pakaian, outfit, dan pakaian yang tersedia untuk swap; tab Koleksi Pakaian dan Koleksi Outfit.
+- **Koleksi Pakaian**: filter *Semua pakaian* / *Jarang dipakai* (lebih dari 90 hari tidak dipakai), pencarian nama atau deskripsi dengan *debounce* 350 ms, filter kategori, urutan Terbaru / Terlama / Nama A–Z, dan tombol *Muat lebih banyak* (12 kartu per halaman).
+- **Tambah dan edit pakaian**: foto dari kamera atau galeri (JPG/PNG, maksimal 5 MB), ukuran XS–XXL atau ukuran sepatu EU 20–50, gender, kondisi, warna, dan deskripsi. Pesan validasi sama dengan form Django.
+- **Hapus pakaian**: pakaian yang pernah dipakai di outfit atau Kalender Outfit diarsipkan (*soft delete*) dan tetap tampil di sana dengan status *Sudah dihapus dari lemari*; pakaian lain dihapus permanen.
+- **Hapus banyak**: tekan lama kartu atau tombol *Pilih*, lalu *Pilih semua* / *Hapus terpilih* (maksimal 50).
+- **Pakaian terkunci**: pakaian yang dipakai swap request Pending/Awaiting tidak bisa diedit, dihapus, atau dipilih.
+- **Koleksi Outfit**: kolase 1–5 foto, label status pakaian (*Sedang ditawarkan*, *Sudah dihapus dari lemari*, *Pakaian tidak tersedia*), tambah/edit outfit berisi 1–5 pakaian, dan tombol *Pakai untuk Outfit* dari detail pakaian.
+- **Hapus outfit**: peringatan jumlah jadwal mendatang di Kalender Outfit yang ikut terhapus dan riwayat yang tetap tersimpan.
+- **Pengalaman mobile**: *pull-to-refresh*, geser kiri/kanan untuk pindah tab, cubit untuk memperbesar foto, cache offline (isi lemari dan foto tetap tampil tanpa internet), dan *optimistic UI* (kartu langsung memudar saat dihapus sebelum server menjawab).
+- **Responsif**: grid 1 kolom di HP kecil, 2 kolom mulai lebar 480 px, dan 4 kolom mulai 1024 px, sama dengan breakpoint website.
+
+### Struktur kode
+
+```
+lib/digital_wardrobe/
+├── models/          # ClothingItem, Outfit, pilihan (choices), WardrobeContext
+├── logic/           # aturan bisnis murni: filter, status, validasi, kolase
+├── data/            # WardrobeApi (HTTP + sesi + CSRF), repository, cache offline
+├── state/           # WardrobeProvider (Provider + ChangeNotifier)
+├── widgets/         # kartu, dialog, tombol hologram, komponen form
+├── screens/         # Lemari, detail pakaian/outfit, form pakaian/outfit
+├── wardrobe_routes.dart
+└── wardrobe_theme.dart   # warna, gradasi, dan ukuran dari CSS website
+lib/screens/wardrobe_screen.dart   # tab Lemari di AppShell
+test/digital_wardrobe/             # unit, repository, provider, dan widget test
+```
+
+Alur data: widget → `WardrobeProvider` → `WardrobeRepository` → `WardrobeApi` → endpoint DRF. Aturan bisnis yang dipakai tampilan dikumpulkan di `logic/wardrobe_logic.dart` supaya mudah dibandingkan dengan `views.py` dan `forms.py`.
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| --- | --- | --- |
+| GET, POST | `/api/digital-wardrobe/items/` | Daftar dan tambah pakaian (multipart, dengan foto) |
+| GET, PATCH, DELETE | `/api/digital-wardrobe/items/<id>/` | Detail, edit, dan hapus pakaian |
+| POST | `/api/digital-wardrobe/items/bulk-delete/` | Hapus banyak pakaian |
+| GET, POST | `/api/digital-wardrobe/outfits/` | Daftar dan tambah outfit |
+| PATCH, DELETE | `/api/digital-wardrobe/outfits/<id>/` | Edit dan hapus outfit |
+| GET | `/api/swap-requests/`, `/api/items-for-swap/mine/`, `/api/outfit-calendar/schedules/` | Hanya dibaca, untuk status terkunci, ditawarkan, sudah di-swap, dan jumlah jadwal |
+
+### Catatan teknis
+
+- **Sesi dan CSRF**: API memakai `SessionAuthentication`, sehingga POST/PATCH/DELETE wajib membawa header `X-CSRFToken`; di HTTPS Django juga memeriksa header `Referer`. `pbp_django_auth` tidak mengirim keduanya dan tidak punya PATCH/DELETE/multipart, jadi modul ini memakai `WardrobeApi` yang mengambil cookie sesi dari `CookieRequest` (login yang sama) lalu menambahkan kedua header tersebut. Backend tidak diubah.
+- **Data lintas modul**: serializer Digital Wardrobe tidak memuat status terkunci, ditawarkan, sudah di-swap, dan jumlah jadwal yang dihitung `views.py` di website. Aplikasi menyusunnya dari endpoint baca modul lain. Kalau swap request sudah disembunyikan oleh user, pakaian yang sudah di-swap bisa tampil sebagai *Sudah dihapus dari lemari*.
+- **Tanggal**: ditampilkan dalam UTC karena `TIME_ZONE` server adalah UTC, sehingga sama dengan website.
+- **Platform**: dibuat untuk APK Android. Di Flutter Web, simpan dan hapus ke PWS tidak berjalan karena cookie CSRF berada di domain lain.
+
+### Menjalankan test modul
+
+```
+flutter test test/digital_wardrobe
+```
+
 ## Teknologi
 
 - **Mobile**: Flutter
 - **Backend dan web service**: Django REST Framework pada proyek Django PWS SwapDrobe
 - **Website/backend PWS**: [SwapDrobe PWS](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
+
+## Pengungkapan Penggunaan AI — Modul Digital Wardrobe (Mobile)
+
+### Alat dan tujuan
+
+- **Alat**: Claude (Anthropic), dipakai sebagai asisten pemrograman.
+- **Tujuan**: mengubah modul Digital Wardrobe dari website Django menjadi aplikasi Flutter dengan logika dan desain yang sama, menulis test, dan menyusun rencana commit.
+
+### Strategi prompt
+
+- AI diberi akses baca ke repositori website (PROJECT_TK_PBP) dan repositori Flutter ini, serta rubrik penilaian, dengan instruksi bahwa logika dan desain harus sama persis dengan website dan hanya repositori Flutter yang boleh diubah.
+- AI diminta membaca kode sumber yang menjadi acuan (`models.py`, `forms.py`, `views.py`, `serializers.py`, `api_views.py`, template, dan CSS), menjalankan website secara lokal untuk mengambil screenshot sebagai acuan desain, lalu menuliskan rujukan ke kode asal di komentar setiap aturan bisnis.
+- Setiap perubahan tidak di-commit oleh AI; penanggung jawab modul meninjau dan melakukan commit sendiri.
+
+### Keterbatasan AI dan perbaikan manual
+
+- **AI tidak bisa menjalankan Flutter** di lingkungannya. Pemeriksaan yang dilakukan AI terbatas pada cek sintaks Dart, pencocokan nama parameter dan import, serta uji alur request langsung ke server Django lokal (termasuk pemeriksaan CSRF dan `Referer` di HTTPS). `flutter analyze`, `flutter test`, dan uji aplikasi di perangkat dijalankan manual oleh penanggung jawab modul.
+- **Hasil pemeriksaan manual pertama**: `flutter test` menemukan 1 test gagal (*null check* pada test refresh yang basi) karena kesalahan di kode test buatan AI; `flutter analyze` menemukan 5 info gaya penulisan (tanda `<id>` di komentar dokumentasi dan sintaks *null-aware element*). Semuanya diperbaiki sebelum di-commit.
+- **Asumsi yang perlu diperhatikan**: status *Pakaian tidak tersedia* disimpulkan dari daftar swap request yang masih terlihat oleh user, karena API tidak menyediakan status ini secara langsung (lihat Catatan teknis).
+- **Keputusan manusia**: filter default `color`/`gender` yang ada di `views.py` lokal (sisa latihan, belum di-commit) sengaja tidak diikuti; font Poppins diterapkan ke seluruh aplikasi mengikuti website.
