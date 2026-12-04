@@ -7,13 +7,18 @@ import 'fixtures.dart';
 void main() {
   group('SwapRequest.fromJson', () {
     test('membaca field utama, label pakaian, dan profil', () {
-      final s = SwapRequest.fromJson(swapJson(id: 7, role: 'requester', unread: 2));
+      final s = SwapRequest.fromJson(
+        swapJson(id: 7, role: 'requester', unread: 2),
+      );
       expect(s.code, 'SR-0007');
       expect(s.isRequester, isTrue);
       expect(s.other.username, 'zahran');
       expect(s.other.displayName, 'Zahran');
       expect(s.unreadCount, 2);
-      expect(s.requestedItem!.overviewMeta, 'Atasan · M · Good · Netral · Unisex');
+      expect(
+        s.requestedItem!.overviewMeta,
+        'Atasan · M · Good · Netral · Unisex',
+      );
       expect(s.offeredItem!.formMeta, 'Bawahan · L · Like New');
       // Fallback aturan model kalau server belum mengirim can_edit dkk.
       expect(s.canEdit, isTrue);
@@ -75,15 +80,24 @@ void main() {
         deleteConfirmText(swap(id: 1, role: 'requester')),
         'Ajuan ini akan dihapus untuk kamu dan penerima.',
       );
-      expect(deleteButtonLabel(swap(id: 1, role: 'requester')), 'Batalkan request');
+      expect(
+        deleteButtonLabel(swap(id: 1, role: 'requester')),
+        'Batalkan request',
+      );
       expect(deleteButtonLabel(swap(id: 1)), 'Hapus dari daftarku');
       expect(bulkDeleteMessage(2), '2 swap request diproses sesuai statusnya.');
     });
 
     test('showConfirmations hanya untuk status yang relevan', () {
       expect(showConfirmations(swap(id: 1)), isFalse);
-      expect(showConfirmations(swap(id: 1, status: SwapStatus.awaiting)), isTrue);
-      expect(showConfirmations(swap(id: 1, status: SwapStatus.rejected)), isFalse);
+      expect(
+        showConfirmations(swap(id: 1, status: SwapStatus.awaiting)),
+        isTrue,
+      );
+      expect(
+        showConfirmations(swap(id: 1, status: SwapStatus.rejected)),
+        isFalse,
+      );
     });
   });
 }

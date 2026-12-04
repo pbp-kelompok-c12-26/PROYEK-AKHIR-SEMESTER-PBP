@@ -20,7 +20,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
     with SingleTickerProviderStateMixin {
   static const Color primary = Color(0xFF191F63);
   static const Color background = Color(0xFFF7F5F1);
-  
+
   static const Color darkText = Color(0xFF29263D);
   static const Color borderColor = Color(0xFFE9DFE8);
 
@@ -126,9 +126,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
         );
       });
     } else if (sortBy == 'Nama A-Z') {
-      result.sort(
-        (a, b) => a.clothingItem.name.compareTo(b.clothingItem.name),
-      );
+      result.sort((a, b) => a.clothingItem.name.compareTo(b.clothingItem.name));
     } else {
       result.sort((a, b) {
         return (b.postedAt ?? DateTime(2000)).compareTo(
@@ -161,17 +159,11 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFFD66F9A),
-            Color(0xFFC36FAD),
-            Color(0xFFA69AE8),
-          ],
+          colors: [Color(0xFFD66F9A), Color(0xFFC36FAD), Color(0xFFA69AE8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(25),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(25)),
       ),
       child: SafeArea(
         bottom: false,
@@ -180,11 +172,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
           children: [
             const Row(
               children: [
-                Icon(
-                  Icons.checkroom,
-                  color: Colors.white,
-                  size: 28,
-                ),
+                Icon(Icons.checkroom, color: Colors.white, size: 28),
                 SizedBox(width: 10),
                 Text(
                   'Item untuk Swap',
@@ -233,9 +221,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.17),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.25),
-          ),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
         ),
         child: Row(
           children: [
@@ -254,10 +240,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                 ),
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
                 ),
               ],
             ),
@@ -286,10 +269,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
         dividerColor: Colors.transparent,
         labelColor: Colors.white,
         unselectedLabelColor: primary,
-        labelStyle: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 13,
-        ),
+        labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         tabs: const [
           Tab(text: 'Item Swap Aktif'),
           Tab(text: 'Swap Selesai'),
@@ -301,9 +281,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
   // BODY
   Widget _buildBody() {
     if (isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: primary),
-      );
+      return const Center(child: CircularProgressIndicator(color: primary));
     }
 
     if (errorMessage != null) {
@@ -319,10 +297,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
     );
   }
 
-  Widget _buildListingTab(
-    List<ItemForSwap> items,
-    bool isActiveTab,
-  ) {
+  Widget _buildListingTab(List<ItemForSwap> items, bool isActiveTab) {
     final filtered = filteredItems(items);
 
     return RefreshIndicator(
@@ -410,10 +385,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(
-                color: primary,
-                width: 1.5,
-              ),
+              borderSide: const BorderSide(color: primary, width: 1.5),
             ),
           ),
         ),
@@ -443,18 +415,9 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                   ),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'Terbaru',
-                    child: Text('Terbaru'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Terlama',
-                    child: Text('Terlama'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Nama A-Z',
-                    child: Text('Nama A-Z'),
-                  ),
+                  DropdownMenuItem(value: 'Terbaru', child: Text('Terbaru')),
+                  DropdownMenuItem(value: 'Terlama', child: Text('Terlama')),
+                  DropdownMenuItem(value: 'Nama A-Z', child: Text('Nama A-Z')),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -507,11 +470,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                       )
                     : _imagePlaceholder(),
               ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: _buildStatus(isAvailable),
-              ),
+              Positioned(top: 12, left: 12, child: _buildStatus(isAvailable)),
             ],
           ),
           Padding(
@@ -530,10 +489,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                 const SizedBox(height: 7),
                 Text(
                   '${clothing.categoryLabel}  •  ${clothing.sizeLabel}',
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.black54, fontSize: 13),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -557,11 +513,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.people_outline,
-                      size: 18,
-                      color: primary,
-                    ),
+                    const Icon(Icons.people_outline, size: 18, color: primary),
                     const SizedBox(width: 6),
                     Text(
                       '${item.requestCount} permintaan',
@@ -584,10 +536,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _showItemDetails(item),
-                        icon: const Icon(
-                          Icons.visibility_outlined,
-                          size: 17,
-                        ),
+                        icon: const Icon(Icons.visibility_outlined, size: 17),
                         label: const Text('Detail'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: primary,
@@ -604,10 +553,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                       Expanded(
                         child: ElevatedButton.icon(
                           onPressed: () => openEditPage(item),
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            size: 17,
-                          ),
+                          icon: const Icon(Icons.edit_outlined, size: 17),
                           label: const Text('Edit'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primary,
@@ -634,22 +580,15 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
   // STATUS
   Widget _buildStatus(bool available) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: available
-            ? const Color(0xFFE5F5EA)
-            : const Color(0xFFFFEEDC),
+        color: available ? const Color(0xFFE5F5EA) : const Color(0xFFFFEEDC),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         available ? 'Tersedia' : 'Sudah Ditukar',
         style: TextStyle(
-          color: available
-              ? const Color(0xFF247443)
-              : Colors.deepOrange,
+          color: available ? const Color(0xFF247443) : Colors.deepOrange,
           fontWeight: FontWeight.bold,
           fontSize: 11,
         ),
@@ -664,11 +603,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
       width: double.infinity,
       color: const Color(0xFFF1EAF0),
       child: const Center(
-        child: Icon(
-          Icons.checkroom_outlined,
-          size: 55,
-          color: primary,
-        ),
+        child: Icon(Icons.checkroom_outlined, size: 55, color: primary),
       ),
     );
   }
@@ -677,10 +612,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
   Widget _buildEmptyState(bool active) {
     return Container(
       margin: const EdgeInsets.only(top: 20),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 22,
-        vertical: 35,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 35),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -702,9 +634,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
           ),
           const SizedBox(height: 17),
           Text(
-            active
-                ? 'Belum Ada Item Swap Aktif'
-                : 'Belum Ada Swap Selesai',
+            active ? 'Belum Ada Item Swap Aktif' : 'Belum Ada Swap Selesai',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 17,
@@ -718,10 +648,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                 ? 'Tambahkan pakaian dari Digital Wardrobe untuk mulai bertukar.'
                 : 'Pakaian yang sudah berhasil ditukar akan muncul di sini.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.black54,
-              height: 1.5,
-            ),
+            style: const TextStyle(color: Colors.black54, height: 1.5),
           ),
           if (active) ...[
             const SizedBox(height: 18),
@@ -753,9 +680,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(24),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -811,15 +736,10 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
                 _detailRow('Lokasi', item.meetingLocation),
                 _detailRow('Tempat bertemu', item.meetingPlace),
                 _detailRow('Alasan/deskripsi', item.reason),
-                _detailRow(
-                  'Jumlah permintaan',
-                  '${item.requestCount}',
-                ),
+                _detailRow('Jumlah permintaan', '${item.requestCount}'),
                 _detailRow(
                   'Status',
-                  item.status == 'available'
-                      ? 'Tersedia'
-                      : 'Sudah Ditukar',
+                  item.status == 'available' ? 'Tersedia' : 'Sudah Ditukar',
                 ),
               ],
             ),
@@ -837,10 +757,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
         children: [
           SizedBox(
             width: 125,
-            child: Text(
-              label,
-              style: const TextStyle(color: Colors.black54),
-            ),
+            child: Text(label, style: const TextStyle(color: Colors.black54)),
           ),
           const Text(':  '),
           Expanded(
@@ -866,21 +783,14 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 48,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 48),
             const SizedBox(height: 12),
             const Text(
               'Gagal mengambil data Item Swap',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
-              errorMessage!,
-              textAlign: TextAlign.center,
-            ),
+            Text(errorMessage!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: fetchListings,

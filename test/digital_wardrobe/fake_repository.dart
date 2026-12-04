@@ -42,7 +42,9 @@ class FakeRepository extends WardrobeRepository {
 
   @override
   Future<BulkDeleteResult> bulkDelete(Iterable<int> ids) async {
-    final removed = ids.where((id) => !contextData.lockedItemIds.contains(id)).toList();
+    final removed = ids
+        .where((id) => !contextData.lockedItemIds.contains(id))
+        .toList();
     itemsData = itemsData.where((item) => !removed.contains(item.id)).toList();
     return BulkDeleteResult(
       removed: removed,

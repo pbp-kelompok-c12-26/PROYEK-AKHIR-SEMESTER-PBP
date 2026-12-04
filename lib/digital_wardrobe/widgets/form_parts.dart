@@ -44,7 +44,9 @@ class WardrobeFormShell extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   gradient: WdGradients.modal,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
                   boxShadow: WdShadows.dialog,
                 ),
                 child: Column(
@@ -56,13 +58,21 @@ class WardrobeFormShell extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              style: WdText.title.copyWith(fontSize: 20, height: 28 / 20),
+                              style: WdText.title.copyWith(
+                                fontSize: 20,
+                                height: 28 / 20,
+                              ),
                             ),
                           ),
                           IconButton(
                             tooltip: 'Tutup',
-                            onPressed: submitting ? null : () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.close_rounded, color: WdColors.navy),
+                            onPressed: submitting
+                                ? null
+                                : () => Navigator.of(context).maybePop(),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: WdColors.navy,
+                            ),
                           ),
                         ],
                       ),
@@ -70,7 +80,8 @@ class WardrobeFormShell extends StatelessWidget {
                     Expanded(
                       child: ListView(
                         controller: scrollController,
-                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         children: [
                           AnimatedSize(
@@ -90,7 +101,9 @@ class WardrobeFormShell extends StatelessWidget {
                                     ),
                                     child: Text(
                                       alert!,
-                                      style: WdText.body.copyWith(color: WdColors.berry),
+                                      style: WdText.body.copyWith(
+                                        color: WdColors.berry,
+                                      ),
                                     ),
                                   ),
                           ),
@@ -162,7 +175,10 @@ class LabeledField extends StatelessWidget {
             children: [
               TextSpan(text: label),
               if (required)
-                const TextSpan(text: ' *', style: TextStyle(color: WdColors.berry)),
+                const TextSpan(
+                  text: ' *',
+                  style: TextStyle(color: WdColors.berry),
+                ),
             ],
           ),
           style: WdText.label,
@@ -246,13 +262,20 @@ class FormSelect extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(12),
           dropdownColor: WdColors.white,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: WdColors.navy),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: WdColors.navy,
+          ),
           style: WdText.body.copyWith(color: WdColors.navy),
           items: [
             for (final entry in options.entries)
               DropdownMenuItem(
                 value: entry.key,
-                child: Text(entry.value, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  entry.value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (selected) {

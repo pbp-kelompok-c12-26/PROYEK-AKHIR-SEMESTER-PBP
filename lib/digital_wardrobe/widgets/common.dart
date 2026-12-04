@@ -112,7 +112,11 @@ class BackLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.chevron_left_rounded, size: 18, color: WdColors.slate),
+              const Icon(
+                Icons.chevron_left_rounded,
+                size: 18,
+                color: WdColors.slate,
+              ),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -147,7 +151,11 @@ class InfoBanner extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.info_outline_rounded, size: 18, color: WdColors.plum),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 18,
+              color: WdColors.plum,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -174,7 +182,11 @@ class InfoBanner extends StatelessWidget {
 
 /// Ikon gantungan baju + panah tukar dari website (SVG di wd-empty__icon).
 class HangerSwapIcon extends StatelessWidget {
-  const HangerSwapIcon({this.size = 40, this.color = WdColors.white, super.key});
+  const HangerSwapIcon({
+    this.size = 40,
+    this.color = WdColors.white,
+    super.key,
+  });
 
   final double size;
   final Color color;
@@ -370,7 +382,11 @@ class OfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, size: 18, color: Color(0xFF9A5A24)),
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 18,
+            color: Color(0xFF9A5A24),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -396,7 +412,11 @@ class OfflineBanner extends StatelessWidget {
 
 /// Gagal memuat & belum ada data sama sekali.
 class LoadErrorState extends StatelessWidget {
-  const LoadErrorState({required this.message, required this.onRetry, super.key});
+  const LoadErrorState({
+    required this.message,
+    required this.onRetry,
+    super.key,
+  });
 
   final String message;
   final VoidCallback onRetry;

@@ -129,7 +129,10 @@ Future<bool> showBulkDeleteDialog(
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F5FB),
                   borderRadius: BorderRadius.circular(14),
@@ -139,7 +142,10 @@ Future<bool> showBulkDeleteDialog(
                 ),
                 child: Text(
                   effect,
-                  style: WdText.small.copyWith(fontSize: 12.5, height: 20 / 12.5),
+                  style: WdText.small.copyWith(
+                    fontSize: 12.5,
+                    height: 20 / 12.5,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),

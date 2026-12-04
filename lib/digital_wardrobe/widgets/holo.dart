@@ -18,7 +18,10 @@ class HoloBackground extends StatelessWidget {
           Positioned(
             left: -64,
             top: -96,
-            child: _Glow(size: 288, color: Colors.white.withValues(alpha: 0.25)),
+            child: _Glow(
+              size: 288,
+              color: Colors.white.withValues(alpha: 0.25),
+            ),
           ),
           Positioned(
             right: 40,
@@ -257,9 +260,7 @@ class CardPillButton extends StatelessWidget {
     } else {
       background = Colors.transparent;
       foreground = enabled ? WdColors.navy : WdColors.slate;
-      border = Border.all(
-        color: WdColors.navyAlpha(enabled ? 0.25 : 0.1),
-      );
+      border = Border.all(color: WdColors.navyAlpha(enabled ? 0.25 : 0.1));
     }
     return Material(
       color: Colors.transparent,
@@ -345,9 +346,7 @@ class WdButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(8),
-            border: outline
-                ? Border.all(color: WdColors.navyAlpha(0.2))
-                : null,
+            border: outline ? Border.all(color: WdColors.navyAlpha(0.2)) : null,
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: wide ? 56 : 0),

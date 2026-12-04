@@ -25,7 +25,10 @@ class WardrobeRoutes {
   }
 
   /// Form tambah (item = null) / edit pakaian. Mengembalikan pesan sukses atau null.
-  static Future<String?> openItemForm(BuildContext context, {ClothingItem? item}) {
+  static Future<String?> openItemForm(
+    BuildContext context, {
+    ClothingItem? item,
+  }) {
     return _pushForm(context, (_) => ItemFormScreen(item: item));
   }
 

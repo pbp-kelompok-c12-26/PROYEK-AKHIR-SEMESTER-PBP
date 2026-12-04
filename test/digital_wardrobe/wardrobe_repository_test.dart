@@ -15,9 +15,17 @@ import 'fixtures.dart';
 void mockSession({bool withCsrf = true}) {
   SharedPreferences.setMockInitialValues({
     'cookies': jsonEncode({
-      'sessionid': {'name': 'sessionid', 'value': 'sess123', 'expireTimestamp': null},
+      'sessionid': {
+        'name': 'sessionid',
+        'value': 'sess123',
+        'expireTimestamp': null,
+      },
       if (withCsrf)
-        'csrftoken': {'name': 'csrftoken', 'value': 'tok456', 'expireTimestamp': null},
+        'csrftoken': {
+          'name': 'csrftoken',
+          'value': 'tok456',
+          'expireTimestamp': null,
+        },
     }),
   });
 }
@@ -27,7 +35,9 @@ void main() {
 
   late List<http.Request> sent;
 
-  WardrobeRepository repo(Future<http.Response> Function(http.Request) handler) {
+  WardrobeRepository repo(
+    Future<http.Response> Function(http.Request) handler,
+  ) {
     sent = [];
     final client = MockClient((request) {
       sent.add(request);
@@ -38,7 +48,9 @@ void main() {
 
   test('GET membawa cookie sesi dan membaca daftar pakaian', () async {
     mockSession();
-    final repository = repo((_) async => jsonResponse([itemJson(id: 1), itemJson(id: 2)]));
+    final repository = repo(
+      (_) async => jsonResponse([itemJson(id: 1), itemJson(id: 2)]),
+    );
     final items = await repository.fetchItems();
 
     expect(items.map((i) => i.id), [1, 2]);
@@ -60,27 +72,38 @@ void main() {
     expect(request.headers['Referer'], '$baseUrl/');
   });
 
-  test('tanpa cookie csrftoken: token diambil dulu dari halaman Lemari', () async {
-    mockSession(withCsrf: false);
-    final repository = repo((request) async {
-      if (request.url.path == '/digital-wardrobe/') {
-        return http.Response(
-          '<html></html>',
-          200,
-          headers: {'set-cookie': 'csrftoken=baru789; Max-Age=31449600; Path=/; SameSite=Lax'},
-        );
-      }
-      return jsonResponse(null, 204);
-    });
-    await repository.deleteOutfit(3);
+  test(
+    'tanpa cookie csrftoken: token diambil dulu dari halaman Lemari',
+    () async {
+      mockSession(withCsrf: false);
+      final repository = repo((request) async {
+        if (request.url.path == '/digital-wardrobe/') {
+          return http.Response(
+            '<html></html>',
+            200,
+            headers: {
+              'set-cookie':
+                  'csrftoken=baru789; Max-Age=31449600; Path=/; SameSite=Lax',
+            },
+          );
+        }
+        return jsonResponse(null, 204);
+      });
+      await repository.deleteOutfit(3);
 
-    expect(sent.map((r) => r.url.path), ['/digital-wardrobe/', '/api/digital-wardrobe/outfits/3/']);
-    expect(sent.last.headers['X-CSRFToken'], 'baru789');
-  });
+      expect(sent.map((r) => r.url.path), [
+        '/digital-wardrobe/',
+        '/api/digital-wardrobe/outfits/3/',
+      ]);
+      expect(sent.last.headers['X-CSRFToken'], 'baru789');
+    },
+  );
 
   test('tambah pakaian: multipart dengan foto image/jpeg dan field sesuai serializer', () async {
     mockSession();
-    final repository = repo((_) async => jsonResponse(itemJson(id: 10, name: 'Jaket'), 201));
+    final repository = repo(
+      (_) async => jsonResponse(itemJson(id: 10, name: 'Jaket'), 201),
+    );
     final saved = await repository.saveItem(
       fields: {'name': 'Jaket', 'category': 'outerwear', 'size': 'L'},
       image: const UploadFile(
@@ -103,24 +126,42 @@ void main() {
 
   test('edit outfit memakai PATCH JSON dengan item_ids', () async {
     mockSession();
-    final repository = repo((_) async => jsonResponse(outfitJson(id: 4, name: 'Baru', itemIds: [1, 2])));
-    await repository.saveOutfit(id: 4, name: 'Baru', description: '', itemIds: [1, 2]);
+    final repository = repo(
+      (_) async =>
+          jsonResponse(outfitJson(id: 4, name: 'Baru', itemIds: [1, 2])),
+    );
+    await repository.saveOutfit(
+      id: 4,
+      name: 'Baru',
+      description: '',
+      itemIds: [1, 2],
+    );
 
     expect(sent.single.method, 'PATCH');
-    expect(jsonDecode(sent.single.body), {'name': 'Baru', 'description': '', 'item_ids': [1, 2]});
+    expect(jsonDecode(sent.single.body), {
+      'name': 'Baru',
+      'description': '',
+      'item_ids': [1, 2],
+    });
   });
 
   test('error validasi 400 dipetakan per field', () async {
     mockSession();
     final repository = repo(
-      (_) async => jsonResponse({'shoe_size': ['Wajib diisi untuk sepatu.']}, 400),
+      (_) async => jsonResponse({
+        'shoe_size': ['Wajib diisi untuk sepatu.'],
+      }, 400),
     );
     await expectLater(
       repository.saveItem(id: 1, fields: {'category': 'footwear'}),
       throwsA(
         isA<ApiException>()
             .having((e) => e.status, 'status', 400)
-            .having((e) => e.fieldErrors['shoe_size'], 'shoe_size', 'Wajib diisi untuk sepatu.'),
+            .having(
+              (e) => e.fieldErrors['shoe_size'],
+              'shoe_size',
+              'Wajib diisi untuk sepatu.',
+            ),
       ),
     );
   });
@@ -128,18 +169,28 @@ void main() {
   test('409 dari server memakai pesan detail', () async {
     mockSession();
     final repository = repo(
-      (_) async => jsonResponse({'detail': 'Pakaian sedang dipakai dalam swap request aktif.'}, 409),
+      (_) async => jsonResponse({
+        'detail': 'Pakaian sedang dipakai dalam swap request aktif.',
+      }, 409),
     );
     await expectLater(
       repository.deleteItem(1),
-      throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('swap request'))),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          contains('swap request'),
+        ),
+      ),
     );
   });
 
   test('403 tanpa kredensial = sesi habis', () async {
     mockSession();
     final repository = repo(
-      (_) async => jsonResponse({'detail': 'Authentication credentials were not provided.'}, 403),
+      (_) async => jsonResponse({
+        'detail': 'Authentication credentials were not provided.',
+      }, 403),
     );
     expect(repository.fetchItems(), throwsA(isA<SessionExpiredException>()));
   });
@@ -156,25 +207,59 @@ void main() {
       switch (request.url.path) {
         case '/api/swap-requests/':
           return jsonResponse([
-            {'status': 'pending', 'role': 'requester', 'requested_item': {'id': 50}, 'offered_item': {'id': 1}},
-            {'status': 'completed', 'role': 'owner', 'requested_item': {'id': 2}, 'offered_item': {'id': 60}},
-            {'status': 'completed', 'role': 'requester', 'requested_item': {'id': 70}, 'offered_item': {'id': 3}},
-            {'status': 'rejected', 'role': 'owner', 'requested_item': {'id': 4}, 'offered_item': {'id': 80}},
+            {
+              'status': 'pending',
+              'role': 'requester',
+              'requested_item': {'id': 50},
+              'offered_item': {'id': 1},
+            },
+            {
+              'status': 'completed',
+              'role': 'owner',
+              'requested_item': {'id': 2},
+              'offered_item': {'id': 60},
+            },
+            {
+              'status': 'completed',
+              'role': 'requester',
+              'requested_item': {'id': 70},
+              'offered_item': {'id': 3},
+            },
+            {
+              'status': 'rejected',
+              'role': 'owner',
+              'requested_item': {'id': 4},
+              'offered_item': {'id': 80},
+            },
           ]);
         case '/api/items-for-swap/mine/':
           return jsonResponse([
-            {'status': 'available', 'clothing_item': {'id': 5}},
-            {'status': 'swapped', 'clothing_item': {'id': 6}},
+            {
+              'status': 'available',
+              'clothing_item': {'id': 5},
+            },
+            {
+              'status': 'swapped',
+              'clothing_item': {'id': 6},
+            },
           ]);
         default:
           return jsonResponse([
-            {'outfit_id': 9, 'date': '2026-12-10', 'worn_items': [{'clothing_item_id': 1}]},
+            {
+              'outfit_id': 9,
+              'date': '2026-12-10',
+              'worn_items': [
+                {'clothing_item_id': 1},
+              ],
+            },
             {'outfit_id': 9, 'date': '2026-12-01', 'worn_items': []},
             {'outfit_id': 9, 'date': '2026-12-03', 'worn_items': []},
           ]);
       }
     });
-    final context = await repository.fetchContext(now: DateTime.utc(2026, 12, 3, 10));
+    final context = await repository.fetchContext(
+      now: DateTime.utc(2026, 12, 3, 10),
+    );
 
     expect(context.complete, isTrue);
     expect(context.lockedItemIds, {50, 1});
@@ -190,7 +275,9 @@ void main() {
   test('context tetap ada walau satu modul gagal dimuat', () async {
     mockSession();
     final repository = repo((request) async {
-      if (request.url.path == '/api/items-for-swap/mine/') return jsonResponse(null, 500);
+      if (request.url.path == '/api/items-for-swap/mine/') {
+        return jsonResponse(null, 500);
+      }
       return jsonResponse([]);
     });
     final context = await repository.fetchContext();

@@ -56,7 +56,10 @@ class WardrobeFilter {
 
 /// Terapkan filter seperti views.index: idle -> kategori -> cari nama/deskripsi -> urutkan.
 /// Nilai yang tidak dikenal diabaikan (sama seperti `if category in dict(...)`).
-List<ClothingItem> filterItems(List<ClothingItem> items, WardrobeFilter filter) {
+List<ClothingItem> filterItems(
+  List<ClothingItem> items,
+  WardrobeFilter filter,
+) {
   var result = items;
   if (filter.show == 'idle') {
     result = result.where((item) => item.isIdle).toList();
@@ -76,7 +79,9 @@ List<ClothingItem> filterItems(List<ClothingItem> items, WardrobeFilter filter) 
         .toList();
   }
   final sorted = [...result];
-  switch (WardrobeChoices.sorts.containsKey(filter.sort) ? filter.sort : 'newest') {
+  switch (WardrobeChoices.sorts.containsKey(filter.sort)
+      ? filter.sort
+      : 'newest') {
     case 'oldest':
       sorted.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     case 'name':
@@ -157,8 +162,12 @@ OutfitSummary summarizeOutfit(
 /// Teks meta kartu outfit, mis. "4 pakaian · 1 sedang ditawarkan" (outfit_card.html).
 String outfitMeta(int itemTotal, OutfitSummary summary) {
   final parts = <String>['$itemTotal pakaian'];
-  if (summary.listedTotal > 0) parts.add('${summary.listedTotal} sedang ditawarkan');
-  if (summary.deletedTotal > 0) parts.add('${summary.deletedTotal} sudah dihapus');
+  if (summary.listedTotal > 0) {
+    parts.add('${summary.listedTotal} sedang ditawarkan');
+  }
+  if (summary.deletedTotal > 0) {
+    parts.add('${summary.deletedTotal} sudah dihapus');
+  }
   if (summary.unavailableTotal > 0) {
     parts.add('${summary.unavailableTotal} tidak tersedia');
   }
@@ -225,8 +234,18 @@ List<OutfitItem> eligibleOutfitItems(
 // ======================================================================
 
 const _bulan = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
-  'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 
 /// Format tanggal Indonesia, mis. "15 Oktober 2026" (views.format_tanggal).
@@ -326,10 +345,14 @@ String validateImageFile({
   required int bytes,
   String? mimeType,
 }) {
-  if (bytes > WardrobeChoices.maxImageBytes) return 'Ukuran foto maksimal 5 MB.';
+  if (bytes > WardrobeChoices.maxImageBytes) {
+    return 'Ukuran foto maksimal 5 MB.';
+  }
   final lower = name.toLowerCase();
   final extOk =
-      lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png');
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png');
   final mime = imageMimeFor(name, mimeType);
   if (!extOk || mime == null) return 'Format foto harus JPG atau PNG.';
   return '';
@@ -349,7 +372,9 @@ String? imageMimeFor(String name, String? mimeType) {
 Map<String, String> validateItemForm(ItemFormInput input) {
   final errors = <String, String>{};
   if (input.imageName == null) {
-    if (!input.hasExistingImage) errors['image'] = 'Foto pakaian wajib diunggah.';
+    if (!input.hasExistingImage) {
+      errors['image'] = 'Foto pakaian wajib diunggah.';
+    }
   } else {
     final message = validateImageFile(
       name: input.imageName!,
@@ -395,9 +420,11 @@ Map<String, String> validateItemForm(ItemFormInput input) {
       if (value == null) {
         errors['shoe_size'] = 'Ukuran sepatu harus berupa angka.';
       } else if (value < WardrobeChoices.shoeSizeMin) {
-        errors['shoe_size'] = 'Ukuran sepatu minimal ${WardrobeChoices.shoeSizeMin}.';
+        errors['shoe_size'] =
+            'Ukuran sepatu minimal ${WardrobeChoices.shoeSizeMin}.';
       } else if (value > WardrobeChoices.shoeSizeMax) {
-        errors['shoe_size'] = 'Ukuran sepatu maksimal ${WardrobeChoices.shoeSizeMax}.';
+        errors['shoe_size'] =
+            'Ukuran sepatu maksimal ${WardrobeChoices.shoeSizeMax}.';
       }
     }
   } else if (input.category.isNotEmpty) {
@@ -425,7 +452,8 @@ Map<String, String> validateOutfitForm({
   if (selectedCount == 0) {
     errors['item_ids'] = 'Pilih minimal 1 pakaian.';
   } else if (selectedCount > WardrobeChoices.maxOutfitItems) {
-    errors['item_ids'] = 'Satu outfit maksimal ${WardrobeChoices.maxOutfitItems} pakaian.';
+    errors['item_ids'] =
+        'Satu outfit maksimal ${WardrobeChoices.maxOutfitItems} pakaian.';
   }
   return errors;
 }

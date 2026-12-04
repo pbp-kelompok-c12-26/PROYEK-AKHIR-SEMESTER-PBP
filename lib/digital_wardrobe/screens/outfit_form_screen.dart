@@ -27,7 +27,9 @@ class OutfitFormScreen extends StatefulWidget {
 
 class _OutfitFormScreenState extends State<OutfitFormScreen> {
   late final _name = TextEditingController(text: widget.outfit?.name ?? '');
-  late final _description = TextEditingController(text: widget.outfit?.description ?? '');
+  late final _description = TextEditingController(
+    text: widget.outfit?.description ?? '',
+  );
   final _scroll = ScrollController();
   final Set<int> _selected = {};
 
@@ -70,7 +72,10 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
 
   Future<void> _submit(List<OutfitItem> options) async {
     FocusScope.of(context).unfocus();
-    final errors = validateOutfitForm(name: _name.text, selectedCount: _selected.length);
+    final errors = validateOutfitForm(
+      name: _name.text,
+      selectedCount: _selected.length,
+    );
     if (errors.isNotEmpty) {
       setState(() {
         _errors = errors;
@@ -101,7 +106,10 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
     } on ApiException catch (error) {
       _showServerError(error.message, error.fieldErrors);
     } on NetworkException {
-      _showServerError('Gagal menyimpan. Periksa koneksi lalu coba lagi.', const {});
+      _showServerError(
+        'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
+        const {},
+      );
     } on SessionExpiredException catch (error) {
       _showServerError(error.message, const {});
     } finally {
@@ -121,7 +129,11 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
 
   void _scrollToTop() {
     if (_scroll.hasClients) {
-      _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -230,7 +242,8 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
                   item: item,
                   status: provider.statusOf(item.id),
                   selected: _selected.contains(item.id),
-                  disabled: !_selected.contains(item.id) &&
+                  disabled:
+                      !_selected.contains(item.id) &&
                       _selected.length >= WardrobeChoices.maxOutfitItems,
                   onTap: () => _toggle(item.id),
                 ),
@@ -240,7 +253,9 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
     );
 
     return WardrobeFormShell(
-      title: _editing ? 'Edit ${widget.outfit!.name}' : 'Padu-padan outfit baru',
+      title: _editing
+          ? 'Edit ${widget.outfit!.name}'
+          : 'Padu-padan outfit baru',
       alert: _alert,
       scrollController: _scroll,
       submitting: _submitting,
@@ -286,14 +301,14 @@ class _Counter extends StatelessWidget {
         children: [
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
-            transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-            child: Text(
-              '$count',
-              key: ValueKey(count),
-              style: WdText.label,
-            ),
+            transitionBuilder: (child, animation) =>
+                ScaleTransition(scale: animation, child: child),
+            child: Text('$count', key: ValueKey(count), style: WdText.label),
           ),
-          const Text('/${WardrobeChoices.maxOutfitItems} dipilih', style: WdText.label),
+          const Text(
+            '/${WardrobeChoices.maxOutfitItems} dipilih',
+            style: WdText.label,
+          ),
         ],
       ),
     );
@@ -320,7 +335,9 @@ class _PickGrid extends StatelessWidget {
               for (var c = 0; c < columns; c++) ...[
                 if (c > 0) const SizedBox(width: gap),
                 Expanded(
-                  child: start + c < children.length ? children[start + c] : const SizedBox(),
+                  child: start + c < children.length
+                      ? children[start + c]
+                      : const SizedBox(),
                 ),
               ],
             ],
@@ -328,7 +345,10 @@ class _PickGrid extends StatelessWidget {
         ),
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
   }
 }
 
@@ -429,7 +449,11 @@ class _PickCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: WdColors.navyAlpha(0.2)),
                       ),
-                      child: const Icon(Icons.check_rounded, size: 16, color: WdColors.plum),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: WdColors.plum,
+                      ),
                     ),
                   ),
                 ),

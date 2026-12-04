@@ -23,10 +23,15 @@ class WardrobeCache {
       if (json['owner'] != owner) return null;
       return CachedWardrobe(
         items: (json['items'] as List<dynamic>)
-            .map((item) => ClothingItem.fromJson(Map<String, dynamic>.from(item as Map)))
+            .map(
+              (item) =>
+                  ClothingItem.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
             .toList(),
         outfits: (json['outfits'] as List<dynamic>)
-            .map((item) => Outfit.fromJson(Map<String, dynamic>.from(item as Map)))
+            .map(
+              (item) => Outfit.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
             .toList(),
         context: WardrobeContext.fromJson(
           Map<String, dynamic>.from(json['context'] as Map),

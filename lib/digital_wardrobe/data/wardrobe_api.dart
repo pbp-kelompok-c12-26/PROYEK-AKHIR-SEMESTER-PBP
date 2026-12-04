@@ -57,7 +57,8 @@ class WardrobeApi {
     final http.BaseRequest httpRequest;
     final uri = Uri.parse(apiUrl(path));
     if (fields != null) {
-      final multipart = http.MultipartRequest(method, uri)..fields.addAll(fields);
+      final multipart = http.MultipartRequest(method, uri)
+        ..fields.addAll(fields);
       if (file != null) {
         multipart.files.add(
           http.MultipartFile.fromBytes(
@@ -120,7 +121,9 @@ class WardrobeApi {
       'X-Requested-With': 'XMLHttpRequest',
     };
     final cookie = request.headers['cookie'];
-    if (cookie != null && cookie.isNotEmpty && !kIsWeb) headers['Cookie'] = cookie;
+    if (cookie != null && cookie.isNotEmpty && !kIsWeb) {
+      headers['Cookie'] = cookie;
+    }
     if (unsafe) {
       final token = request.cookies['csrftoken']?.value;
       if (token != null) headers['X-CSRFToken'] = token;
@@ -224,7 +227,8 @@ class UploadFile {
 class NetworkException implements Exception {
   const NetworkException();
 
-  String get message => 'Tidak bisa terhubung ke server. Periksa koneksi internetmu.';
+  String get message =>
+      'Tidak bisa terhubung ke server. Periksa koneksi internetmu.';
 
   @override
   String toString() => message;

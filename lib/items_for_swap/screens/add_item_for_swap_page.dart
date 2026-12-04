@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
@@ -9,30 +8,22 @@ import '../repositories/items_for_swap_repository.dart';
 class AddItemForSwapPage extends StatefulWidget {
   final CookieRequest request;
 
-  const AddItemForSwapPage({
-    super.key,
-    required this.request,
-  });
+  const AddItemForSwapPage({super.key, required this.request});
 
   @override
-  State<AddItemForSwapPage> createState() =>
-      _AddItemForSwapPageState();
+  State<AddItemForSwapPage> createState() => _AddItemForSwapPageState();
 }
 
-class _AddItemForSwapPageState
-    extends State<AddItemForSwapPage> {
+class _AddItemForSwapPageState extends State<AddItemForSwapPage> {
   static const Color primaryColor = Color(0xFF8D4964);
   static const Color backgroundColor = Color(0xFFF7F7F7);
 
   late final WardrobeApi api;
   late final ItemsForSwapRepository repository;
 
-  final TextEditingController cityController =
-      TextEditingController();
-  final TextEditingController placeController =
-      TextEditingController();
-  final TextEditingController reasonController =
-      TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController placeController = TextEditingController();
+  final TextEditingController reasonController = TextEditingController();
 
   List<ClothingItem> wardrobeItems = [];
   List<Map<String, dynamic>> locations = [];
@@ -67,8 +58,7 @@ class _AddItemForSwapPageState
 
   Future<void> fetchWardrobeItems() async {
     try {
-      final response =
-          await api.get('/api/digital-wardrobe/items/');
+      final response = await api.get('/api/digital-wardrobe/items/');
 
       dynamic rawItems = response;
 
@@ -77,23 +67,13 @@ class _AddItemForSwapPageState
       }
 
       if (rawItems is! List) {
-        throw const FormatException(
-          'Format daftar pakaian tidak dikenali.',
-        );
+        throw const FormatException('Format daftar pakaian tidak dikenali.');
       }
 
       final items = rawItems
           .whereType<Map>()
-          .map(
-            (json) => ClothingItem.fromJson(
-              Map<String, dynamic>.from(json),
-            ),
-          )
-          .where(
-            (item) =>
-                !item.isDeleted &&
-                !item.isListedForSwap,
-          )
+          .map((json) => ClothingItem.fromJson(Map<String, dynamic>.from(json)))
+          .where((item) => !item.isDeleted && !item.isListedForSwap)
           .toList();
 
       if (!mounted) return;
@@ -121,23 +101,17 @@ class _AddItemForSwapPageState
       final response = await api.get('/lokasi/');
 
       if (response is! Map) {
-        throw const FormatException(
-          'Format data lokasi tidak dikenali.',
-        );
+        throw const FormatException('Format data lokasi tidak dikenali.');
       }
 
       final rawLocations = response['locations'];
 
       if (rawLocations is! List) {
-        throw const FormatException(
-          'Daftar kota/kabupaten tidak tersedia.',
-        );
+        throw const FormatException('Daftar kota/kabupaten tidak tersedia.');
       }
 
       if (response['error'] == true) {
-        throw Exception(
-          'Data wilayah sedang tidak dapat dimuat.',
-        );
+        throw Exception('Data wilayah sedang tidak dapat dimuat.');
       }
 
       if (!mounted) return;
@@ -145,10 +119,7 @@ class _AddItemForSwapPageState
       setState(() {
         locations = rawLocations
             .whereType<Map>()
-            .map(
-              (item) =>
-                  Map<String, dynamic>.from(item),
-            )
+            .map((item) => Map<String, dynamic>.from(item))
             .toList();
 
         isLoadingLocations = false;
@@ -160,13 +131,8 @@ class _AddItemForSwapPageState
         isLoadingLocations = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Gagal memuat data kota: $e',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal memuat data kota: $e')));
     }
   }
 
@@ -179,39 +145,32 @@ class _AddItemForSwapPageState
         return;
       }
 
-      final normalizedQuery =
-          query.toLowerCase().trim();
+      final normalizedQuery = query.toLowerCase().trim();
 
-      suggestions = locations.where((location) {
-        final label =
-            (location['label'] ?? '')
+      suggestions = locations
+          .where((location) {
+            final label = (location['label'] ?? '').toString().toLowerCase();
+
+            final city = (location['city'] ?? '').toString().toLowerCase();
+
+            final province = (location['province'] ?? '')
                 .toString()
                 .toLowerCase();
 
-        final city =
-            (location['city'] ?? '')
-                .toString()
-                .toLowerCase();
-
-        final province =
-            (location['province'] ?? '')
-                .toString()
-                .toLowerCase();
-
-        return label.contains(normalizedQuery) ||
-            city.contains(normalizedQuery) ||
-            province.contains(normalizedQuery);
-      }).take(8).toList();
+            return label.contains(normalizedQuery) ||
+                city.contains(normalizedQuery) ||
+                province.contains(normalizedQuery);
+          })
+          .take(8)
+          .toList();
     });
   }
 
   void selectCity(Map<String, dynamic> location) {
     setState(() {
-      selectedCityCode =
-          location['code']?.toString();
+      selectedCityCode = location['code']?.toString();
 
-      cityController.text =
-          location['label']?.toString() ?? '';
+      cityController.text = location['label']?.toString() ?? '';
 
       suggestions = [];
     });
@@ -225,11 +184,8 @@ class _AddItemForSwapPageState
       return;
     }
 
-    if (selectedCityCode == null ||
-        selectedCityCode!.isEmpty) {
-      showMessage(
-        'Pilih kota/kabupaten dari daftar rekomendasi.',
-      );
+    if (selectedCityCode == null || selectedCityCode!.isEmpty) {
+      showMessage('Pilih kota/kabupaten dari daftar rekomendasi.');
       return;
     }
 
@@ -254,9 +210,7 @@ class _AddItemForSwapPageState
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Pakaian berhasil ditambahkan ke Item Swap.',
-          ),
+          content: Text('Pakaian berhasil ditambahkan ke Item Swap.'),
           backgroundColor: Colors.green,
         ),
       );
@@ -276,9 +230,8 @@ class _AddItemForSwapPageState
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -288,23 +241,17 @@ class _AddItemForSwapPageState
       appBar: AppBar(
         title: const Text(
           'Tambah Item Swap',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 1,
       ),
       body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: primaryColor,
-              ),
-            )
+          ? const Center(child: CircularProgressIndicator(color: primaryColor))
           : errorMessage != null
-              ? buildError()
-              : buildForm(),
+          ? buildError()
+          : buildForm(),
     );
   }
 
@@ -319,17 +266,12 @@ class _AddItemForSwapPageState
 
           const Text(
             'Pilih pakaian dari lemari',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Text(
             'Pilih pakaian yang ingin kamu tawarkan untuk swap.',
-            style: TextStyle(
-              color: Colors.grey.shade700,
-            ),
+            style: TextStyle(color: Colors.grey.shade700),
           ),
           const SizedBox(height: 14),
 
@@ -379,15 +321,13 @@ class _AddItemForSwapPageState
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: isSubmitting ||
-                      selectedItem == null
+              onPressed: isSubmitting || selectedItem == null
                   ? null
                   : submitListing,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    Colors.grey.shade400,
+                disabledBackgroundColor: Colors.grey.shade400,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -423,17 +363,12 @@ class _AddItemForSwapPageState
       decoration: BoxDecoration(
         color: const Color(0xFFF5EAF0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFE7CEDB),
-        ),
+        border: Border.all(color: const Color(0xFFE7CEDB)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline,
-            color: primaryColor,
-          ),
+          Icon(Icons.info_outline, color: primaryColor),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -451,27 +386,18 @@ class _AddItemForSwapPageState
   Widget buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
     );
   }
 
   Widget buildFieldLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 14,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
     );
   }
 
-  InputDecoration inputDecoration(
-    String hint,
-    IconData icon,
-  ) {
+  InputDecoration inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
       prefixIcon: Icon(icon, color: primaryColor),
@@ -479,22 +405,15 @@ class _AddItemForSwapPageState
       fillColor: Colors.white,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(
-          color: Colors.grey.shade300,
-        ),
+        borderSide: BorderSide(color: Colors.grey.shade300),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(
-          color: Colors.grey.shade300,
-        ),
+        borderSide: BorderSide(color: Colors.grey.shade300),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(
-          color: primaryColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: primaryColor, width: 1.5),
       ),
     );
   }
@@ -506,30 +425,26 @@ class _AddItemForSwapPageState
         TextField(
           controller: cityController,
           onChanged: searchCity,
-          decoration: inputDecoration(
-            isLoadingLocations
-                ? 'Memuat data kota...'
-                : 'Ketik nama kota/kabupaten...',
-            Icons.location_city_outlined,
-          ).copyWith(
-            suffixIcon: isLoadingLocations
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    ),
-                  )
-                : selectedCityCode != null
-                    ? const Icon(
-                        Icons.check_circle,
-                        color: Colors.green,
+          decoration:
+              inputDecoration(
+                isLoadingLocations
+                    ? 'Memuat data kota...'
+                    : 'Ketik nama kota/kabupaten...',
+                Icons.location_city_outlined,
+              ).copyWith(
+                suffixIcon: isLoadingLocations
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
                       )
+                    : selectedCityCode != null
+                    ? const Icon(Icons.check_circle, color: Colors.green)
                     : null,
-          ),
+              ),
         ),
 
         if (selectedCityCode == null &&
@@ -541,9 +456,7 @@ class _AddItemForSwapPageState
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.grey.shade300,
-                ),
+                border: Border.all(color: Colors.grey.shade300),
               ),
               child: Column(
                 children: suggestions.map((location) {
@@ -553,9 +466,7 @@ class _AddItemForSwapPageState
                       Icons.location_on_outlined,
                       color: primaryColor,
                     ),
-                    title: Text(
-                      location['label'].toString(),
-                    ),
+                    title: Text(location['label'].toString()),
                     onTap: () => selectCity(location),
                   );
                 }).toList(),
@@ -567,10 +478,7 @@ class _AddItemForSwapPageState
               child: Text(
                 'Tidak ada kota/kabupaten yang cocok. '
                 'Coba kata kunci lain.',
-                style: TextStyle(
-                  color: Colors.grey.shade700,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
               ),
             ),
 
@@ -579,18 +487,11 @@ class _AddItemForSwapPageState
             padding: const EdgeInsets.only(top: 6),
             child: Row(
               children: [
-                const Icon(
-                  Icons.verified,
-                  color: Colors.green,
-                  size: 15,
-                ),
+                const Icon(Icons.verified, color: Colors.green, size: 15),
                 const SizedBox(width: 5),
                 Text(
                   'Lokasi berhasil dipilih dari daftar wilayah.',
-                  style: TextStyle(
-                    color: Colors.green.shade700,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.green.shade700, fontSize: 12),
                 ),
               ],
             ),
@@ -615,9 +516,7 @@ class _AddItemForSwapPageState
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? primaryColor
-                : Colors.grey.shade300,
+            color: isSelected ? primaryColor : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -631,16 +530,14 @@ class _AddItemForSwapPageState
                       width: 85,
                       height: 95,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
-                          imagePlaceholder(),
+                      errorBuilder: (_, _, _) => imagePlaceholder(),
                     )
                   : imagePlaceholder(),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.name,
@@ -652,29 +549,19 @@ class _AddItemForSwapPageState
                   const SizedBox(height: 5),
                   Text(
                     '${item.categoryLabel} • ${item.sizeLabel}',
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
                   ),
                   const SizedBox(height: 5),
                   Text(
                     item.condition,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                   ),
                 ],
               ),
             ),
             Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
-              color: isSelected
-                  ? primaryColor
-                  : Colors.grey,
+              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: isSelected ? primaryColor : Colors.grey,
             ),
           ],
         ),
@@ -705,25 +592,17 @@ class _AddItemForSwapPageState
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.checkroom_outlined,
-            size: 45,
-            color: Colors.grey.shade500,
-          ),
+          Icon(Icons.checkroom_outlined, size: 45, color: Colors.grey.shade500),
           const SizedBox(height: 10),
           const Text(
             'Tidak ada pakaian yang tersedia',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 5),
           Text(
             'Tambahkan pakaian terlebih dahulu ke Digital Wardrobe.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(color: Colors.grey.shade600),
           ),
         ],
       ),
@@ -737,21 +616,14 @@ class _AddItemForSwapPageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Colors.red,
-            ),
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
             const SizedBox(height: 12),
             const Text(
               'Gagal mengambil pakaian dari lemari.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            Text(
-              errorMessage ?? '',
-              textAlign: TextAlign.center,
-            ),
+            Text(errorMessage ?? '', textAlign: TextAlign.center),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: fetchWardrobeItems,

@@ -24,7 +24,9 @@ void main() {
   );
 
   test('load mengisi data dari server', () async {
-    final provider = build(FakeRepository(itemsData: [item(id: 1), item(id: 2)]));
+    final provider = build(
+      FakeRepository(itemsData: [item(id: 1), item(id: 2)]),
+    );
     await provider.load();
     expect(provider.hasData, isTrue);
     expect(provider.items.length, 2);
@@ -32,14 +34,23 @@ void main() {
   });
 
   test('hapus pakaian: kartu langsung memudar, lalu hilang setelah server berhasil', () async {
-    final repository = FakeRepository(itemsData: [item(id: 1, name: 'Kaos'), item(id: 2)]);
+    final repository = FakeRepository(
+      itemsData: [
+        item(id: 1, name: 'Kaos'),
+        item(id: 2),
+      ],
+    );
     final provider = build(repository);
     await provider.load();
 
     repository.deleteGate = Completer<void>();
     final pending = provider.deleteItem(provider.itemById(1)!);
     expect(provider.isRemoving('item-1'), isTrue, reason: 'optimistic UI');
-    expect(provider.items.length, 2, reason: 'belum dihapus sebelum server menjawab');
+    expect(
+      provider.items.length,
+      2,
+      reason: 'belum dihapus sebelum server menjawab',
+    );
 
     repository.deleteGate!.complete();
     expect(await pending, '"Kaos" sudah dihapus dari lemarimu.');
@@ -52,8 +63,14 @@ void main() {
     final provider = build(repository);
     await provider.load();
 
-    repository.deleteError = const ApiException(409, 'Pakaian sedang dipakai dalam swap request aktif.');
-    await expectLater(provider.deleteItem(provider.itemById(1)!), throwsA(isA<ApiException>()));
+    repository.deleteError = const ApiException(
+      409,
+      'Pakaian sedang dipakai dalam swap request aktif.',
+    );
+    await expectLater(
+      provider.deleteItem(provider.itemById(1)!),
+      throwsA(isA<ApiException>()),
+    );
     expect(provider.isRemoving('item-1'), isFalse);
     expect(provider.itemById(1), isNotNull);
   });
@@ -61,7 +78,9 @@ void main() {
   test('pakaian di outfit -> pesan arsip', () async {
     final repository = FakeRepository(
       itemsData: [item(id: 1, name: 'Kaos')],
-      outfitsData: [outfit(id: 5, name: 'Casual', itemIds: [1])],
+      outfitsData: [
+        outfit(id: 5, name: 'Casual', itemIds: [1]),
+      ],
     );
     final provider = build(repository);
     await provider.load();
@@ -79,7 +98,10 @@ void main() {
     final provider = build(repository);
     await provider.load();
 
-    expect(provider.deleteItem(provider.itemById(2)!), throwsA(isA<ApiException>()));
+    expect(
+      provider.deleteItem(provider.itemById(2)!),
+      throwsA(isA<ApiException>()),
+    );
 
     provider.toggleSelectMode();
     provider.toggleSelected(2);
@@ -94,31 +116,41 @@ void main() {
     expect(provider.selectMode, isFalse);
   });
 
-  test('ganti filter mengembalikan jumlah kartu ke 12; muat lebih banyak +12', () async {
-    final repository = FakeRepository(
-      itemsData: [for (var i = 1; i <= 30; i++) item(id: i, name: 'Item $i')],
-    );
-    final provider = build(repository);
-    await provider.load();
+  test(
+    'ganti filter mengembalikan jumlah kartu ke 12; muat lebih banyak +12',
+    () async {
+      final repository = FakeRepository(
+        itemsData: [for (var i = 1; i <= 30; i++) item(id: i, name: 'Item $i')],
+      );
+      final provider = build(repository);
+      await provider.load();
 
-    expect(provider.visibleItems.length, 12);
-    provider.loadMore();
-    expect(provider.visibleItems.length, 24);
-    provider.setSort('name');
-    expect(provider.filter.limit, 12);
-    expect(provider.visibleItems.length, 12);
-  });
+      expect(provider.visibleItems.length, 12);
+      provider.loadMore();
+      expect(provider.visibleItems.length, 24);
+      provider.setSort('name');
+      expect(provider.filter.limit, 12);
+      expect(provider.visibleItems.length, 12);
+    },
+  );
 
   test('pencarian memakai debounce (filter baru jalan setelah jeda)', () async {
     final provider = WardrobeProvider(
-      repository: FakeRepository(itemsData: [item(id: 1, name: 'Kaos'), item(id: 2, name: 'Rok')]),
+      repository: FakeRepository(
+        itemsData: [
+          item(id: 1, name: 'Kaos'),
+          item(id: 2, name: 'Rok'),
+        ],
+      ),
       cache: WardrobeCache(),
       searchDebounce: const Duration(milliseconds: 80),
     );
     await provider.load();
 
     provider.setQueryDebounced('r');
-    provider.setQueryDebounced('ro'); // ketikan berikutnya membatalkan timer sebelumnya
+    provider.setQueryDebounced(
+      'ro',
+    ); // ketikan berikutnya membatalkan timer sebelumnya
     await Future<void>.delayed(const Duration(milliseconds: 40));
     expect(provider.filteredItems.length, 2, reason: 'jeda belum lewat');
     await Future<void>.delayed(const Duration(milliseconds: 80));
@@ -132,8 +164,10 @@ void main() {
     await provider.load();
 
     final gate = Completer<void>();
-    repository.gate = gate; // dipakai (lalu dikosongkan) oleh fetchItems berikutnya
-    final staleRefresh = provider.refresh(); // mulai memuat (masih berisi pakaian 1)
+    repository.gate =
+        gate; // dipakai (lalu dikosongkan) oleh fetchItems berikutnya
+    final staleRefresh = provider
+        .refresh(); // mulai memuat (masih berisi pakaian 1)
     await provider.deleteItem(provider.itemById(1)!);
     gate.complete();
     await staleRefresh;

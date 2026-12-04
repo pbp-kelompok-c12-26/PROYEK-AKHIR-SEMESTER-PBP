@@ -27,7 +27,9 @@ class SrColors {
   static const filterBorder = Color(0xFFE3E3EF); // .sr-filter
   static const selectedSoft = Color(0xFFF3EEF9); // .sr-bulk-toolbar__count
   static const selectedRow = Color(0xFFFCFAFF); // .sr-row.is-selected
-  static const selectedOption = Color(0xFFF8F4FB); // .sr-bulk-option.is-selected
+  static const selectedOption = Color(
+    0xFFF8F4FB,
+  ); // .sr-bulk-option.is-selected
 
   /// .sr-filter.is-active: #C13D70 -> #6B63BC
   static const filterActive = LinearGradient(
@@ -170,7 +172,12 @@ class _HangerOutlinePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     final path = Path()
       ..moveTo(12 * s, 4 * s)
-      ..arcToPoint(Offset(10 * s, 6 * s), radius: Radius.circular(2 * s), largeArc: true, clockwise: false)
+      ..arcToPoint(
+        Offset(10 * s, 6 * s),
+        radius: Radius.circular(2 * s),
+        largeArc: true,
+        clockwise: false,
+      )
       ..moveTo(12 * s, 4 * s)
       ..lineTo(12 * s, 6.5 * s)
       ..lineTo(3 * s, 15 * s)
@@ -324,7 +331,9 @@ class _StrokePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StrokePainter old) =>
-      old.color != color || old.strokeWidth != strokeWidth || old.paths != paths;
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.paths != paths;
 }
 
 /// Badge angka merah (.sw-nav__badge.sr-row__notification).

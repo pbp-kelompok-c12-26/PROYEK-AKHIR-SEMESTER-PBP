@@ -70,7 +70,9 @@ class _ImagePlaceholder extends StatelessWidget {
       color: WdColors.cream,
       child: Center(
         child: Icon(
-          broken ? Icons.image_not_supported_outlined : Icons.checkroom_outlined,
+          broken
+              ? Icons.image_not_supported_outlined
+              : Icons.checkroom_outlined,
           color: WdColors.navyAlpha(0.2),
           size: 28,
         ),

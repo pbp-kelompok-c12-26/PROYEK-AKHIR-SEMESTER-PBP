@@ -20,7 +20,11 @@ class OutfitDetailScreen extends StatelessWidget {
 
   final int outfitId;
 
-  Future<void> _delete(BuildContext context, WardrobeProvider provider, Outfit outfit) async {
+  Future<void> _delete(
+    BuildContext context,
+    WardrobeProvider provider,
+    Outfit outfit,
+  ) async {
     final navigator = Navigator.of(context);
     final schedule = provider.wardrobeContext.scheduleOf(outfit.id);
     final ok = await confirmDeleteOutfit(
@@ -30,7 +34,10 @@ class OutfitDetailScreen extends StatelessWidget {
       history: schedule.history,
     );
     if (!ok || !context.mounted) return;
-    final success = await runWardrobeAction(context, () => provider.deleteOutfit(outfit));
+    final success = await runWardrobeAction(
+      context,
+      () => provider.deleteOutfit(outfit),
+    );
     if (success) {
       provider.setTab(1); // website kembali ke ?tab=outfit
       navigator.maybePop();
@@ -39,7 +46,10 @@ class OutfitDetailScreen extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, Outfit outfit) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final message = await WardrobeRoutes.openOutfitForm(context, outfit: outfit);
+    final message = await WardrobeRoutes.openOutfitForm(
+      context,
+      outfit: outfit,
+    );
     if (message != null) showWardrobeToastOn(messenger, message);
   }
 
@@ -57,8 +67,12 @@ class OutfitDetailScreen extends StatelessWidget {
                 color: WdColors.berry,
                 onRefresh: provider.refresh,
                 child: LayoutBuilder(
-                  builder: (context, constraints) =>
-                      _buildBody(context, provider, outfit, constraints.maxWidth),
+                  builder: (context, constraints) => _buildBody(
+                    context,
+                    provider,
+                    outfit,
+                    constraints.maxWidth,
+                  ),
                 ),
               ),
       ),
@@ -75,7 +89,9 @@ class OutfitDetailScreen extends StatelessWidget {
     final summary = provider.summaryOf(outfit);
     final items = outfit.items;
     final note = outfitItemsNote(summary);
-    final columns = width >= WdBreakpoints.lg ? 5 : (width >= WdBreakpoints.sm ? 3 : 2);
+    final columns = width >= WdBreakpoints.lg
+        ? 5
+        : (width >= WdBreakpoints.sm ? 3 : 2);
 
     final actions = Wrap(
       spacing: 12,
@@ -156,7 +172,9 @@ class OutfitDetailScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Isi outfit',
-                              style: WdText.title.copyWith(color: WdColors.white),
+                              style: WdText.title.copyWith(
+                                color: WdColors.white,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             if (note.isNotEmpty)
@@ -207,7 +225,10 @@ class OutfitDetailScreen extends StatelessWidget {
                                       item: items[i],
                                       status: provider.statusOf(items[i].id),
                                       onOpen: () =>
-                                          WardrobeRoutes.openItemDetail(context, items[i].id),
+                                          WardrobeRoutes.openItemDetail(
+                                            context,
+                                            items[i].id,
+                                          ),
                                     ),
                                 ],
                               ),
@@ -256,13 +277,20 @@ class _TileGrid extends StatelessWidget {
         ),
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
   }
 }
 
 /// Satu pakaian di "Isi outfit" (.wd-tile). Pakaian berstatus tidak bisa dibuka.
 class _OutfitTile extends StatelessWidget {
-  const _OutfitTile({required this.item, required this.status, required this.onOpen});
+  const _OutfitTile({
+    required this.item,
+    required this.status,
+    required this.onOpen,
+  });
 
   final OutfitItem item;
   final String status;

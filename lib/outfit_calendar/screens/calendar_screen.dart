@@ -167,15 +167,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: DefaultTextStyle.merge(
           style: _poppins,
           child: _ScheduleDetailSheet(
-          schedule: schedule,
-          onEdit: () {
-            Navigator.pop(sheetContext);
-            _openForm(existing: schedule);
-          },
-          onDelete: () {
-            Navigator.pop(sheetContext);
-            _confirmDelete(schedule);
-          },
+            schedule: schedule,
+            onEdit: () {
+              Navigator.pop(sheetContext);
+              _openForm(existing: schedule);
+            },
+            onDelete: () {
+              Navigator.pop(sheetContext);
+              _confirmDelete(schedule);
+            },
           ),
         ),
       ),
@@ -188,24 +188,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: DefaultTextStyle.merge(
         style: _poppins,
         child: ColoredBox(
-        color: WdColors.cream,
-        child: FutureBuilder<_CalendarData>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(color: WdColors.berry),
-              );
-            }
-            if (snapshot.hasError) {
-              return _ErrorView(
-                message: friendlyError(snapshot.error),
-                onRetry: _reload,
-              );
-            }
-            return _buildPage(snapshot.data!);
-          },
-        ),
+          color: WdColors.cream,
+          child: FutureBuilder<_CalendarData>(
+            future: _future,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(color: WdColors.berry),
+                );
+              }
+              if (snapshot.hasError) {
+                return _ErrorView(
+                  message: friendlyError(snapshot.error),
+                  onRetry: _reload,
+                );
+              }
+              return _buildPage(snapshot.data!);
+            },
+          ),
         ),
       ),
     );

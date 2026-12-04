@@ -108,20 +108,20 @@ class _SwapRequestsHomeScreenState extends State<SwapRequestsHomeScreen> {
     _selected.clear();
   }
 
-  List<SwapRequest> get _incoming => incomingOf(_all)
-      .where((s) => _status.isEmpty || s.status == _status)
-      .toList();
+  List<SwapRequest> get _incoming =>
+      incomingOf(_all)
+          .where((s) => _status.isEmpty || s.status == _status)
+          .toList();
 
   List<SwapRequest> get _outgoing => newestFirst(
     outgoingOf(_all).where((s) => _status.isEmpty || s.status == _status),
   );
 
   /// Request yang tampil dan boleh dipilih (Awaiting exchange tidak bisa).
-  List<int> get _selectable =>
-      (_tab == SwapTab.masuk ? _incoming : _outgoing)
-          .where((s) => s.status != SwapStatus.awaiting)
-          .map((s) => s.id)
-          .toList();
+  List<int> get _selectable => (_tab == SwapTab.masuk ? _incoming : _outgoing)
+      .where((s) => s.status != SwapStatus.awaiting)
+      .map((s) => s.id)
+      .toList();
 
   void _toggle(int id, bool selected) {
     setState(() => selected ? _selected.add(id) : _selected.remove(id));
@@ -221,8 +221,7 @@ class _SwapRequestsHomeScreenState extends State<SwapRequestsHomeScreen> {
               SwapEmpty(
                 title:
                     'Belum ada request masuk${_status.isNotEmpty ? ' dengan status ini' : ''}.',
-                text:
-                    'Tawarkan pakaian di Item Swap Saya supaya orang lain bisa mengajukan swap.',
+                text: 'Tawarkan pakaian di Item Swap Saya supaya orang lain bisa mengajukan swap.',
               ),
             ],
           ),

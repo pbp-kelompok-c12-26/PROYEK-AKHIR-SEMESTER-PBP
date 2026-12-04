@@ -65,7 +65,10 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
       showWardrobeToast(context, invalid);
       return;
     }
-    final ok = await confirmBulkDelete(context, count: provider.selected.length);
+    final ok = await confirmBulkDelete(
+      context,
+      count: provider.selected.length,
+    );
     if (!ok || !mounted) return;
     await runWardrobeAction(context, provider.deleteSelected);
   }
@@ -78,7 +81,10 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
 
   Future<void> _editOutfit(Outfit outfit) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final message = await WardrobeRoutes.openOutfitForm(context, outfit: outfit);
+    final message = await WardrobeRoutes.openOutfitForm(
+      context,
+      outfit: outfit,
+    );
     if (message != null) showWardrobeToastOn(messenger, message);
   }
 
@@ -173,7 +179,10 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (provider.isOffline) ...[
-          OfflineBanner(onRetry: provider.refresh, loading: provider.isRefreshing),
+          OfflineBanner(
+            onRetry: provider.refresh,
+            loading: provider.isRefreshing,
+          ),
           const SizedBox(height: 16),
         ],
         _WardrobeHero(
@@ -232,7 +241,10 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
   Widget? _loadState(WardrobeProvider provider) {
     if (provider.hasData) return null;
     if (provider.error != null) {
-      return LoadErrorState(message: provider.error!, onRetry: provider.refresh);
+      return LoadErrorState(
+        message: provider.error!,
+        onRetry: provider.refresh,
+      );
     }
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 48),
@@ -378,7 +390,8 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
                   outfit: outfit,
                   summary: provider.summaryOf(outfit),
                   removing: provider.isRemoving('outfit-${outfit.id}'),
-                  onOpen: () => WardrobeRoutes.openOutfitDetail(context, outfit.id),
+                  onOpen: () =>
+                      WardrobeRoutes.openOutfitDetail(context, outfit.id),
                   onEdit: () => _editOutfit(outfit),
                   onDelete: () => _deleteOutfit(outfit),
                 ),
@@ -419,12 +432,20 @@ class _WardrobeHero extends StatelessWidget {
       _StatCard(
         label: 'Koleksi pakaian kamu',
         value: totalItems,
-        action: HoloButton(label: 'Tambah pakaian', icon: Icons.add_rounded, onPressed: onAddItem),
+        action: HoloButton(
+          label: 'Tambah pakaian',
+          icon: Icons.add_rounded,
+          onPressed: onAddItem,
+        ),
       ),
       _StatCard(
         label: 'Koleksi outfit kamu',
         value: totalOutfits,
-        action: HoloButton(label: 'Tambah Outfit', icon: Icons.add_rounded, onPressed: onAddOutfit),
+        action: HoloButton(
+          label: 'Tambah Outfit',
+          icon: Icons.add_rounded,
+          onPressed: onAddOutfit,
+        ),
       ),
       _StatCard(
         label: 'Tersedia untuk swap',
@@ -497,7 +518,11 @@ class _WardrobeHero extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, required this.action});
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.action,
+  });
 
   final String label;
   final int value;
@@ -512,7 +537,10 @@ class _StatCard extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.white.withValues(alpha: 0.7), spreadRadius: 1),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.7),
+            spreadRadius: 1,
+          ),
           BoxShadow(
             color: WdColors.navyAlpha(0.35),
             offset: const Offset(0, 8),
@@ -572,9 +600,17 @@ class _WardrobeTabs extends StatelessWidget {
         clipBehavior: Clip.none,
         child: Row(
           children: [
-            _TabLabel(label: 'Koleksi Pakaian', active: tab == 0, onTap: () => onChanged(0)),
+            _TabLabel(
+              label: 'Koleksi Pakaian',
+              active: tab == 0,
+              onTap: () => onChanged(0),
+            ),
             const SizedBox(width: 24),
-            _TabLabel(label: 'Koleksi Outfit', active: tab == 1, onTap: () => onChanged(1)),
+            _TabLabel(
+              label: 'Koleksi Outfit',
+              active: tab == 1,
+              onTap: () => onChanged(1),
+            ),
           ],
         ),
       ),
@@ -583,7 +619,11 @@ class _WardrobeTabs extends StatelessWidget {
 }
 
 class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.label, required this.active, required this.onTap});
+  const _TabLabel({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   final String label;
   final bool active;
@@ -810,12 +850,20 @@ class _SearchFieldState extends State<_SearchField> {
         decoration: InputDecoration(
           hintText: 'Cari di lemari saya...',
           hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
-          prefixIcon: const Icon(Icons.search_rounded, size: 18, color: WdColors.navy),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: WdColors.navy,
+          ),
           suffixIcon: widget.controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Hapus pencarian',
-                  icon: const Icon(Icons.close_rounded, size: 18, color: WdColors.slate),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: WdColors.slate,
+                  ),
                   onPressed: () {
                     widget.controller.clear();
                     widget.provider.setQuery('');
@@ -867,7 +915,10 @@ class _SelectBox extends StatelessWidget {
             value: options.containsKey(value) ? value : options.keys.first,
             isExpanded: true,
             borderRadius: BorderRadius.circular(12),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: WdColors.navy),
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: WdColors.navy,
+            ),
             style: WdText.body.copyWith(
               color: WdColors.navy,
               fontWeight: FontWeight.w600,
@@ -924,17 +975,25 @@ class _ResponsiveGrid extends StatelessWidget {
         if (c > 0) cells.add(const SizedBox(width: gap));
         final index = start + c;
         cells.add(
-          Expanded(child: index < children.length ? children[index] : const SizedBox()),
+          Expanded(
+            child: index < children.length ? children[index] : const SizedBox(),
+          ),
         );
       }
       if (rows.isNotEmpty) rows.add(const SizedBox(height: gap));
       rows.add(
         IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: cells,
+          ),
         ),
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
   }
 }
 
@@ -955,7 +1014,11 @@ class _ListFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('Menampilkan $shown dari $total pakaian', style: WdText.body, textAlign: TextAlign.center),
+        Text(
+          'Menampilkan $shown dari $total pakaian',
+          style: WdText.body,
+          textAlign: TextAlign.center,
+        ),
         if (hasMore) ...[
           const SizedBox(height: 12),
           Material(
@@ -1011,7 +1074,10 @@ class _BulkBar extends StatelessWidget {
     final countText = Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: '$count', style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(
+            text: '$count',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           const TextSpan(text: ' dipilih'),
         ],
       ),
@@ -1020,7 +1086,10 @@ class _BulkBar extends StatelessWidget {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _BarLink(label: allSelected ? 'Batalkan pilihan' : 'Pilih semua', onTap: onSelectAll),
+        _BarLink(
+          label: allSelected ? 'Batalkan pilihan' : 'Pilih semua',
+          onTap: onSelectAll,
+        ),
         _BarLink(label: 'Batal', onTap: onCancel),
         const SizedBox(width: 4),
         Opacity(
@@ -1032,11 +1101,18 @@ class _BulkBar extends StatelessWidget {
               onTap: onDelete,
               borderRadius: BorderRadius.circular(999),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 9,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.white),
+                    const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Hapus terpilih',

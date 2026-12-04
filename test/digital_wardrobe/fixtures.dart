@@ -91,8 +91,11 @@ Map<String, dynamic> outfitJson({
   };
 }
 
-Outfit outfit({required int id, required String name, required List<int> itemIds}) =>
-    Outfit.fromJson(outfitJson(id: id, name: name, itemIds: itemIds));
+Outfit outfit({
+  required int id,
+  required String name,
+  required List<int> itemIds,
+}) => Outfit.fromJson(outfitJson(id: id, name: name, itemIds: itemIds));
 
 /// Response JSON (UTF-8) untuk MockClient.
 http.Response jsonResponse(Object? body, [int status = 200]) {

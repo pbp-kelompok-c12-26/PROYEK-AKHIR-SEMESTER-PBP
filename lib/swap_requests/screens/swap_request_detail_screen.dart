@@ -68,10 +68,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
   }
 
   /// Jalankan aksi tulis, tampilkan toast, lalu muat ulang detail.
-  Future<void> _run(
-    String key,
-    Future<String> Function() action,
-  ) async {
+  Future<void> _run(String key, Future<String> Function() action) async {
     if (_busy != null) return;
     setState(() => _busy = key);
     try {
@@ -139,8 +136,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
     }
     final ok = await showSwapConfirmDialog(
       context,
-      text:
-          'Simpan pilihanmu? Memilih Batalkan swap langsung membatalkan pertukaran ini.',
+      text: 'Simpan pilihanmu? Memilih Batalkan swap langsung membatalkan pertukaran ini.',
       yesLabel: 'Ya, simpan',
     );
     if (!ok || !mounted) return;
@@ -239,7 +235,11 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
             ),
             const SizedBox(height: 16),
             const Center(
-              child: SvgStrokeIcon(SvgStrokeIcon.swapArrows, size: 32, rotate: 1),
+              child: SvgStrokeIcon(
+                SvgStrokeIcon.swapArrows,
+                size: 32,
+                rotate: 1,
+              ),
             ),
             const SizedBox(height: 16),
             _PartyCard(
@@ -273,7 +273,9 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              swap.message.isNotEmpty ? '“${swap.message}”' : 'Tidak ada pesan.',
+              swap.message.isNotEmpty
+                  ? '“${swap.message}”'
+                  : 'Tidak ada pesan.',
               style: WdText.body.copyWith(height: 1.625),
             ),
           ],
@@ -311,7 +313,10 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
         alignment: Alignment.centerLeft,
         child: listingId == null
             ? Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: WdColors.cream,
                   borderRadius: BorderRadius.circular(12),
@@ -503,9 +508,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
           ],
           if (other.email.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Wrap(
-              children: [const Text('Email: '), _CopyLink(other.email)],
-            ),
+            Wrap(children: [const Text('Email: '), _CopyLink(other.email)]),
           ],
         ],
       ),
@@ -537,9 +540,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                     text: 'Selesai swap',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  TextSpan(
-                    text: '. Kalau salah satu dari kalian memilih ',
-                  ),
+                  TextSpan(text: '. Kalau salah satu dari kalian memilih '),
                   TextSpan(
                     text: 'Batalkan swap',
                     style: TextStyle(fontWeight: FontWeight.w700),
@@ -590,7 +591,8 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                             ],
                             onChanged: busy
                                 ? null
-                                : (value) => setState(() => _choice = value ?? ''),
+                                : (value) =>
+                                      setState(() => _choice = value ?? ''),
                           ),
                         ),
                       ),
@@ -695,7 +697,9 @@ class _Head extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: swap.isRequester ? 'Request kepada ' : 'Request dari '),
+              TextSpan(
+                text: swap.isRequester ? 'Request kepada ' : 'Request dari ',
+              ),
               TextSpan(text: other.displayName),
             ],
           ),
@@ -739,8 +743,7 @@ class _Head extends StatelessWidget {
               )
             else
               const Tooltip(
-                message:
-                    'Menunggu kedua pihak menyelesaikan atau menyetujui pembatalan',
+                message: 'Menunggu kedua pihak menyelesaikan atau menyetujui pembatalan',
                 child: _RoundedAction(
                   label: 'Hapus swap request',
                   background: SrColors.disabled,
@@ -810,7 +813,10 @@ class _RoundedAction extends StatelessWidget {
               ],
               Text(
                 label,
-                style: WdText.button.copyWith(fontWeight: weight, color: foreground),
+                style: WdText.button.copyWith(
+                  fontWeight: weight,
+                  color: foreground,
+                ),
               ),
             ],
           ),
@@ -955,7 +961,9 @@ class _PartyCard extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        item != null ? 'Belum ada foto' : 'Pakaian sudah dihapus',
+                        item != null
+                            ? 'Belum ada foto'
+                            : 'Pakaian sudah dihapus',
                         textAlign: TextAlign.center,
                         style: WdText.small,
                       ),
@@ -979,7 +987,10 @@ class _PartyCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             item!.overviewMeta,
-            style: WdText.tiny.copyWith(fontWeight: FontWeight.w600, height: 1.625),
+            style: WdText.tiny.copyWith(
+              fontWeight: FontWeight.w600,
+              height: 1.625,
+            ),
           ),
         ],
       ],

@@ -155,7 +155,8 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
       refreshSwapBadge(context);
       navigator.pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => WardrobeTheme(child: SwapRequestSentScreen(swap: swap)),
+          builder: (_) =>
+              WardrobeTheme(child: SwapRequestSentScreen(swap: swap)),
         ),
       );
     } on ApiException catch (error) {
@@ -164,8 +165,11 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
         _offerError = error.fieldErrors['offered_item_id'];
         _messageError = error.fieldErrors['message'];
         final requested = error.fieldErrors['requested_item_id'];
-        _alert = requested ??
-            (_offerError == null && _messageError == null ? error.message : null);
+        _alert =
+            requested ??
+            (_offerError == null && _messageError == null
+                ? error.message
+                : null);
       });
     } catch (error) {
       if (mounted) await handleSwapError(context, error);
@@ -250,7 +254,10 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
                       IconButton(
                         tooltip: 'Tutup',
                         onPressed: () => Navigator.of(context).pop(false),
-                        icon: const Icon(Icons.close_rounded, color: WdColors.navy),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: WdColors.navy,
+                        ),
                       ),
                     ],
                   ),
@@ -258,7 +265,10 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
                 const SizedBox(height: 16),
                 if (_alert != null) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: WdColors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -338,7 +348,10 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
                       style: WdText.small,
                     )
                   : hasImage
-                  ? WardrobeImage(url: offered.image, semanticLabel: offered.name)
+                  ? WardrobeImage(
+                      url: offered.image,
+                      semanticLabel: offered.name,
+                    )
                   : Text(
                       offered.name,
                       textAlign: TextAlign.center,
@@ -479,8 +492,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
             enabled: !_saving,
             style: WdText.body.copyWith(color: WdColors.navy),
             decoration: decoration(
-              hint:
-                  'Ceritakan kenapa kamu tertarik, kondisi pakaianmu, atau ajak ngobrol soal ukuran...',
+              hint: 'Ceritakan kenapa kamu tertarik, kondisi pakaianmu, atau ajak ngobrol soal ukuran...',
             ),
           ),
         ),
@@ -501,8 +513,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
                   ),
                 ),
                 TextSpan(
-                  text:
-                      ' atau selesaikan request aktif yang sedang memakai pakaianmu.',
+                  text: ' atau selesaikan request aktif yang sedang memakai pakaianmu.',
                 ),
               ],
             ),
@@ -597,10 +608,7 @@ class _DashedBorderPainter extends CustomPainter {
       ..strokeWidth = 1;
     final path = Path()
       ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(12),
-        ),
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)),
       );
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
@@ -641,7 +649,10 @@ class _LoadingPill extends StatelessWidget {
           const SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: WdColors.plum),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: WdColors.plum,
+            ),
           ),
           const SizedBox(width: 12),
           Text(

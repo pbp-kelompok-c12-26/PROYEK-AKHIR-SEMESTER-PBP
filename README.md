@@ -13,7 +13,10 @@ Aplikasi mobile dibuat dengan Flutter dan dirancang untuk menggunakan web servic
 - **Repositori aplikasi Flutter**: [PROYEK-AKHIR-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP)
 - **Website PWS / layanan backend**: [stephanie-revalina-swapdrobe.pws.cs.ui.ac.id](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
 - **Desain Figma SwapDrobe**: [Figma Mobile Design SwapDrobe](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
-- **APK**: akan ditambahkan setelah Checkpoint 1.
+- **APK**: [GitHub Actions — workflow CI](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/actions/workflows/main.yaml)
+  - APK release dibuat otomatis oleh GitHub Actions setiap ada push ke `main`, setelah format, analisis, dan test lulus.
+  - Tautan mengarah ke halaman Actions, bukan langsung ke file APK, karena setiap build menghasilkan artefak dengan tautan baru dan artefak lama kedaluwarsa setelah 90 hari.
+  - Cara mengunduh: buka run teratas yang berstatus hijau ✅ → bagian **Artifacts** → unduh **`app-release-apk`** (berisi `app-release.apk`; perlu login GitHub).
 
 ## Anggota Kelompok
 

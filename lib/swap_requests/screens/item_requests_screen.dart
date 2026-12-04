@@ -223,9 +223,8 @@ class _ItemRequestsScreenState extends State<ItemRequestsScreen> {
     onDetail: () => _openDetail(swap),
     selectionMode: _selectionMode,
     selected: _selected.contains(swap.id),
-    onSelected: (v) => setState(
-      () => v ? _selected.add(swap.id) : _selected.remove(swap.id),
-    ),
+    onSelected: (v) =>
+        setState(() => v ? _selected.add(swap.id) : _selected.remove(swap.id)),
   );
 
   Widget _emptyText(String text) => Padding(
@@ -258,7 +257,11 @@ class _ItemHero extends StatelessWidget {
             padding: EdgeInsets.all(wide ? 28 : 20),
             child: Row(
               children: [
-                SwapThumb(item: item, size: ThumbSize.hero, side: wide ? 112 : 80),
+                SwapThumb(
+                  item: item,
+                  size: ThumbSize.hero,
+                  side: wide ? 112 : 80,
+                ),
                 SizedBox(width: wide ? 24 : 16),
                 Expanded(
                   child: Column(
@@ -314,16 +317,14 @@ class _Note extends StatelessWidget {
               const TextSpan(
                 children: [
                   TextSpan(
-                    text:
-                        'Kamu bisa menerima request yang masuk. Selama ada pertukaran berstatus ',
+                    text: 'Kamu bisa menerima request yang masuk. Selama ada pertukaran berstatus ',
                   ),
                   TextSpan(
                     text: 'Awaiting exchange',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   TextSpan(
-                    text:
-                        ' untuk pakaian yang sama, request lain tetap tercatat, tetapi tidak bisa diterima sampai pertukaran itu selesai atau dibatalkan bersama.',
+                    text: ' untuk pakaian yang sama, request lain tetap tercatat, tetapi tidak bisa diterima sampai pertukaran itu selesai atau dibatalkan bersama.',
                   ),
                 ],
               ),

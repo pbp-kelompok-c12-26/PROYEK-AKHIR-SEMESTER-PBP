@@ -31,7 +31,8 @@ Future<void> openSwapRequestForm(
 
 /// Buka detail satu swap request.
 Future<void> openSwapRequestDetail(BuildContext context, int swapId) {
-  return Navigator.of(context).push(_route(SwapRequestDetailScreen(swapId: swapId)));
+  return Navigator.of(context)
+      .push(_route(SwapRequestDetailScreen(swapId: swapId)));
 }
 
 /// Buka halaman "Orang-orang yang tertarik dengan ..." untuk pakaian milikku.
@@ -40,21 +41,18 @@ Future<void> openItemRequests(
   required int itemId,
   String? cycle,
 }) {
-  return Navigator.of(
-    context,
-  ).push(_route(ItemRequestsScreen(itemId: itemId, cycle: cycle)));
+  return Navigator.of(context)
+      .push(_route(ItemRequestsScreen(itemId: itemId, cycle: cycle)));
 }
 
 /// Buka form edit request (hanya pengirim, selama Pending).
 Future<bool?> openSwapRequestEdit(BuildContext context, int swapId) {
-  return Navigator.of(
-    context,
-  ).push<bool>(_route(SwapRequestFormScreen.edit(swapId: swapId)));
+  return Navigator.of(context)
+      .push<bool>(_route(SwapRequestFormScreen.edit(swapId: swapId)));
 }
 
-MaterialPageRoute<T> _route<T>(Widget screen) => MaterialPageRoute<T>(
-  builder: (_) => WardrobeTheme(child: screen),
-);
+MaterialPageRoute<T> _route<T>(Widget screen) =>
+    MaterialPageRoute<T>(builder: (_) => WardrobeTheme(child: screen));
 
 /// Navigasi ke tab lain di AppShell (diisi oleh main.dart).
 class SwapRequestNav {

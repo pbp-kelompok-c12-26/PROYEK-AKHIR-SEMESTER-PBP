@@ -89,9 +89,7 @@ class ClothingItem {
     'is_footwear': isFootwear,
     'is_idle': isIdle,
     'is_listed_for_swap': isListedForSwap,
-    'last_worn_date': lastWornDate == null
-        ? null
-        : _dateOnly(lastWornDate!),
+    'last_worn_date': lastWornDate == null ? null : _dateOnly(lastWornDate!),
     'deleted_at': deletedAt?.toIso8601String(),
     'created_at': createdAt.toIso8601String(),
     'updated_at': updatedAt.toIso8601String(),
@@ -193,7 +191,11 @@ class Outfit {
     'updated_at': updatedAt.toIso8601String(),
   };
 
-  Outfit copyWith({String? name, String? description, List<OutfitItem>? items}) {
+  Outfit copyWith({
+    String? name,
+    String? description,
+    List<OutfitItem>? items,
+  }) {
     return Outfit(
       id: id,
       name: name ?? this.name,

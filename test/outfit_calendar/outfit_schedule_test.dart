@@ -11,8 +11,18 @@ void main() {
       'display_name': 'Outfit Kuliah',
       'note': 'presentasi',
       'worn_items': [
-        {'id': 1, 'clothing_item_id': 10, 'name': 'Kemeja Putih', 'is_deleted': false},
-        {'id': 2, 'clothing_item_id': null, 'name': 'Celana Bahan', 'is_deleted': true},
+        {
+          'id': 1,
+          'clothing_item_id': 10,
+          'name': 'Kemeja Putih',
+          'is_deleted': false,
+        },
+        {
+          'id': 2,
+          'clothing_item_id': null,
+          'name': 'Celana Bahan',
+          'is_deleted': true,
+        },
       ],
       'created_at': '2026-12-01T10:00:00Z',
       'updated_at': '2026-12-01T10:00:00Z',
@@ -57,7 +67,11 @@ void main() {
       'id': 3,
       'name': 'Outfit Kuliah',
       'items': [
-        {'id': 10, 'name': 'Kemeja Putih', 'image': 'https://cdn.example/kemeja.jpg'},
+        {
+          'id': 10,
+          'name': 'Kemeja Putih',
+          'image': 'https://cdn.example/kemeja.jpg',
+        },
         {'id': 11, 'name': 'Celana Bahan', 'image': null},
       ],
     });
