@@ -9,6 +9,8 @@ import 'screens/login.dart';
 import 'screens/outfit_calendar_screen.dart';
 import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
+import 'swap_requests/state/swap_unread_counter.dart';
+import 'swap_requests/swap_request_routes.dart';
 
 void main() {
   runApp(const SwapDrobeApp());
@@ -88,6 +90,19 @@ class _AppShellState extends State<AppShell> {
     SwapRequestsScreen(),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    // Tombol "Jelajahi pakaian" di modul Swap Request membuka tab Jelajahi.
+    SwapRequestNav.openExplore = () => setState(() => _selectedIndex = 0);
+  }
+
+  @override
+  void dispose() {
+    SwapRequestNav.openExplore = null;
+    super.dispose();
+  }
+
   void _openAccount() {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
@@ -134,6 +149,8 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
+          // Tab Request dibuka: muat ulang daftar & badge notifikasi.
+          if (index == 4) SwapRequestNav.requestReload();
         },
         destinations: const [
           NavigationDestination(
@@ -157,12 +174,36 @@ class _AppShellState extends State<AppShell> {
             label: 'Item Swap',
           ),
           NavigationDestination(
-            icon: Icon(Icons.markunread_mailbox_outlined),
-            selectedIcon: Icon(Icons.markunread_mailbox_rounded),
+            icon: _SwapBadge(child: Icon(Icons.markunread_mailbox_outlined)),
+            selectedIcon: _SwapBadge(
+              child: Icon(Icons.markunread_mailbox_rounded),
+            ),
             label: 'Request',
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Badge merah jumlah perubahan status Swap Request yang belum dilihat
+/// (sama dengan badge di menu "Permintaan Swap" pada navbar website).
+class _SwapBadge extends StatelessWidget {
+  const _SwapBadge({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: SwapUnreadCounter.instance,
+      builder: (context, count, child) => Badge(
+        isLabelVisible: count > 0,
+        backgroundColor: const Color(0xFFDC2626),
+        label: Text('$count'),
+        child: child,
+      ),
+      child: child,
     );
   }
 }
