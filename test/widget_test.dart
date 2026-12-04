@@ -83,11 +83,18 @@ void main() {
 
     await tester.tap(find.text('Item Swap'));
     await tester.pumpAndSettle();
-    expect(find.text('Belum ada item swap'), findsOneWidget);
+    // Modul Items for Swap: tanpa backend, tampil pesan gagal muat.
+    expect(find.text('Gagal mengambil data Item Swap'), findsOneWidget);
 
     await tester.tap(find.text('Request'));
     await tester.pumpAndSettle();
-    expect(find.text('Permintaan swap akan tampil di sini'), findsOneWidget);
+    // Modul Swap Request: banner tetap tampil, data gagal dimuat (tanpa server).
+    expect(find.text('Kelola Pertukaranmu'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Permintaan swap belum bisa dimuat'),
+      200,
+    );
+    expect(find.text('Permintaan swap belum bisa dimuat'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Akun dan profil'));
     await tester.pumpAndSettle();
