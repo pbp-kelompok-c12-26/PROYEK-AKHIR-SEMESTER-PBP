@@ -631,7 +631,7 @@ class _AddItemForSwapPageState
                       width: 85,
                       height: 95,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           imagePlaceholder(),
                     )
                   : imagePlaceholder(),
