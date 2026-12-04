@@ -860,7 +860,8 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
   // ERROR STATE
   Widget _buildError() {
     return Center(
-      child: Padding(
+      // Scroll supaya tidak overflow di layar pendek.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(25),
         child: Column(
           mainAxisSize: MainAxisSize.min,
