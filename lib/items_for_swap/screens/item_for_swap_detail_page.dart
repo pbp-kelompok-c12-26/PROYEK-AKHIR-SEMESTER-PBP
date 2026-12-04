@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/item_for_swap.dart';
@@ -6,10 +5,7 @@ import '../models/item_for_swap.dart';
 class ItemForSwapDetailPage extends StatelessWidget {
   final ItemForSwap item;
 
-  const ItemForSwapDetailPage({
-    super.key,
-    required this.item,
-  });
+  const ItemForSwapDetailPage({super.key, required this.item});
 
   static const Color navy = Color(0xFF191F63);
   static const Color pink = Color(0xFFD77BA7);
@@ -22,11 +18,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFFD66F9A),
-            Color(0xFFC36FAD),
-            Color(0xFFA69AE8),
-          ],
+          colors: [Color(0xFFD66F9A), Color(0xFFC36FAD), Color(0xFFA69AE8)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -56,10 +48,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
           SizedBox(height: 5),
           Text(
             'Informasi lengkap pakaian yang kamu tawarkan.',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 14),
           ),
         ],
       ),
@@ -92,17 +81,11 @@ class ItemForSwapDetailPage extends StatelessWidget {
       child: const Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.checkroom_outlined,
-            size: 65,
-            color: Color(0xFFAAA3B0),
-          ),
+          Icon(Icons.checkroom_outlined, size: 65, color: Color(0xFFAAA3B0)),
           SizedBox(height: 10),
           Text(
             'Foto pakaian tidak tersedia',
-            style: TextStyle(
-              color: Color(0xFF777080),
-            ),
+            style: TextStyle(color: Color(0xFF777080)),
           ),
         ],
       ),
@@ -120,11 +103,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  Widget _buildInfoRow(IconData icon, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Row(
@@ -137,11 +116,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
               color: pink.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              icon,
-              color: navy,
-              size: 21,
-            ),
+            child: Icon(icon, color: navy, size: 21),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -173,9 +148,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCard({
-    required Widget child,
-  }) {
+  Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -209,10 +182,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Detail Item Swap',
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: navy, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: navy,
@@ -221,8 +191,7 @@ class ItemForSwapDetailPage extends StatelessWidget {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final maxWidth =
-              constraints.maxWidth > 760 ? 700.0 : 600.0;
+          final maxWidth = constraints.maxWidth > 760 ? 700.0 : 600.0;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),

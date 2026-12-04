@@ -29,7 +29,8 @@ Future<bool> confirmDeleteItem(
               const TextSpan(text: 'Pakaian ini dipakai di '),
               TextSpan(text: '$outfitCount', style: _bold),
               const TextSpan(
-                text: ' outfit. Setelah dihapus, pakaian tetap tampil di outfit & '
+                text:
+                    ' outfit. Setelah dihapus, pakaian tetap tampil di outfit & '
                     'Kalender Outfit dengan status ',
               ),
               const TextSpan(text: '"Sudah dihapus dari lemari"', style: _bold),
@@ -72,7 +73,10 @@ Future<bool> confirmDeleteOutfit(
               if (upcoming > 0) ...[
                 const TextSpan(text: 'Outfit ini terjadwal di '),
                 TextSpan(text: '$upcoming', style: _bold),
-                const TextSpan(text: ' jadwal mendatang di Kalender Outfit. Jadwal tersebut '),
+                const TextSpan(
+                  text:
+                      ' jadwal mendatang di Kalender Outfit. Jadwal tersebut ',
+                ),
                 const TextSpan(text: 'ikut terhapus', style: _bold),
                 const TextSpan(text: '.'),
               ],
@@ -99,13 +103,17 @@ Future<bool> confirmBulkDelete(BuildContext context, {required int count}) {
   return _showDeleteDialog(
     context,
     title: 'Yakin hapus $count pakaian?',
-    body: const Text('Pakaian terpilih akan dihapus dari lemarimu.', style: WdText.body),
+    body: const Text(
+      'Pakaian terpilih akan dihapus dari lemarimu.',
+      style: WdText.body,
+    ),
     notes: [
       const Text.rich(
         TextSpan(
           children: [
             TextSpan(
-              text: 'Pakaian yang sudah dipakai di outfit atau Kalender Outfit tetap '
+              text:
+                  'Pakaian yang sudah dipakai di outfit atau Kalender Outfit tetap '
                   'tampil di sana dengan status ',
             ),
             TextSpan(text: '"Sudah dihapus dari lemari"', style: _bold),
@@ -142,9 +150,13 @@ Future<bool> _showDeleteDialog(
     barrierLabel: 'Tutup',
     barrierColor: WdColors.navyAlpha(0.4), // .wd-dialog__backdrop
     transitionDuration: const Duration(milliseconds: 200),
-    pageBuilder: (context, _, _) => _DeleteDialog(title: title, body: body, notes: notes),
+    pageBuilder: (context, _, _) =>
+        _DeleteDialog(title: title, body: body, notes: notes),
     transitionBuilder: (context, animation, _, child) {
-      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
       return FadeTransition(
         opacity: curved,
         child: ScaleTransition(
@@ -158,7 +170,11 @@ Future<bool> _showDeleteDialog(
 }
 
 class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.title, required this.body, required this.notes});
+  const _DeleteDialog({
+    required this.title,
+    required this.body,
+    required this.notes,
+  });
 
   final String title;
   final Widget body;

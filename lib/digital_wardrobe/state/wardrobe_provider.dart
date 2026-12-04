@@ -344,12 +344,18 @@ class WardrobeProvider extends ChangeNotifier {
   /// Hapus satu pakaian dengan optimistic UI. Mengembalikan pesan sukses.
   Future<String> deleteItem(ClothingItem item) async {
     if (item.isListedForSwap) {
-      throw ApiException(409, listedMessageTemplate.replaceAll('{name}', item.name));
+      throw ApiException(
+        409,
+        listedMessageTemplate.replaceAll('{name}', item.name),
+      );
     }
-    if (isLocked(item.id)) throw ApiException(409, lockedDeleteMessage(item.name));
+    if (isLocked(item.id)) {
+      throw ApiException(409, lockedDeleteMessage(item.name));
+    }
 
     // ClothingItem.is_in_use(): di outfit / Kalender Outfit -> diarsipkan.
-    final archived = outfitsUsingItem(item.id, _outfits).isNotEmpty ||
+    final archived =
+        outfitsUsingItem(item.id, _outfits).isNotEmpty ||
         _context.scheduledItemIds.contains(item.id);
     final key = 'item-${item.id}';
     _removing.add(key);
@@ -447,14 +453,13 @@ class WardrobeProvider extends ChangeNotifier {
   OutfitSummary summaryOf(Outfit outfit) =>
       summarizeOutfit(outfit, wardrobeIds: wardrobeIds, context: _context);
 
-  String statusOf(int itemId) => itemStatusLabel(
-    itemId,
-    wardrobeIds: wardrobeIds,
-    context: _context,
-  );
+  String statusOf(int itemId) =>
+      itemStatusLabel(itemId, wardrobeIds: wardrobeIds, context: _context);
 
   void _replaceItem(ClothingItem updated) {
-    _items = [for (final item in _items) item.id == updated.id ? updated : item];
+    _items = [
+      for (final item in _items) item.id == updated.id ? updated : item,
+    ];
     _notify();
   }
 

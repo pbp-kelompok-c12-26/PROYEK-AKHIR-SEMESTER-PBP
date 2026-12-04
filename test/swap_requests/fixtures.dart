@@ -50,8 +50,16 @@ Map<String, dynamic> swapJson({
   'role': role,
   'created_at': created,
   'unread_count': unread,
-  'requester_profile': {'username': requester, 'name': 'Budi', 'profile_picture': null},
-  'owner_profile': {'username': owner, 'name': 'Zahran', 'profile_picture': null},
+  'requester_profile': {
+    'username': requester,
+    'name': 'Budi',
+    'profile_picture': null,
+  },
+  'owner_profile': {
+    'username': owner,
+    'name': 'Zahran',
+    'profile_picture': null,
+  },
   'requested_listing_cycle_key': cycle,
   'requested_listing_returned_to_wardrobe': returned,
 };

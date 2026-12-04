@@ -242,7 +242,11 @@ class DetailButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.visibility_outlined, size: 14, color: WdColors.navy),
+              const Icon(
+                Icons.visibility_outlined,
+                size: 14,
+                color: WdColors.navy,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Detail',

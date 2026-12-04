@@ -118,7 +118,10 @@ class BulkToolbar extends StatelessWidget {
               if (selectionMode && selectedCount > 0)
                 Container(
                   constraints: const BoxConstraints(minHeight: 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: SrColors.selectedSoft,
                     borderRadius: BorderRadius.circular(999),
@@ -180,7 +183,10 @@ class BulkToolbar extends StatelessWidget {
           ),
           if (selectionMode) ...[
             const SizedBox(height: 8),
-            const Text('Awaiting exchange tidak bisa dipilih.', style: WdText.small),
+            const Text(
+              'Awaiting exchange tidak bisa dipilih.',
+              style: WdText.small,
+            ),
           ],
         ],
       ),

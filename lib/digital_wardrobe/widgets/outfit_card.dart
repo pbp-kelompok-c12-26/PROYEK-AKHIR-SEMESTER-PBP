@@ -35,8 +35,11 @@ class OutfitCollage extends StatelessWidget {
               Positioned(
                 left: layout[i].column * (cellW + gap),
                 top: layout[i].row * (cellH + gap),
-                width: layout[i].columnSpan * cellW + (layout[i].columnSpan - 1) * gap,
-                height: layout[i].rowSpan * cellH + (layout[i].rowSpan - 1) * gap,
+                width:
+                    layout[i].columnSpan * cellW +
+                    (layout[i].columnSpan - 1) * gap,
+                height:
+                    layout[i].rowSpan * cellH + (layout[i].rowSpan - 1) * gap,
                 child: _CollageTile(
                   item: tiles[i],
                   status: i < statuses.length ? statuses[i] : '',
@@ -109,7 +112,9 @@ class OutfitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemTotal = outfit.items.length > 5 ? 5 : outfit.items.length; // maks. 5 di kolase
+    final itemTotal = outfit.items.length > 5
+        ? 5
+        : outfit.items.length; // maks. 5 di kolase
     return AnimatedOpacity(
       opacity: removing ? 0.35 : 1,
       duration: const Duration(milliseconds: 150),
@@ -167,7 +172,10 @@ class OutfitCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(outfitMeta(itemTotal, summary), style: WdText.small),
+                          Text(
+                            outfitMeta(itemTotal, summary),
+                            style: WdText.small,
+                          ),
                         ],
                       ),
                     ),

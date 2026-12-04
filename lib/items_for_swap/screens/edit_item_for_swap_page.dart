@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
@@ -17,12 +16,10 @@ class EditItemForSwapPage extends StatefulWidget {
   });
 
   @override
-  State<EditItemForSwapPage> createState() =>
-      _EditItemForSwapPageState();
+  State<EditItemForSwapPage> createState() => _EditItemForSwapPageState();
 }
 
-class _EditItemForSwapPageState
-    extends State<EditItemForSwapPage> {
+class _EditItemForSwapPageState extends State<EditItemForSwapPage> {
   static const Color navy = Color(0xFF191F63);
   static const Color pink = Color(0xFFD77BA7);
   static const Color background = Color(0xFFF7F5F1);
@@ -43,17 +40,13 @@ class _EditItemForSwapPageState
   void initState() {
     super.initState();
 
-    repository = ItemsForSwapRepository(
-      WardrobeApi(widget.request),
-    );
+    repository = ItemsForSwapRepository(WardrobeApi(widget.request));
 
     meetingPlaceController = TextEditingController(
       text: widget.item.meetingPlace,
     );
 
-    reasonController = TextEditingController(
-      text: widget.item.reason,
-    );
+    reasonController = TextEditingController(text: widget.item.reason);
 
     selectedCityCode = widget.item.meetingCityCode;
 
@@ -70,16 +63,12 @@ class _EditItemForSwapPageState
         if (!mounted) return;
 
         setState(() {
-          locations = data
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          locations = data.map((e) => Map<String, dynamic>.from(e)).toList();
 
           isLoading = false;
         });
       } else {
-        throw const FormatException(
-          'Format data lokasi tidak valid.',
-        );
+        throw const FormatException('Format data lokasi tidak valid.');
       }
     } catch (e) {
       if (!mounted) return;
@@ -95,11 +84,9 @@ class _EditItemForSwapPageState
     if (selectedCityCode == null ||
         meetingPlaceController.text.trim().isEmpty ||
         reasonController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Semua kolom wajib diisi.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Semua kolom wajib diisi.')));
       return;
     }
 
@@ -159,10 +146,7 @@ class _EditItemForSwapPageState
       prefixIcon: Icon(icon, color: navy),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: Color(0xFFE7E2E8)),
@@ -198,11 +182,7 @@ class _EditItemForSwapPageState
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFFD66F9A),
-            Color(0xFFC36FAD),
-            Color(0xFFA69AE8),
-          ],
+          colors: [Color(0xFFD66F9A), Color(0xFFC36FAD), Color(0xFFA69AE8)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -232,10 +212,7 @@ class _EditItemForSwapPageState
           const SizedBox(height: 7),
           Text(
             'Perbarui informasi penawaran ${widget.item.clothingItem.name}.',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 14),
           ),
         ],
       ),
@@ -244,8 +221,7 @@ class _EditItemForSwapPageState
 
   Widget _buildForm() {
     final hasSelectedLocation = locations.any(
-      (location) =>
-          location['code'].toString() == selectedCityCode,
+      (location) => location['code'].toString() == selectedCityCode,
     );
 
     return Column(
@@ -282,17 +258,13 @@ class _EditItemForSwapPageState
               const SizedBox(height: 6),
               const Text(
                 'Atur lokasi yang nyaman untuk proses pertukaran.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF777080),
-                ),
+                style: TextStyle(fontSize: 13, color: Color(0xFF777080)),
               ),
               const SizedBox(height: 24),
 
               _buildLabel('Kota Pertemuan'),
               DropdownButtonFormField<String>(
-                initialValue:
-                    hasSelectedLocation ? selectedCityCode : null,
+                initialValue: hasSelectedLocation ? selectedCityCode : null,
                 isExpanded: true,
                 decoration: _inputDecoration(
                   hint: 'Pilih kota',
@@ -388,10 +360,7 @@ class _EditItemForSwapPageState
       appBar: AppBar(
         title: const Text(
           'Edit Item Swap',
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: navy, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: navy,
@@ -399,60 +368,55 @@ class _EditItemForSwapPageState
         iconTheme: const IconThemeData(color: navy),
       ),
       body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: pink),
-            )
+          ? const Center(child: CircularProgressIndicator(color: pink))
           : errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                          size: 42,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: textColor),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              isLoading = true;
-                              errorMessage = null;
-                            });
-                            loadLocations();
-                          },
-                          child: const Text('Coba Lagi'),
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.red,
+                      size: 42,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: textColor),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          isLoading = true;
+                          errorMessage = null;
+                        });
+                        loadLocations();
+                      },
+                      child: const Text('Coba Lagi'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth > 760 ? 700.0 : 600.0;
+
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxWidth),
+                      child: _buildForm(),
                     ),
                   ),
-                )
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    final maxWidth =
-                        constraints.maxWidth > 760 ? 700.0 : 600.0;
-
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: maxWidth,
-                          ),
-                          child: _buildForm(),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                );
+              },
+            ),
     );
   }
 }

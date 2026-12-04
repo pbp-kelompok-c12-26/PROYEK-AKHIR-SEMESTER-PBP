@@ -89,7 +89,9 @@ class ItemCard extends StatelessWidget {
                             left: 8,
                             top: 8,
                             child: _Flag(
-                              locked ? 'Pakaian sedang ditawarkan' : 'Listed for Swap',
+                              locked
+                                  ? 'Pakaian sedang ditawarkan'
+                                  : 'Listed for Swap',
                             ),
                           ),
                         if (selectMode)
@@ -138,7 +140,9 @@ class ItemCard extends StatelessWidget {
                           message: locked
                               ? 'Batalkan swap request aktif terlebih dahulu'
                               : 'Edit ${item.name}',
-                          child: CardPillButton.edit(onPressed: locked ? null : onEdit),
+                          child: CardPillButton.edit(
+                            onPressed: locked ? null : onEdit,
+                          ),
                         ),
                         Tooltip(
                           message: locked

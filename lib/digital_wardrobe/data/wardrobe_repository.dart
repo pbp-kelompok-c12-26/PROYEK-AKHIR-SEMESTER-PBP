@@ -49,7 +49,9 @@ class WardrobeRepository {
 
   /// Hapus banyak sekaligus. Balasan: {ok, removed, skipped, total_items, message}.
   Future<BulkDeleteResult> bulkDelete(Iterable<int> ids) async {
-    final data = await api.sendJson('POST', _bulkDelete, {'items': ids.toList()});
+    final data = await api.sendJson('POST', _bulkDelete, {
+      'items': ids.toList(),
+    });
     final map = data is Map ? data : const {};
     List<int> idList(String key) => (map[key] as List<dynamic>? ?? const [])
         .map((value) => int.tryParse('$value') ?? 0)
@@ -112,7 +114,9 @@ class WardrobeRepository {
       } else if (status == 'completed') {
         // Pakaian yang kita serahkan saat swap selesai sudah milik orang lain.
         final role = '${swap['role']}';
-        final given = role == 'owner' ? requested : (role == 'requester' ? offered : null);
+        final given = role == 'owner'
+            ? requested
+            : (role == 'requester' ? offered : null);
         if (given != null) swappedAway.add(given);
       }
     }
@@ -139,7 +143,8 @@ class WardrobeRepository {
           count[1]++;
         }
       }
-      for (final worn in (schedule['worn_items'] as List<dynamic>? ?? const [])) {
+      for (final worn
+          in (schedule['worn_items'] as List<dynamic>? ?? const [])) {
         if (worn is Map) {
           final id = int.tryParse('${worn['clothing_item_id']}');
           if (id != null) scheduledItems.add(id);

@@ -20,8 +20,7 @@ const _bulan = [
 ];
 
 /// Waktu Indonesia Barat (UTC+7), seperti timezone.get_fixed_timezone(7 * 60).
-DateTime toWib(DateTime value) =>
-    value.toUtc().add(const Duration(hours: 7));
+DateTime toWib(DateTime value) => value.toUtc().add(const Duration(hours: 7));
 
 /// views.format_tanggal: "4 Desember 2026".
 String formatTanggal(DateTime? value) {
@@ -116,7 +115,9 @@ int unreadTotal(List<SwapRequest> all) =>
 List<SwapRequest> newestFirst(Iterable<SwapRequest> list) {
   final sorted = list.toList();
   sorted.sort((a, b) {
-    final byDate = (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0));
+    final byDate = (b.createdAt ?? DateTime(0)).compareTo(
+      a.createdAt ?? DateTime(0),
+    );
     return byDate != 0 ? byDate : b.id.compareTo(a.id);
   });
   return sorted;
@@ -185,11 +186,16 @@ List<IncomingGroup> groupIncoming(List<SwapRequest> incoming) {
     return IncomingGroup(
       item: first.requestedItem,
       name: first.requestedItemName,
-      cycleParam: first.listingCycleKey.isNotEmpty ? first.listingCycleKey : 'legacy',
+      cycleParam: first.listingCycleKey.isNotEmpty
+          ? first.listingCycleKey
+          : 'legacy',
       requests: swaps,
       summary: statusPriority
           .where((status) => (counts[status] ?? 0) > 0)
-          .map((status) => '${counts[status]} ${SwapStatus.label(status).toLowerCase()}')
+          .map(
+            (status) =>
+                '${counts[status]} ${SwapStatus.label(status).toLowerCase()}',
+          )
           .join(' · '),
       topStatus: returned ? SwapStatus.rejected : top,
       topLabel: returned ? 'Dikembalikan ke lemari' : SwapStatus.label(top),
@@ -243,7 +249,8 @@ bool showConfirmations(SwapRequest swap) =>
     swap.status == SwapStatus.awaiting ||
     swap.status == SwapStatus.completed ||
     (swap.status == SwapStatus.rejected &&
-        (swap.requesterConfirmation.isNotEmpty || swap.ownerConfirmation.isNotEmpty));
+        (swap.requesterConfirmation.isNotEmpty ||
+            swap.ownerConfirmation.isNotEmpty));
 
 /// Teks pilihan konfirmasi ("Selesai swap", "Batalkan swap", atau kosong).
 String confirmationLabel(String value) => SwapConfirm.choices[value] ?? '';

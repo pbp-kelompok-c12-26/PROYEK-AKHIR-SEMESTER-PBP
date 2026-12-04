@@ -98,8 +98,7 @@ class _SwapRequestSentScreenState extends State<SwapRequestSentScreen>
                               ),
                             ),
                             const TextSpan(
-                              text:
-                                  ' melihat penawaran pakaian yang kamu ajukan.',
+                              text: ' melihat penawaran pakaian yang kamu ajukan.',
                             ),
                           ],
                         ),
@@ -273,7 +272,11 @@ class _SwapRequestSentScreenState extends State<SwapRequestSentScreen>
 
 /// Satu sisi pertukaran (.sr-trade__side).
 class _TradeSide extends StatelessWidget {
-  const _TradeSide({required this.item, required this.label, required this.name});
+  const _TradeSide({
+    required this.item,
+    required this.label,
+    required this.name,
+  });
 
   final SwapItem? item;
   final String label;
@@ -371,7 +374,8 @@ class _ConfettiPainter extends CustomPainter {
       // vx dikali 0.992 setiap frame -> deret geometri.
       final damping = math.pow(0.992, frames).toDouble();
       final x = origin.dx + p.vx * (1 - damping) / (1 - 0.992);
-      final y = origin.dy + p.vy * frames + p.gravity * frames * (frames + 1) / 2;
+      final y =
+          origin.dy + p.vy * frames + p.gravity * frames * (frames + 1) / 2;
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(p.rotation + p.spin * frames);

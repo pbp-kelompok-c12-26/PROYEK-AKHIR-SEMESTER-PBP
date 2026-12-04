@@ -20,7 +20,10 @@ Future<WardrobeProvider> pumpWardrobe(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final provider = WardrobeProvider(repository: repository, cache: WardrobeCache());
+  final provider = WardrobeProvider(
+    repository: repository,
+    cache: WardrobeCache(),
+  );
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -42,14 +45,29 @@ void main() {
   FakeRepository sample() => FakeRepository(
     itemsData: [
       item(id: 1, name: 'Kaos putih', createdAt: '2026-11-03T00:00:00Z'),
-      item(id: 2, name: 'Jaket denim', category: 'outerwear', isIdle: true, createdAt: '2026-11-02T00:00:00Z'),
-      item(id: 3, name: 'Sneakers', category: 'footwear', createdAt: '2026-11-01T00:00:00Z'),
+      item(
+        id: 2,
+        name: 'Jaket denim',
+        category: 'outerwear',
+        isIdle: true,
+        createdAt: '2026-11-02T00:00:00Z',
+      ),
+      item(
+        id: 3,
+        name: 'Sneakers',
+        category: 'footwear',
+        createdAt: '2026-11-01T00:00:00Z',
+      ),
     ],
-    outfitsData: [outfit(id: 9, name: 'Casual Kampus', itemIds: [1, 3, 99])],
+    outfitsData: [
+      outfit(id: 9, name: 'Casual Kampus', itemIds: [1, 3, 99]),
+    ],
     contextData: const WardrobeContext(lockedItemIds: {3}, listedItemIds: {50}),
   );
 
-  testWidgets('Lemari menampilkan hero, statistik, dan kartu pakaian', (tester) async {
+  testWidgets('Lemari menampilkan hero, statistik, dan kartu pakaian', (
+    tester,
+  ) async {
     await pumpWardrobe(tester, sample());
 
     expect(find.text('Lemari Digital Saya'), findsOneWidget);
@@ -61,7 +79,9 @@ void main() {
     expect(find.text('Pakaian sedang ditawarkan'), findsOneWidget);
   });
 
-  testWidgets('Filter "Jarang dipakai" dan pencarian dengan debounce', (tester) async {
+  testWidgets('Filter "Jarang dipakai" dan pencarian dengan debounce', (
+    tester,
+  ) async {
     await pumpWardrobe(tester, sample());
 
     await tester.tap(find.text('Jarang dipakai'));
@@ -81,7 +101,9 @@ void main() {
     expect(find.text('Menampilkan 3 dari 3 pakaian'), findsOneWidget);
   });
 
-  testWidgets('Hapus pakaian lewat dialog konfirmasi lalu tampil toast', (tester) async {
+  testWidgets('Hapus pakaian lewat dialog konfirmasi lalu tampil toast', (
+    tester,
+  ) async {
     await pumpWardrobe(tester, sample());
 
     final deleteButtons = find.text('Hapus');
@@ -94,13 +116,18 @@ void main() {
     await tester.tap(find.text('Ya, hapus'));
     await tester.pumpAndSettle();
     expect(find.text('Kaos putih'), findsNothing);
-    expect(find.textContaining('"Kaos putih" sudah dihapus dari lemarimu.'), findsOneWidget);
+    expect(
+      find.textContaining('"Kaos putih" sudah dihapus dari lemarimu.'),
+      findsOneWidget,
+    );
 
     await tester.pump(const Duration(seconds: 5)); // toast hilang
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Mode Pilih: tekan lama, pilih semua melewati pakaian terkunci', (tester) async {
+  testWidgets('Mode Pilih: tekan lama, pilih semua melewati pakaian terkunci', (
+    tester,
+  ) async {
     final provider = await pumpWardrobe(tester, sample());
 
     await tester.longPress(find.text('Kaos putih'));
@@ -120,7 +147,9 @@ void main() {
     expect(provider.items.length, 3);
   });
 
-  testWidgets('Tab Koleksi Outfit menampilkan kartu dan status pakaian', (tester) async {
+  testWidgets('Tab Koleksi Outfit menampilkan kartu dan status pakaian', (
+    tester,
+  ) async {
     await pumpWardrobe(tester, sample());
 
     await tester.tap(find.text('Koleksi Outfit'));
@@ -130,7 +159,9 @@ void main() {
     expect(find.text('Sudah dihapus dari lemari'), findsOneWidget);
   });
 
-  testWidgets('Form tambah pakaian memvalidasi seperti ClothingItemForm', (tester) async {
+  testWidgets('Form tambah pakaian memvalidasi seperti ClothingItemForm', (
+    tester,
+  ) async {
     await pumpWardrobe(tester, sample());
 
     await tester.tap(find.text('Tambah pakaian'));

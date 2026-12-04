@@ -102,8 +102,16 @@ class SwapItem {
       condition: condition,
       color: color,
       gender: gender,
-      categoryLabel: labelOr('category_label', WardrobeChoices.categories, category),
-      conditionLabel: labelOr('condition_label', WardrobeChoices.conditions, condition),
+      categoryLabel: labelOr(
+        'category_label',
+        WardrobeChoices.categories,
+        category,
+      ),
+      conditionLabel: labelOr(
+        'condition_label',
+        WardrobeChoices.conditions,
+        condition,
+      ),
       colorLabel: labelOr('color_label', WardrobeChoices.colors, color),
       genderLabel: labelOr('gender_label', WardrobeChoices.genders, gender),
       owner: text('owner'),
@@ -262,7 +270,10 @@ class SwapRequest {
     return SwapRequest(
       id: id,
       code: code.isNotEmpty ? code : 'SR-${id.toString().padLeft(4, '0')}',
-      requester: SwapParty.fromJson(text('requester'), json['requester_profile']),
+      requester: SwapParty.fromJson(
+        text('requester'),
+        json['requester_profile'],
+      ),
       owner: SwapParty.fromJson(text('owner'), json['owner_profile']),
       requestedItem: item('requested_item'),
       offeredItem: item('offered_item'),
@@ -287,7 +298,8 @@ class SwapRequest {
           ? json['can_delete'] as bool
           : status != SwapStatus.awaiting,
       listingCycleKey: text('requested_listing_cycle_key'),
-      returnedToWardrobe: json['requested_listing_returned_to_wardrobe'] == true,
+      returnedToWardrobe:
+          json['requested_listing_returned_to_wardrobe'] == true,
       requestedListingId: (json['requested_listing_id'] as num?)?.toInt(),
     );
   }

@@ -6,35 +6,24 @@ class ItemsForSwapRepository {
 
   final WardrobeApi api;
 
-  static const String myListingsEndpoint =
-      '/api/items-for-swap/mine/';
+  static const String myListingsEndpoint = '/api/items-for-swap/mine/';
 
-  static const String createListingEndpoint =
-      '/api/items-for-swap/create/';
+  static const String createListingEndpoint = '/api/items-for-swap/create/';
 
-  static const String updateListingEndpoint =
-      '/api/items-for-swap/';
+  static const String updateListingEndpoint = '/api/items-for-swap/';
 
   Future<List<ItemForSwap>> fetchMyListings() async {
     final response = await api.get(myListingsEndpoint);
 
     if (response is List) {
       return response
-          .map(
-            (item) => ItemForSwap.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
-          )
+          .map((item) => ItemForSwap.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
 
     if (response is Map && response['results'] is List) {
       return (response['results'] as List)
-          .map(
-            (item) => ItemForSwap.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
-          )
+          .map((item) => ItemForSwap.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
 
@@ -49,16 +38,12 @@ class ItemsForSwapRepository {
     required String meetingPlace,
     required String reason,
   }) async {
-    final response = await api.sendJson(
-      'POST',
-      createListingEndpoint,
-      {
-        'clothing_item': clothingItemId,
-        'meeting_city_code': meetingCityCode,
-        'meeting_place': meetingPlace,
-        'reason': reason,
-      },
-    );
+    final response = await api.sendJson('POST', createListingEndpoint, {
+      'clothing_item': clothingItemId,
+      'meeting_city_code': meetingCityCode,
+      'meeting_place': meetingPlace,
+      'reason': reason,
+    });
 
     return _parseListingResponse(
       response,
@@ -95,32 +80,21 @@ class ItemsForSwapRepository {
       {},
     );
 
-    if (response is! Map ||
-        response['success'] != true) {
-      final message = response is Map
-          ? response['message']?.toString()
-          : null;
+    if (response is! Map || response['success'] != true) {
+      final message = response is Map ? response['message']?.toString() : null;
 
-      throw Exception(
-        message ?? 'Gagal mengembalikan item ke wardrobe.',
-      );
+      throw Exception(message ?? 'Gagal mengembalikan item ke wardrobe.');
     }
   }
 
-  ItemForSwap _parseListingResponse(
-    dynamic response,
-    String errorMessage,
-  ) {
+  ItemForSwap _parseListingResponse(dynamic response, String errorMessage) {
     if (response is Map) {
-      final responseMap =
-          Map<String, dynamic>.from(response);
+      final responseMap = Map<String, dynamic>.from(response);
 
       final data = responseMap['data'];
 
       if (data is Map) {
-        return ItemForSwap.fromJson(
-          Map<String, dynamic>.from(data),
-        );
+        return ItemForSwap.fromJson(Map<String, dynamic>.from(data));
       }
 
       if (responseMap.containsKey('clothing_item')) {

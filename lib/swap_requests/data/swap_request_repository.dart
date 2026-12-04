@@ -30,8 +30,13 @@ class SwapRequestRepository {
       _parse(await api.get('$base$id/'));
 
   /// Semua request untuk satu pakaian milikku (halaman "Orang-orang yang tertarik").
-  Future<ItemRequestsData> fetchItemRequests(int itemId, {String? cycle}) async {
-    final query = cycle == null ? '' : '?cycle=${Uri.encodeQueryComponent(cycle)}';
+  Future<ItemRequestsData> fetchItemRequests(
+    int itemId, {
+    String? cycle,
+  }) async {
+    final query = cycle == null
+        ? ''
+        : '?cycle=${Uri.encodeQueryComponent(cycle)}';
     final data = await api.get('${base}item/$itemId/$query');
     if (data is! Map) {
       throw const FormatException('Format data request pakaian tidak valid.');
@@ -79,12 +84,14 @@ class SwapRequestRepository {
   );
 
   /// Pemilik pakaian menyetujui (`accept`) atau menolak (`reject`).
-  Future<SwapRequest> respond(int id, String action) async =>
-      _parse(await api.sendJson('POST', '$base$id/respond/', {'action': action}));
+  Future<SwapRequest> respond(int id, String action) async => _parse(
+    await api.sendJson('POST', '$base$id/respond/', {'action': action}),
+  );
 
   /// Konfirmasi penyelesaian: `done` (Selesai swap) atau `cancel` (Batalkan swap).
-  Future<SwapRequest> confirm(int id, String choice) async =>
-      _parse(await api.sendJson('POST', '$base$id/confirm/', {'choice': choice}));
+  Future<SwapRequest> confirm(int id, String choice) async => _parse(
+    await api.sendJson('POST', '$base$id/confirm/', {'choice': choice}),
+  );
 
   Future<void> delete(int id) => api.delete('$base$id/');
 

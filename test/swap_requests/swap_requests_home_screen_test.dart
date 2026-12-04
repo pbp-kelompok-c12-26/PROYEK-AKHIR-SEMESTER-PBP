@@ -21,7 +21,9 @@ void _tallScreen(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('Tab Request masuk menampilkan kelompok per pakaian', (tester) async {
+  testWidgets('Tab Request masuk menampilkan kelompok per pakaian', (
+    tester,
+  ) async {
     _tallScreen(tester);
     final repository = FakeSwapRepository([
       swap(id: 1, unread: 2),
@@ -43,7 +45,9 @@ void main() {
     expect(find.text('Tawaran 3'), findsOneWidget);
   });
 
-  testWidgets('Filter status tanpa hasil menampilkan pesan kosong', (tester) async {
+  testWidgets('Filter status tanpa hasil menampilkan pesan kosong', (
+    tester,
+  ) async {
     _tallScreen(tester);
     await tester.pumpWidget(_app(FakeSwapRepository([swap(id: 1)])));
     await tester.pumpAndSettle();
@@ -56,7 +60,9 @@ void main() {
     );
   });
 
-  testWidgets('Hapus banyak meminta konfirmasi lalu memanggil server', (tester) async {
+  testWidgets('Hapus banyak meminta konfirmasi lalu memanggil server', (
+    tester,
+  ) async {
     _tallScreen(tester);
     final repository = FakeSwapRepository([
       swap(id: 1, role: 'requester'),
@@ -83,6 +89,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.deletedIds, [1]);
-    expect(find.text('1 swap request diproses sesuai statusnya.'), findsOneWidget);
+    expect(
+      find.text('1 swap request diproses sesuai statusnya.'),
+      findsOneWidget,
+    );
   });
 }

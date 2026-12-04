@@ -1,4 +1,3 @@
-
 class ItemForSwap {
   final int id;
   final ClothingItemSwap clothingItem;

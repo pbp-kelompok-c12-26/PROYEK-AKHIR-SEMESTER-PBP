@@ -44,7 +44,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       final item = await provider.reloadItem(widget.itemId);
       if (item == null && mounted) {
         final name = cached?.name ?? 'Pakaian ini';
-        final listed = provider.wardrobeContext.listedItemIds.contains(widget.itemId);
+        final listed = provider.wardrobeContext.listedItemIds.contains(
+          widget.itemId,
+        );
         _close(
           messenger,
           listed
@@ -71,9 +73,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   Future<void> _delete(ClothingItem item, int outfitCount) async {
     final provider = context.read<WardrobeProvider>();
     final navigator = Navigator.of(context);
-    final ok = await confirmDeleteItem(context, name: item.name, outfitCount: outfitCount);
+    final ok = await confirmDeleteItem(
+      context,
+      name: item.name,
+      outfitCount: outfitCount,
+    );
     if (!ok || !mounted) return;
-    final success = await runWardrobeAction(context, () => provider.deleteItem(item));
+    final success = await runWardrobeAction(
+      context,
+      () => provider.deleteItem(item),
+    );
     if (success) {
       _closing = true;
       navigator.maybePop();
@@ -88,7 +97,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   Future<void> _useForOutfit(ClothingItem item) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final message = await WardrobeRoutes.openOutfitForm(context, initialItemId: item.id);
+    final message = await WardrobeRoutes.openOutfitForm(
+      context,
+      initialItemId: item.id,
+    );
     if (message != null) showWardrobeToastOn(messenger, message);
   }
 
@@ -126,7 +138,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     );
   }
 
-  Widget _buildBody(WardrobeProvider provider, ClothingItem item, double width) {
+  Widget _buildBody(
+    WardrobeProvider provider,
+    ClothingItem item,
+    double width,
+  ) {
     final locked = provider.isLocked(item.id);
     final itemOutfits = outfitsUsingItem(item.id, provider.outfits);
     final horizontal = width >= WdBreakpoints.sm ? 24.0 : 16.0;
@@ -142,7 +158,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             tag: ItemCard.heroTag(item.id),
             child: ColoredBox(
               color: WdColors.white,
-              child: WardrobeImage(url: item.imageUrl, semanticLabel: item.name),
+              child: WardrobeImage(
+                url: item.imageUrl,
+                semanticLabel: item.name,
+              ),
             ),
           ),
         ),
@@ -154,19 +173,29 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       children: [
         Row(
           children: [
-            Expanded(child: _Spec(label: 'Kategori', value: item.categoryLabel)),
+            Expanded(
+              child: _Spec(label: 'Kategori', value: item.categoryLabel),
+            ),
             const SizedBox(width: 12),
-            Expanded(child: _Spec(label: 'Ukuran', value: item.sizeLabel)),
+            Expanded(
+              child: _Spec(label: 'Ukuran', value: item.sizeLabel),
+            ),
             const SizedBox(width: 12),
-            Expanded(child: _Spec(label: 'Gender', value: item.genderLabel)),
+            Expanded(
+              child: _Spec(label: 'Gender', value: item.genderLabel),
+            ),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _Spec(label: 'Warna', value: item.colorLabel)),
+            Expanded(
+              child: _Spec(label: 'Warna', value: item.colorLabel),
+            ),
             const SizedBox(width: 12),
-            Expanded(child: _Spec(label: 'Kondisi', value: item.conditionLabel)),
+            Expanded(
+              child: _Spec(label: 'Kondisi', value: item.conditionLabel),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -178,14 +207,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         _WornBox(
           lastWorn: formatTanggal(item.lastWornDate),
           outfits: itemOutfits,
-          onOpenOutfit: (outfit) => WardrobeRoutes.openOutfitDetail(context, outfit.id),
+          onOpenOutfit: (outfit) =>
+              WardrobeRoutes.openOutfitDetail(context, outfit.id),
         ),
         const SizedBox(height: 24),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Tooltip(
-              message: locked ? 'Batalkan swap request aktif terlebih dahulu' : 'Hapus pakaian',
+              message: locked
+                  ? 'Batalkan swap request aktif terlebih dahulu'
+                  : 'Hapus pakaian',
               child: WdButton.danger(
                 label: 'Hapus',
                 wide: true,
@@ -206,7 +238,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     onPressed: () => _useForOutfit(item),
                   ),
                   Tooltip(
-                    message: locked ? 'Batalkan swap request aktif terlebih dahulu' : 'Edit pakaian',
+                    message: locked
+                        ? 'Batalkan swap request aktif terlebih dahulu'
+                        : 'Edit pakaian',
                     child: HoloButton(
                       label: 'Edit',
                       icon: Icons.edit_outlined,
@@ -338,7 +372,10 @@ class NoteBox extends StatelessWidget {
         border: Border.all(color: WdColors.navyAlpha(0.06)),
       ),
       child: text.isEmpty
-          ? Text(emptyText, style: WdText.body.copyWith(fontStyle: FontStyle.italic))
+          ? Text(
+              emptyText,
+              style: WdText.body.copyWith(fontStyle: FontStyle.italic),
+            )
           : Text(text, style: WdText.body.copyWith(color: WdColors.navy)),
     );
   }
@@ -375,7 +412,11 @@ class _WornBox extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.info_outline_rounded, size: 18, color: WdColors.plum),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 18,
+              color: WdColors.plum,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -383,7 +424,9 @@ class _WornBox extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  lastWorn.isEmpty ? 'Belum pernah dipakai' : 'Terakhir kali dipakai · $lastWorn',
+                  lastWorn.isEmpty
+                      ? 'Belum pernah dipakai'
+                      : 'Terakhir kali dipakai · $lastWorn',
                   style: WdText.body.copyWith(
                     color: WdColors.navy,
                     fontWeight: FontWeight.w600,
@@ -400,13 +443,17 @@ class _WornBox extends StatelessWidget {
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('Ada di ${outfits.length} outfit: ', style: WdText.small),
+                      Text(
+                        'Ada di ${outfits.length} outfit: ',
+                        style: WdText.small,
+                      ),
                       for (var i = 0; i < shown.length; i++) ...[
                         GestureDetector(
                           onTap: () => onOpenOutfit(shown[i]),
                           child: Text(shown[i].name, style: linkStyle),
                         ),
-                        if (i < shown.length - 1) const Text(', ', style: WdText.small),
+                        if (i < shown.length - 1)
+                          const Text(', ', style: WdText.small),
                       ],
                       if (outfits.length > shown.length)
                         const Text(', …', style: WdText.small),

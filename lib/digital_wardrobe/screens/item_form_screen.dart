@@ -35,7 +35,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final _shoeSize = TextEditingController(
     text: widget.item?.shoeSize?.toString() ?? '',
   );
-  late final _description = TextEditingController(text: widget.item?.description ?? '');
+  late final _description = TextEditingController(
+    text: widget.item?.description ?? '',
+  );
   final _scroll = ScrollController();
 
   late String _category = widget.item?.category ?? '';
@@ -98,13 +100,22 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_library_outlined, color: WdColors.navy),
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: WdColors.navy,
+                  ),
                   title: const Text('Pilih dari galeri', style: WdText.body),
                   onTap: () => Navigator.pop(context, ImageSource.gallery),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_outlined, color: WdColors.navy),
-                  title: const Text('Ambil foto dengan kamera', style: WdText.body),
+                  leading: const Icon(
+                    Icons.photo_camera_outlined,
+                    color: WdColors.navy,
+                  ),
+                  title: const Text(
+                    'Ambil foto dengan kamera',
+                    style: WdText.body,
+                  ),
                   onTap: () => Navigator.pop(context, ImageSource.camera),
                 ),
               ],
@@ -119,7 +130,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (file != null) await _useFile(file);
     } on PlatformException {
       if (mounted) {
-        showWardrobeToast(context, 'Tidak bisa membuka kamera/galeri. Periksa izin aplikasi.');
+        showWardrobeToast(
+          context,
+          'Tidak bisa membuka kamera/galeri. Periksa izin aplikasi.',
+        );
       }
     }
   }
@@ -185,7 +199,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       'color': _color,
       'description': _description.text.trim(),
       // Sepatu pakai ukuran EU, selain itu XS–XXL; ukuran yang lain dikosongkan server.
-      if (input.isFootwear) 'shoe_size': _shoeSize.text.trim() else 'size': _size,
+      if (input.isFootwear)
+        'shoe_size': _shoeSize.text.trim()
+      else
+        'size': _size,
     };
     final image = _imageBytes == null
         ? null
@@ -212,7 +229,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     } on ApiException catch (error) {
       _showServerError(error.message, error.fieldErrors);
     } on NetworkException {
-      _showServerError('Gagal menyimpan. Periksa koneksi lalu coba lagi.', const {});
+      _showServerError(
+        'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
+        const {},
+      );
     } on SessionExpiredException catch (error) {
       _showServerError(error.message, const {});
     } finally {
@@ -232,7 +252,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   void _scrollToTop() {
     if (_scroll.hasClients) {
-      _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -243,7 +267,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final photoPanel = _buildPhotoPanel();
     final infoPanel = _buildInfoPanel(wide);
     return WardrobeFormShell(
-      title: _editing ? 'Edit ${widget.item!.name}' : 'Tambah penghuni lemari digitalmu',
+      title: _editing
+          ? 'Edit ${widget.item!.name}'
+          : 'Tambah penghuni lemari digitalmu',
       alert: _alert,
       scrollController: _scroll,
       submitting: _submitting,
@@ -298,7 +324,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               aspectRatio: 4 / 3,
               child: CustomPaint(
                 foregroundPainter: _DashedBorderPainter(
-                  color: error != null ? WdColors.berry : WdColors.navyAlpha(0.2),
+                  color: error != null
+                      ? WdColors.berry
+                      : WdColors.navyAlpha(0.2),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -330,7 +358,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               textStyle: WdText.small.copyWith(fontWeight: FontWeight.w600),
               side: BorderSide(color: WdColors.navyAlpha(0.2)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ),
@@ -439,10 +469,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         FormRow(
           wide: wide,
           children: [
-            select('category', 'Kategori', _category, WardrobeChoices.categories, (value) {
-              setState(() => _category = value);
-              _clearError(value == 'footwear' ? 'shoe_size' : 'size');
-            }),
+            select(
+              'category',
+              'Kategori',
+              _category,
+              WardrobeChoices.categories,
+              (value) {
+                setState(() => _category = value);
+                _clearError(value == 'footwear' ? 'shoe_size' : 'size');
+              },
+            ),
             sizeField,
             select(
               'gender',
@@ -522,5 +558,6 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorderPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
