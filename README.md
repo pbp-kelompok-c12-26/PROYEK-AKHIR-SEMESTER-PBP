@@ -160,6 +160,50 @@ Alur data: widget → `WardrobeProvider` → `WardrobeRepository` → `WardrobeA
 flutter test test/digital_wardrobe
 ```
 
+## Modul Outfit Calendar (Mobile)
+
+### Fitur
+
+- **Tampilan mengikuti website**: banner hologram *PLANNER · Kalender Outfit*, kalender bulanan, dan kotak *Jadwal Mendatang* (berdampingan di layar ≥ 1024 px), memakai warna, font Poppins, dan komponen tema dari modul Digital Wardrobe.
+- **Kalender bulanan** dengan navigasi bulan dan tautan *Hari ini*. Tanggal yang punya jadwal tampil sebagai kotak gradasi atau kolase 1–4 foto pakaian beserta nama outfit; tanggal di luar bulan ditampilkan pudar.
+- **Ketuk tanggal**: tanggal kosong membuka form jadwal untuk tanggal itu, tanggal berjadwal membuka detail jadwal.
+- **Jadwal Mendatang**: 5 jadwal terdekat mulai hari ini, sama dengan website.
+- **Belum punya outfit**: muncul kotak pengingat dengan tombol *Buat outfit* yang membuka Lemari Digital.
+- **Detail jadwal** (bottom sheet): nama outfit, pakaian yang dipakai, dan catatan. Nama pakaian diambil dari *snapshot* `ScheduledItem`, sehingga pakaian yang sudah dihapus tetap tampil dengan keterangan *sudah dihapus dari lemari*.
+- **Tambah, ubah, dan hapus jadwal**: form berisi tanggal, outfit dari koleksi Digital Wardrobe, dan catatan opsional (maks. 200 karakter). Error dari server, misalnya tanggal yang sudah punya jadwal, ditampilkan di bawah field yang bersangkutan.
+- **Sesi habis**: kalau server membalas 401/403, sesi dihapus dan user diarahkan ke halaman Login.
+
+### Struktur kode
+
+```
+lib/outfit_calendar/
+  models/outfit_schedule.dart        # OutfitSchedule, ScheduledItem, OutfitOption, format tanggal
+  data/calendar_repository.dart      # request ke API DRF (memakai WardrobeApi)
+  screens/calendar_screen.dart       # tab Kalender: kalender, jadwal mendatang, detail, hapus
+  screens/schedule_form_screen.dart  # form tambah/ubah jadwal
+  widgets/calendar_hero.dart         # banner hologram judul halaman
+  widgets/month_calendar.dart        # kalender bulanan + kolase foto per tanggal
+  widgets/schedule_card.dart         # kotak Jadwal Mendatang
+  session.dart                       # kembali ke Login saat sesi habis, pesan error
+test/outfit_calendar/                # unit test model
+```
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| :--- | :--- | :--- |
+| `GET` | `/api/outfit-calendar/schedules/` | Daftar jadwal milik user |
+| `POST` | `/api/outfit-calendar/schedules/` | Membuat jadwal |
+| `PATCH` | `/api/outfit-calendar/schedules/<id>/` | Mengubah jadwal |
+| `DELETE` | `/api/outfit-calendar/schedules/<id>/` | Menghapus jadwal |
+| `GET` | `/api/digital-wardrobe/outfits/` | Pilihan outfit di form dan foto kolase di kalender |
+
+Request memakai `WardrobeApi` dari modul Digital Wardrobe supaya cookie sesi, token CSRF, serta method `PATCH` dan `DELETE` ditangani dengan cara yang sama. Pembaruan `last_worn_date` dan penyimpanan *snapshot* dilakukan oleh backend.
+
+```bash
+flutter test test/outfit_calendar
+```
+
 ## Teknologi
 
 - **Mobile**: Flutter
@@ -185,3 +229,22 @@ flutter test test/digital_wardrobe
 - **Hasil pemeriksaan manual pertama**: `flutter test` menemukan 1 test gagal (*null check* pada test refresh yang basi) karena kesalahan di kode test buatan AI; `flutter analyze` menemukan 5 info gaya penulisan (tanda `<id>` di komentar dokumentasi dan sintaks *null-aware element*). Semuanya diperbaiki sebelum di-commit.
 - **Asumsi yang perlu diperhatikan**: status *Pakaian tidak tersedia* disimpulkan dari daftar swap request yang masih terlihat oleh user, karena API tidak menyediakan status ini secara langsung (lihat Catatan teknis).
 - **Keputusan manusia**: filter default `color`/`gender` yang ada di `views.py` lokal (sisa latihan, belum di-commit) sengaja tidak diikuti; font Poppins diterapkan ke seluruh aplikasi mengikuti website.
+
+## Pengungkapan Penggunaan AI — Modul Outfit Calendar (Mobile)
+
+### Alat dan tujuan
+
+- **Alat**: Claude (Anthropic), dipakai sebagai asisten pemrograman.
+- **Tujuan**: membuat tampilan Flutter modul Outfit Calendar yang memakai API DRF yang sudah ada di backend, menulis unit test model, dan menyusun dokumentasi modul.
+
+### Strategi prompt
+
+- AI diberi akses baca ke repositori backend Django dan repositori Flutter ini, lalu diminta membaca `serializers.py` dan `api_views.py` modul Outfit Calendar sebagai kontrak data, serta `WardrobeApi` modul Digital Wardrobe sebagai cara mengirim request.
+- AI diminta memakai ulang `WardrobeApi` daripada membuat klien HTTP baru, dan menjelaskan setiap bagian kode yang ditulis.
+- Perubahan tidak di-commit oleh AI; penanggung jawab modul meninjau, menjalankan, dan melakukan commit sendiri.
+
+### Keterbatasan AI dan perbaikan manual
+
+- **AI tidak bisa menjalankan Flutter** di lingkungannya, sehingga `flutter analyze`, `flutter test`, dan uji aplikasi dengan backend dijalankan manual oleh penanggung jawab modul.
+- AI diminta menyamakan tampilan dengan `outfit_calendar/index.html` dan `outfit_calendar.css` website. Detail yang belum disamakan: efek *hover* "+ Jadwal" di tanggal kosong, serta halaman form dan detail yang di website berupa halaman/pop-up tersendiri (di aplikasi memakai halaman form dan *bottom sheet*).
+- API kalender tidak mengirim foto pakaian, sehingga foto kolase diambil dari daftar outfit (`/api/digital-wardrobe/outfits/`); pakaian yang sudah tidak ada di outfit mana pun tampil tanpa foto.
