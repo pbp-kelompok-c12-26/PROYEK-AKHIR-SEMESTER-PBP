@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../items_for_swap/items_for_swap_routes.dart';
 import '../../screens/items_for_swap_screen.dart';
+import '../../widgets/app_nav.dart';
 import '../logic/wardrobe_logic.dart';
 import '../models/choices.dart';
 import '../models/clothing_item.dart';
@@ -28,7 +30,30 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
   final _searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // Link "Buat outfit" dari Kalender Outfit (?tab=outfit&add_outfit=1).
+    AppNav.addOutfitRequests.addListener(_onAddOutfitRequest);
+    AppNav.outfitDetailRequests.addListener(_onOutfitDetailRequest);
+  }
+
+  void _onOutfitDetailRequest() {
+    final id = AppNav.outfitDetailRequests.value;
+    if (id == null || !mounted) return;
+    context.read<WardrobeProvider>().setTab(1);
+    WardrobeRoutes.openOutfitDetail(context, id);
+  }
+
+  void _onAddOutfitRequest() {
+    if (!mounted) return;
+    context.read<WardrobeProvider>().setTab(1);
+    _addOutfit();
+  }
+
+  @override
   void dispose() {
+    AppNav.addOutfitRequests.removeListener(_onAddOutfitRequest);
+    AppNav.outfitDetailRequests.removeListener(_onOutfitDetailRequest);
     _searchController.dispose();
     super.dispose();
   }
@@ -102,12 +127,17 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
   }
 
   void _openItemsForSwap() {
-    // Halaman modul Items for Swap (dikerjakan anggota lain) dibuka di atas Lemari.
+    // Sama dengan link navbar "Item Swap Saya" di website: buka tab Item Swap.
+    final openTab = ItemsForSwapNav.openTab;
+    if (openTab != null) {
+      openTab();
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Item Swap Saya')),
-          body: const ItemsForSwapScreen(),
+        builder: (_) => const Scaffold(
+          backgroundColor: WdColors.cream,
+          body: SafeArea(child: ItemsForSwapScreen()),
         ),
       ),
     );

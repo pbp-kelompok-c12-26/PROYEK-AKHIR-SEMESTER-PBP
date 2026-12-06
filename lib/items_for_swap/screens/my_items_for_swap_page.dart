@@ -2,807 +2,633 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
+import '../../digital_wardrobe/wardrobe_theme.dart';
+import '../../digital_wardrobe/widgets/common.dart';
+import '../../digital_wardrobe/widgets/holo.dart';
+import '../../digital_wardrobe/widgets/wardrobe_image.dart';
+import '../../outfit_calendar/session.dart';
+import '../../widgets/holo_banner.dart';
+import '../../widgets/like_button.dart';
+import '../items_for_swap_routes.dart';
 import '../models/item_for_swap.dart';
 import '../repositories/items_for_swap_repository.dart';
-import 'add_item_for_swap_page.dart';
-import 'edit_item_for_swap_page.dart';
+import '../widgets/ifs_parts.dart';
+import '../widgets/swap_dialogs.dart';
 
+/// Halaman "Item Swap Saya" (templates/items_for_swap/index.html, views.index):
+/// tab aktif / selesai, cari nama pakaian, urutkan terbaru / terlama.
 class MyItemsForSwapPage extends StatefulWidget {
-  final CookieRequest request;
+  const MyItemsForSwapPage({required this.request, this.repository, super.key});
 
-  const MyItemsForSwapPage({super.key, required this.request});
+  final CookieRequest request;
+  final ItemsForSwapRepository? repository;
 
   @override
   State<MyItemsForSwapPage> createState() => _MyItemsForSwapPageState();
 }
 
-class _MyItemsForSwapPageState extends State<MyItemsForSwapPage>
-    with SingleTickerProviderStateMixin {
-  static const Color primary = Color(0xFF191F63);
-  static const Color background = Color(0xFFF7F5F1);
+class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
+  late final ItemsForSwapRepository _repository =
+      widget.repository ?? ItemsForSwapRepository(WardrobeApi(widget.request));
+  final _search = TextEditingController();
 
-  static const Color darkText = Color(0xFF29263D);
-  static const Color borderColor = Color(0xFFE9DFE8);
+  List<ItemForSwap> _listings = const [];
+  bool _loading = true;
+  String? _error;
 
-  late final ItemsForSwapRepository repository;
-  late final TabController tabController;
+  /// 'active' atau 'done' (?tab=)
+  String _tab = 'active';
 
-  final TextEditingController searchController = TextEditingController();
+  /// Kata kunci yang sudah dikirim (?q=); berubah saat Enter ditekan.
+  String _query = '';
 
-  List<ItemForSwap> listings = [];
-  bool isLoading = true;
-  String? errorMessage;
-  String sortBy = 'Terbaru';
+  /// 'newest' atau 'oldest' (?sort=)
+  String _sort = 'newest';
+
+  final Set<int> _busy = {};
 
   @override
   void initState() {
     super.initState();
-
-    repository = ItemsForSwapRepository(WardrobeApi(widget.request));
-    tabController = TabController(length: 2, vsync: this);
-    fetchListings();
+    ItemsForSwapNav.changed.addListener(_load);
+    _load();
   }
 
   @override
   void dispose() {
-    tabController.dispose();
-    searchController.dispose();
+    ItemsForSwapNav.changed.removeListener(_load);
+    _search.dispose();
     super.dispose();
   }
 
-  Future<void> fetchListings() async {
-    if (!mounted) return;
-
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-
+  Future<void> _load() async {
     try {
-      final result = await repository.fetchMyListings();
-
+      final listings = await _repository.fetchMyListings();
       if (!mounted) return;
-
       setState(() {
-        listings = result;
-        isLoading = false;
+        _listings = listings;
+        _error = null;
       });
-    } catch (e) {
+    } on SessionExpiredException {
+      if (mounted) await goToLoginAfterSessionExpired(context);
+    } catch (error) {
       if (!mounted) return;
+      setState(() => _error = _messageOf(error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
+  /// Sama dengan queryset views.index.
+  List<ItemForSwap> get _visible {
+    final keyword = _query.toLowerCase();
+    final rows = _listings
+        .where((l) => _tab == 'done' ? !l.isAvailable : l.isAvailable)
+        .where(
+          (l) =>
+              keyword.isEmpty ||
+              l.clothingItem.name.toLowerCase().contains(keyword),
+        )
+        .toList();
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    rows.sort((a, b) {
+      final order = (a.postedAt ?? epoch).compareTo(b.postedAt ?? epoch);
+      return _sort == 'oldest' ? order : -order;
+    });
+    return rows;
+  }
+
+  Future<void> _add() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final message = await openListingForm(context);
+    if (message != null) showWardrobeToastOn(messenger, message);
+  }
+
+  Future<void> _edit(ItemForSwap listing) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final message = await openListingForm(context, listing: listing);
+    if (message == null) return;
+    showWardrobeToastOn(messenger, message);
+    await _load();
+  }
+
+  Future<void> _openDetail(ItemForSwap listing) async {
+    await openListingDetail(context, listing.id);
+    if (mounted) await _load();
+  }
+
+  Future<void> _return(ItemForSwap listing) async {
+    final name = listing.clothingItem.name;
+    final ok = await confirmReturnToWardrobe(context, name: name);
+    if (!ok || !mounted) return;
+    setState(() => _busy.add(listing.id));
+    try {
+      await _repository.returnListing(listing.id);
+      if (!mounted) return;
+      showWardrobeToast(context, '"$name" dikembalikan ke lemari.');
+      ItemsForSwapNav.notifyChanged();
+    } on SessionExpiredException {
+      if (mounted) await goToLoginAfterSessionExpired(context);
+    } catch (error) {
+      if (mounted) showWardrobeToast(context, _messageOf(error));
+      await _load();
+    } finally {
+      if (mounted) setState(() => _busy.remove(listing.id));
+    }
+  }
+
+  Future<void> _toggleLike(ItemForSwap listing) async {
+    try {
+      final result = await _repository.toggleLike(listing.id);
+      if (!mounted) return;
       setState(() {
-        errorMessage = e.toString();
-        isLoading = false;
+        _listings = [
+          for (final l in _listings)
+            l.id == listing.id
+                ? l.copyWith(isLiked: result.liked, likeCount: result.likeCount)
+                : l,
+        ];
       });
+    } on SessionExpiredException {
+      if (mounted) await goToLoginAfterSessionExpired(context);
+    } catch (error) {
+      if (mounted) showWardrobeToast(context, _messageOf(error));
     }
   }
 
-  Future<void> openAddPage() async {
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AddItemForSwapPage(request: widget.request),
-      ),
-    );
-
-    if (result == true && mounted) {
-      await fetchListings();
-    }
-  }
-
-  Future<void> openEditPage(ItemForSwap item) async {
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            EditItemForSwapPage(request: widget.request, item: item),
-      ),
-    );
-
-    if (result == true && mounted) {
-      await fetchListings();
-    }
-  }
-
-  List<ItemForSwap> get activeListings =>
-      listings.where((item) => item.status == 'available').toList();
-
-  List<ItemForSwap> get completedListings =>
-      listings.where((item) => item.status == 'swapped').toList();
-
-  List<ItemForSwap> filteredItems(List<ItemForSwap> source) {
-    final keyword = searchController.text.trim().toLowerCase();
-
-    final result = source.where((item) {
-      return item.clothingItem.name.toLowerCase().contains(keyword) ||
-          item.clothingItem.categoryLabel.toLowerCase().contains(keyword) ||
-          item.meetingLocation.toLowerCase().contains(keyword);
-    }).toList();
-
-    if (sortBy == 'Terlama') {
-      result.sort((a, b) {
-        return (a.postedAt ?? DateTime(2000)).compareTo(
-          b.postedAt ?? DateTime(2000),
-        );
-      });
-    } else if (sortBy == 'Nama A-Z') {
-      result.sort((a, b) => a.clothingItem.name.compareTo(b.clothingItem.name));
-    } else {
-      result.sort((a, b) {
-        return (b.postedAt ?? DateTime(2000)).compareTo(
-          a.postedAt ?? DateTime(2000),
-        );
-      });
-    }
-
-    return result;
+  static String _messageOf(Object error) {
+    if (error is ApiException) return error.message;
+    if (error is NetworkException) return error.message;
+    if (error is FormatException) return error.message;
+    return 'Terjadi kesalahan. Coba lagi.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      body: Column(
-        children: [
-          _buildHeader(),
-          _buildTabs(),
-          Expanded(child: _buildBody()),
-        ],
-      ),
-    );
-  }
-
-  // HEADER
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFD66F9A), Color(0xFFC36FAD), Color(0xFFA69AE8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(25)),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.checkroom, color: Colors.white, size: 28),
-                SizedBox(width: 10),
-                Text(
-                  'Item untuk Swap',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Kelola pakaian yang ingin kamu tukarkan.',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                _buildHeaderStat(
-                  'Item Aktif',
-                  activeListings.length.toString(),
-                  Icons.swap_horiz,
-                ),
-                const SizedBox(width: 12),
-                _buildHeaderStat(
-                  'Swap Selesai',
-                  completedListings.length.toString(),
-                  Icons.check_circle_outline,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderStat(String label, String value, IconData icon) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.17),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white, size: 25),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 19,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: const TextStyle(color: Colors.white, fontSize: 11),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // TABS
-  Widget _buildTabs() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0EAF0),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: TabBar(
-        controller: tabController,
-        indicator: BoxDecoration(
-          color: primary,
-          borderRadius: BorderRadius.circular(11),
-        ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: Colors.transparent,
-        labelColor: Colors.white,
-        unselectedLabelColor: primary,
-        labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        tabs: const [
-          Tab(text: 'Item Swap Aktif'),
-          Tab(text: 'Swap Selesai'),
-        ],
-      ),
-    );
-  }
-
-  // BODY
-  Widget _buildBody() {
-    if (isLoading) {
-      return const Center(child: CircularProgressIndicator(color: primary));
-    }
-
-    if (errorMessage != null) {
-      return _buildError();
-    }
-
-    return TabBarView(
-      controller: tabController,
-      children: [
-        _buildListingTab(activeListings, true),
-        _buildListingTab(completedListings, false),
-      ],
-    );
-  }
-
-  Widget _buildListingTab(List<ItemForSwap> items, bool isActiveTab) {
-    final filtered = filteredItems(items);
-
-    return RefreshIndicator(
-      color: primary,
-      onRefresh: fetchListings,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 25),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          if (isActiveTab) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: openAddPage,
-                icon: const Icon(Icons.add),
-                label: const Text(
-                  'Tambah Item Swap',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          _buildSearchAndSort(),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return WardrobeTheme(
+      child: ColoredBox(
+        color: WdColors.cream,
+        child: RefreshIndicator(
+          color: WdColors.berry,
+          onRefresh: _load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
             children: [
-              const Text(
-                'Daftar Pakaian',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                  color: darkText,
-                ),
-              ),
-              Text(
-                '${filtered.length} item',
-                style: const TextStyle(
-                  color: primary,
-                  fontWeight: FontWeight.w600,
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HoloBanner(
+                        eyebrow: 'ITEM SWAP SAYA',
+                        title: 'Item untuk Swap',
+                        subtitle: 'Kelola pakaian kamu untuk ditukar dengan orang lain.',
+                        buttonLabel:
+                            '+ Tambahkan pakaian dari lemari untuk ditukar',
+                        onButton: _add,
+                      ),
+                      const SizedBox(height: 16),
+                      const _InfoBox(),
+                      const SizedBox(height: 8),
+                      _Tabs(
+                        tab: _tab,
+                        onChanged: (tab) => setState(() => _tab = tab),
+                      ),
+                      const SizedBox(height: 16),
+                      _searchRow(),
+                      const SizedBox(height: 16),
+                      _table(),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          if (filtered.isEmpty)
-            _buildEmptyState(isActiveTab)
-          else
-            ...filtered.map(_buildItemCard),
-        ],
+        ),
       ),
     );
   }
 
-  // SEARCH AND SORT
-  Widget _buildSearchAndSort() {
-    return Column(
+  Widget _searchRow() {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
+    );
+    return Row(
       children: [
-        TextField(
-          controller: searchController,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: 'Cari nama pakaian, kategori, lokasi...',
-            prefixIcon: const Icon(Icons.search, color: primary),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(color: borderColor),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(color: borderColor),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(color: primary, width: 1.5),
+        Expanded(
+          child: TextField(
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (value) => setState(() => _query = value.trim()),
+            style: WdText.body.copyWith(color: WdColors.navy),
+            decoration: InputDecoration(
+              hintText: 'Cari item untuk swap...',
+              hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
+              filled: true,
+              fillColor: WdColors.white,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              border: border,
+              enabledBorder: border,
+              focusedBorder: border,
             ),
           ),
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            const Icon(Icons.sort, color: primary, size: 20),
-            const SizedBox(width: 8),
-            const Text(
-              'Urutkan:',
-              style: TextStyle(fontWeight: FontWeight.w600),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: WdColors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E5E5)),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _sort,
+              borderRadius: BorderRadius.circular(12),
+              style: WdText.body.copyWith(color: WdColors.navy),
+              items: const [
+                DropdownMenuItem(value: 'newest', child: Text('Terbaru ↓')),
+                DropdownMenuItem(value: 'oldest', child: Text('Terlama ↑')),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                // Seperti onchange="this.form.submit()": kata kunci ikut dikirim.
+                setState(() {
+                  _sort = value;
+                  _query = _search.text.trim();
+                });
+              },
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: sortBy,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: borderColor),
-                  ),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Terbaru', child: Text('Terbaru')),
-                  DropdownMenuItem(value: 'Terlama', child: Text('Terlama')),
-                  DropdownMenuItem(value: 'Nama A-Z', child: Text('Nama A-Z')),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => sortBy = value);
-                  }
-                },
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );
   }
 
-  // ITEM CARD
-  Widget _buildItemCard(ItemForSwap item) {
-    final clothing = item.clothingItem;
-    final isAvailable = item.status == 'available';
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+  Widget _table() {
+    Widget shell(List<Widget> children) => Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: WdColors.white,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(17),
-                ),
-                child: clothing.image.isNotEmpty
-                    ? Image.network(
-                        clothing.image,
-                        height: 190,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _imagePlaceholder(),
-                      )
-                    : _imagePlaceholder(),
-              ),
-              Positioned(top: 12, left: 12, child: _buildStatus(isAvailable)),
-            ],
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+
+    if (_loading) {
+      return shell(const [
+        Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ]);
+    }
+    if (_error != null && _listings.isEmpty) {
+      return EmptyState(
+        title: 'Item swap belum bisa dimuat',
+        text: _error!,
+        action: HoloButton(
+          label: 'Coba lagi',
+          icon: Icons.refresh_rounded,
+          onPressed: () {
+            setState(() => _loading = true);
+            _load();
+          },
+        ),
+      );
+    }
+
+    final rows = _visible;
+    final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.md;
+    final active = _tab == 'active';
+    return shell([
+      if (wide) _HeaderRow(active: active),
+      if (rows.isEmpty)
+        Container(
+          decoration: wide
+              ? const BoxDecoration(
+                  border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+                )
+              : null,
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            _query.isNotEmpty
+                ? 'Tidak ada item yang cocok dengan "$_query".'
+                : _tab == 'done'
+                ? 'Belum ada swap yang selesai.'
+                : 'Belum ada item yang ditawarkan.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 14,
+              color: IfsColors.empty,
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  clothing.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: darkText,
+        ),
+      for (var i = 0; i < rows.length; i++)
+        _ListingRow(
+          listing: rows[i],
+          wide: wide,
+          showActivity: active,
+          first: i == 0 && !wide,
+          busy: _busy.contains(rows[i].id),
+          onOpen: () => _openDetail(rows[i]),
+          onEdit: () => _edit(rows[i]),
+          onReturn: () => _return(rows[i]),
+          onLike: () => _toggleLike(rows[i]),
+        ),
+    ]);
+  }
+}
+
+/// .ifs-info
+class _InfoBox extends StatelessWidget {
+  const _InfoBox();
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: 'Poppins',
+      fontSize: 14.4,
+      height: 1.5,
+      color: WdColors.navy,
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: IfsColors.info,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: 'Item yang sudah masuk daftar swap tidak dapat dikelola di lemari pribadi lagi\n',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            TextSpan(
+              text: 'Kamu masih bisa mengembalikannya ke lemari pribadimu, tapi itemnya akan dihapus dari daftar swap kamu.',
+            ),
+          ],
+        ),
+        style: style,
+      ),
+    );
+  }
+}
+
+/// .ifs-tabs: "Item swap aktif" / "Swap selesai" dengan garis gradasi.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.tab, required this.onChanged});
+
+  final String tab;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(String value, String label) {
+      final on = tab == value;
+      return InkWell(
+        onTap: () => onChanged(value),
+        child: IntrinsicWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 20.8,
+                    fontWeight: FontWeight.w600,
+                    color: on ? WdColors.navy : WdColors.slate,
                   ),
                 ),
-                const SizedBox(height: 7),
-                Text(
-                  '${clothing.categoryLabel}  •  ${clothing.sizeLabel}',
-                  style: const TextStyle(color: Colors.black54, fontSize: 13),
+              ),
+              Container(
+                height: 3,
+                decoration: BoxDecoration(
+                  gradient: on ? WdGradients.stripe : null,
+                  borderRadius: BorderRadius.circular(999),
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 18,
-                      color: primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        item.meetingLocation.isEmpty
-                            ? 'Lokasi belum diisi'
-                            : item.meetingLocation,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-                  ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Wrap(
+        spacing: 32,
+        runSpacing: 8,
+        children: [
+          item('active', 'Item swap aktif'),
+          item('done', 'Swap selesai'),
+        ],
+      ),
+    );
+  }
+}
+
+const _headStyle = TextStyle(
+  fontFamily: 'Poppins',
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  color: IfsColors.tableHead,
+);
+
+class _HeaderRow extends StatelessWidget {
+  const _HeaderRow({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      child: Row(
+        children: [
+          const Expanded(flex: 5, child: Text('PAKAIAN', style: _headStyle)),
+          const Expanded(flex: 2, child: Text('STATUS', style: _headStyle)),
+          if (active)
+            const Expanded(
+              flex: 2,
+              child: Text('AKTIVITAS', style: _headStyle),
+            ),
+          const Expanded(flex: 4, child: Text('TINDAKAN', style: _headStyle)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ListingRow extends StatelessWidget {
+  const _ListingRow({
+    required this.listing,
+    required this.wide,
+    required this.showActivity,
+    required this.first,
+    required this.busy,
+    required this.onOpen,
+    required this.onEdit,
+    required this.onReturn,
+    required this.onLike,
+  });
+
+  final ItemForSwap listing;
+  final bool wide;
+  final bool showActivity;
+  final bool first;
+  final bool busy;
+  final VoidCallback onOpen;
+  final VoidCallback onEdit;
+  final VoidCallback onReturn;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = listing.clothingItem;
+    final status = listing.isAvailable
+        ? IfsButton.blue(label: listing.statusLabel)
+        : IfsButton.red(label: listing.statusLabel);
+    final activity = Text(
+      listing.requestCount > 0
+          ? '${listing.requestCount} permintaan aktif'
+          : 'Belum ada permintaan',
+      style: ifsSub,
+    );
+    final actions = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        IfsButton.blue(label: 'Lihat detail', onTap: onOpen),
+        if (listing.isAvailable) ...[
+          IfsButton.grey(label: 'Edit', onTap: onEdit),
+          if (listing.hasLockingRequest)
+            const Tooltip(
+              message: 'Pertukaran Awaiting harus diselesaikan atau dibatalkan bersama',
+              child: IfsButton.grey(label: 'Menunggu pertukaran'),
+            )
+          else
+            IfsButton.red(label: 'Kembalikan', onTap: busy ? null : onReturn),
+        ],
+      ],
+    );
+    final itemCell = Row(
+      children: [
+        SizedBox(
+          width: 88,
+          height: 88,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: ColoredBox(
+                    color: const Color(0xFFEEEEEE),
+                    child: listing.photoUrl.isEmpty
+                        ? const SizedBox.expand()
+                        : WardrobeImage(
+                            url: listing.photoUrl,
+                            semanticLabel: item.name,
+                          ),
+                  ),
                 ),
+              ),
+              // Listing milik sendiri: tombol like hanya tampil jika sudah disukai.
+              if (canShowLike(
+                available: listing.isAvailable,
+                isMine: true,
+                liked: listing.isLiked,
+              ))
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: LikeButton(
+                    liked: listing.isLiked,
+                    itemName: item.name,
+                    compact: true,
+                    onPressed: onLike,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: onOpen,
+                child: Text(
+                  item.name,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    color: IfsColors.tableHead,
+                  ),
+                ),
+              ),
+              Text('${item.sizeLabel} · ${item.conditionLabel}', style: ifsSub),
+              Text(listing.ownerFullName, style: ifsSub),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: first
+          ? null
+          : const BoxDecoration(
+              border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+            ),
+      child: wide
+          ? Row(
+              children: [
+                Expanded(flex: 5, child: itemCell),
+                Expanded(
+                  flex: 2,
+                  child: Align(alignment: Alignment.centerLeft, child: status),
+                ),
+                if (showActivity) Expanded(flex: 2, child: activity),
+                Expanded(flex: 4, child: actions),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                itemCell,
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.people_outline, size: 18, color: primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${item.requestCount} permintaan',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    const Spacer(),
-                    if (item.postedAt != null)
-                      Text(
-                        _formatDate(item.postedAt!),
-                        style: const TextStyle(
-                          color: Colors.black45,
-                          fontSize: 12,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _showItemDetails(item),
-                        icon: const Icon(Icons.visibility_outlined, size: 17),
-                        label: const Text('Detail'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: primary,
-                          side: const BorderSide(color: primary),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (isAvailable) ...[
+                    status,
+                    if (showActivity) ...[
                       const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () => openEditPage(item),
-                          icon: const Icon(Icons.edit_outlined, size: 17),
-                          label: const Text('Edit'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      ),
+                      Expanded(child: activity),
                     ],
                   ],
                 ),
+                const SizedBox(height: 10),
+                actions,
               ],
             ),
-          ),
-        ],
-      ),
     );
-  }
-
-  // STATUS
-  Widget _buildStatus(bool available) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: available ? const Color(0xFFE5F5EA) : const Color(0xFFFFEEDC),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        available ? 'Tersedia' : 'Sudah Ditukar',
-        style: TextStyle(
-          color: available ? const Color(0xFF247443) : Colors.deepOrange,
-          fontWeight: FontWeight.bold,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-
-  // IMAGE PLACEHOLDER
-  Widget _imagePlaceholder() {
-    return Container(
-      height: 190,
-      width: double.infinity,
-      color: const Color(0xFFF1EAF0),
-      child: const Center(
-        child: Icon(Icons.checkroom_outlined, size: 55, color: primary),
-      ),
-    );
-  }
-
-  // EMPTY STATE
-  Widget _buildEmptyState(bool active) {
-    return Container(
-      margin: const EdgeInsets.only(top: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 35),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF6EAF0),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.checkroom_outlined,
-              size: 43,
-              color: primary,
-            ),
-          ),
-          const SizedBox(height: 17),
-          Text(
-            active ? 'Belum Ada Item Swap Aktif' : 'Belum Ada Swap Selesai',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: darkText,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            active
-                ? 'Tambahkan pakaian dari Digital Wardrobe untuk mulai bertukar.'
-                : 'Pakaian yang sudah berhasil ditukar akan muncul di sini.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black54, height: 1.5),
-          ),
-          if (active) ...[
-            const SizedBox(height: 18),
-            ElevatedButton.icon(
-              onPressed: openAddPage,
-              icon: const Icon(Icons.add),
-              label: const Text('Tambah Item Swap'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // DETAIL BOTTOM SHEET
-  void _showItemDetails(ItemForSwap item) {
-    final clothing = item.clothingItem;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 42,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.black12,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Detail Item Swap',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: primary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (clothing.image.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.network(
-                      clothing.image,
-                      height: 190,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _imagePlaceholder(),
-                    ),
-                  )
-                else
-                  _imagePlaceholder(),
-                const SizedBox(height: 16),
-                Text(
-                  clothing.name,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: darkText,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _detailRow('Kategori', clothing.categoryLabel),
-                _detailRow('Ukuran', clothing.sizeLabel),
-                _detailRow('Kondisi', clothing.condition),
-                _detailRow('Warna', clothing.color),
-                _detailRow('Lokasi', item.meetingLocation),
-                _detailRow('Tempat bertemu', item.meetingPlace),
-                _detailRow('Alasan/deskripsi', item.reason),
-                _detailRow('Jumlah permintaan', '${item.requestCount}'),
-                _detailRow(
-                  'Status',
-                  item.status == 'available' ? 'Tersedia' : 'Sudah Ditukar',
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _detailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 125,
-            child: Text(label, style: const TextStyle(color: Colors.black54)),
-          ),
-          const Text(':  '),
-          Expanded(
-            child: Text(
-              value.isEmpty ? '-' : value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: darkText,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ERROR STATE
-  Widget _buildError() {
-    return Center(
-      // Scroll supaya tidak overflow di layar pendek.
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(25),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 48),
-            const SizedBox(height: 12),
-            const Text(
-              'Gagal mengambil data Item Swap',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(errorMessage!, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: fetchListings,
-              child: const Text('Coba Lagi'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
   }
 }
