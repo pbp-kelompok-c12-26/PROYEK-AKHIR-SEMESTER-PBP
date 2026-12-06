@@ -22,14 +22,15 @@ void main() {
     await tester.pumpWidget(const SwapDrobeApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Masuk ke SwapDrobe'), findsOneWidget);
+    expect(find.text('Selamat datang kembali!'), findsOneWidget);
     expect(find.text('Jelajahi'), findsNothing);
 
     // Validasi form sebelum menghubungi server
-    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.ensureVisible(find.byKey(const ValueKey('acc-submit')));
+    await tester.tap(find.byKey(const ValueKey('acc-submit')));
     await tester.pump();
     expect(find.text('Username wajib diisi.'), findsOneWidget);
-    expect(find.text('Password wajib diisi.'), findsOneWidget);
+    expect(find.text('Kata sandi wajib diisi.'), findsOneWidget);
   });
 
   testWidgets('Halaman Register memeriksa isian sebelum dikirim', (
@@ -39,14 +40,17 @@ void main() {
     await tester.pumpWidget(const SwapDrobeApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Daftar'));
+    await tester.ensureVisible(
+      find.textContaining('Daftar sekarang', findRichText: true),
+    );
+    await tester.tapOnText(find.textRange.ofSubstring('Daftar sekarang'));
     await tester.pumpAndSettle();
-    expect(find.text('Buat akun SwapDrobe'), findsOneWidget);
+    expect(find.text('Mulai cerita baru.'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(3), 'Swapdrobe#2026');
     await tester.enterText(fields.at(4), 'beda');
-    final submit = find.widgetWithText(FilledButton, 'Daftar');
+    final submit = find.byKey(const ValueKey('acc-submit'));
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
@@ -98,8 +102,32 @@ void main() {
 
     await tester.tap(find.byTooltip('Akun dan profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Profil akan tampil di sini'), findsOneWidget);
+    expect(find.text('Profil Saya'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Keluar'), 200);
     expect(find.text('Keluar'), findsOneWidget);
+  });
+
+  testWidgets('Tombol Lanjutkan Tanpa Akun membuka aplikasi sebagai tamu', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SwapDrobeApp());
+    await tester.pumpAndSettle();
+
+    final guest = find.byKey(const ValueKey('acc-guest'));
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    // Modul yang butuh login tidak dimuat untuk tamu
+    await tester.tap(find.text('Lemari'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk untuk membuka Lemari Saya'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Akun dan profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamu belum masuk'), findsOneWidget);
+    expect(find.text('Keluar'), findsNothing);
   });
 }

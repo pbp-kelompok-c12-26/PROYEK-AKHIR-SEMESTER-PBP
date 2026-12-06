@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
+import 'account/widgets/login_required_view.dart';
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/items_for_swap_screen.dart';
@@ -90,6 +91,13 @@ class _AppShellState extends State<AppShell> {
     SwapRequestsScreen(),
   ];
 
+  static const _guestLockedLabels = [
+    'Lemari Saya',
+    'Kalender Outfit',
+    'Item Swap Saya',
+    'Permintaan Swap',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -103,9 +111,14 @@ class _AppShellState extends State<AppShell> {
     super.dispose();
   }
 
-  void _openAccount() {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
+  Future<void> _openAccount() async {
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const AccountScreen()),
+    );
+    // Tombol "Atur pakaian swap kamu" di Profil membuka tab Item Swap.
+    if (result == openItemsForSwapResult && mounted) {
+      setState(() => _selectedIndex = 3);
+    }
   }
 
   @override
@@ -144,7 +157,18 @@ class _AppShellState extends State<AppShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: IndexedStack(
+        index: _selectedIndex,
+        // Tamu ("Lanjutkan Tanpa Akun") hanya bisa membuka Jelajahi; modul lain
+        // butuh login, sama seperti website yang mengarahkan ke halaman Login.
+        children: context.read<CookieRequest>().loggedIn
+            ? _screens
+            : [
+                _screens.first,
+                for (final label in _guestLockedLabels)
+                  LoginRequiredView(feature: label),
+              ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
