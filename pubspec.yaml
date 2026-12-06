@@ -69,10 +69,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Gambar onboarding (sama dengan static/images & brand_logo.html di website).
+  # Gambar onboarding & hero Login (sama dengan static/images di website).
   assets:
     - assets/images/burhan_onboarding.png
     - assets/images/swapdrobe_logo.svg
+    - assets/images/login-hero.png
 
   # Font Poppins (sama dengan website SwapDrobe), dipakai modul Digital Wardrobe.
   # Lisensi: assets/fonts/Poppins-OFL.txt (SIL Open Font License).
@@ -90,10 +91,6 @@ flutter:
           weight: 700
         - asset: assets/fonts/Poppins-ExtraBold.ttf
           weight: 800
-
-  # Gambar hero halaman Login (sama dengan static/images/login-hero.png di website).
-  assets:
-    - assets/images/login-hero.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
