@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../config.dart';
 import '../main.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'register.dart';
 
 class LoginPage extends StatefulWidget {
@@ -42,11 +43,17 @@ class _LoginPageState extends State<LoginPage> {
 
       if (request.loggedIn) {
         final name = response['display_name'] ?? response['username'];
+        // Login pertama -> onboarding (sama dengan accounts.views.login_user di website).
+        final firstLogin = response['onboarding_completed'] == false;
         // Hapus halaman Login/Register dari riwayat supaya tombol Back tidak kembali ke Login.
         navigator.pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const AppShell()),
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                firstLogin ? const OnboardingScreen() : const AppShell(),
+          ),
           (route) => false,
         );
+        if (firstLogin) return;
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text('Selamat datang, $name!')));
