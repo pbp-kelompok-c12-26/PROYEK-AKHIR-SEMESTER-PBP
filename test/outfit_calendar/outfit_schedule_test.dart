@@ -79,4 +79,38 @@ void main() {
     expect(outfit.name, 'Outfit Kuliah');
     expect(outfit.itemImages, {10: 'https://cdn.example/kemeja.jpg'});
   });
+
+  test('Kolase kalender memakai foto pakaian di jadwal (maks. 4)', () {
+    final schedule = OutfitSchedule.fromJson({
+      'id': 9,
+      'date': '2026-12-06',
+      'outfit_id': null,
+      'display_name': 'Outfit lama',
+      'note': '',
+      'worn_items': [
+        for (var i = 1; i <= 6; i++)
+          {
+            'id': i,
+            'clothing_item_id': i == 2 ? null : i,
+            'name': 'Baju $i',
+            'is_deleted': i == 2,
+            'image': i == 3 ? '' : '/media/$i.jpg',
+            'category_label': 'Atasan',
+            'size_label': 'M',
+            'status_label': '',
+            'is_swapped_away': false,
+          },
+      ],
+    });
+    // Outfit sudah dihapus pun foto tetap tampil; pakaian terhapus/tanpa foto dilewati.
+    expect(schedule.outfitDeleted, isTrue);
+    expect(schedule.thumbs, [
+      '/media/1.jpg',
+      '/media/4.jpg',
+      '/media/5.jpg',
+      '/media/6.jpg',
+    ]);
+    expect(schedule.items.first.categoryLabel, 'Atasan');
+    expect(formatDate(schedule.date), '6 Desember 2026');
+  });
 }

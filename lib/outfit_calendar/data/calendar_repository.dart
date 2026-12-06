@@ -11,6 +11,9 @@ import '../models/outfit_schedule.dart';
 class CalendarRepository {
   CalendarRepository(CookieRequest request) : _api = WardrobeApi(request);
 
+  /// Untuk test: pakai [WardrobeApi] yang sudah ada.
+  CalendarRepository.withApi(this._api);
+
   final WardrobeApi _api;
 
   static const _schedulesPath = '/api/outfit-calendar/schedules/';
@@ -27,13 +30,21 @@ class CalendarRepository {
     return schedules;
   }
 
-  /// GET daftar outfit milik user untuk dipilih di form.
+  /// GET satu jadwal (halaman detail jadwal).
+  Future<OutfitSchedule> fetchSchedule(int id) async {
+    final data = await _api.get('$_schedulesPath$id/');
+    return OutfitSchedule.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// GET daftar outfit milik user untuk dipilih di form, urut nama
+  /// (OutfitScheduleForm: `order_by('name')`).
   Future<List<OutfitOption>> fetchOutfits() async {
     final data = await _api.get(_outfitsPath);
     final List<dynamic> rows = data is List ? data : [];
     return rows
         .map((row) => OutfitOption.fromJson(row as Map<String, dynamic>))
-        .toList();
+        .toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
   }
 
   /// POST jadwal baru. Server membalas 201 + data jadwal yang dibuat.

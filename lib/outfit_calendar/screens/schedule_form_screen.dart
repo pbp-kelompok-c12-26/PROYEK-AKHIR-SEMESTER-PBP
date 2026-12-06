@@ -4,116 +4,147 @@ import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
+import '../../digital_wardrobe/widgets/common.dart';
+import '../../digital_wardrobe/widgets/form_parts.dart';
+import '../../widgets/app_nav.dart';
 import '../data/calendar_repository.dart';
 import '../models/outfit_schedule.dart';
 import '../session.dart';
 
-/// Form tambah atau ubah jadwal outfit.
+/// Form "Jadwalkan Outfit" / "Edit Jadwal Outfit"
+/// (templates/outfit_calendar/schedule_form.html, tampil sebagai pop-up).
 ///
-/// Mengembalikan `true` lewat `Navigator.pop` kalau jadwal berhasil disimpan,
-/// supaya halaman kalender tahu harus memuat ulang data.
+/// Mengembalikan jadwal yang tersimpan lewat `Navigator.pop`.
 class ScheduleFormScreen extends StatefulWidget {
-  const ScheduleFormScreen({super.key, this.existing, this.initialDate});
+  const ScheduleFormScreen({
+    super.key,
+    this.existing,
+    this.initialDate,
+    this.repository,
+  });
 
   /// Diisi kalau sedang mengubah jadwal; `null` kalau membuat jadwal baru.
   final OutfitSchedule? existing;
 
-  /// Tanggal awal untuk jadwal baru (tanggal yang dipilih di kalender).
+  /// Tanggal awal untuk jadwal baru (?date= di website).
   final DateTime? initialDate;
+  final CalendarRepository? repository;
 
   @override
   State<ScheduleFormScreen> createState() => _ScheduleFormScreenState();
 }
 
 class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _noteController = TextEditingController();
+  static const _required = 'This field is required.';
 
-  late final CalendarRepository _repo;
-  late Future<List<OutfitOption>> _outfitsFuture;
-  late DateTime _date;
+  final _noteController = TextEditingController();
+  final _scroll = ScrollController();
+
+  late final CalendarRepository _repo =
+      widget.repository ?? CalendarRepository(context.read<CookieRequest>());
+  List<OutfitOption> _outfits = const [];
+  bool _loadingOutfits = true;
+  String? _loadError;
+
+  DateTime? _date;
   int? _outfitId;
 
   bool _saving = false;
   String? _alert;
-  Map<String, String> _fieldErrors = const {};
+  Map<String, String> _errors = const {};
 
   bool get _isEdit => widget.existing != null;
 
   @override
   void initState() {
     super.initState();
-    _repo = CalendarRepository(context.read<CookieRequest>());
-    _outfitsFuture = _loadOutfits();
-
     final existing = widget.existing;
-    _date = DateUtils.dateOnly(
-      existing?.date ?? widget.initialDate ?? DateTime.now(),
-    );
+    final initial = existing?.date ?? widget.initialDate;
+    _date = initial == null ? null : DateUtils.dateOnly(initial);
     _outfitId = existing?.outfitId;
     _noteController.text = existing?.note ?? '';
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadOutfits());
   }
 
   @override
   void dispose() {
     _noteController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  Future<List<OutfitOption>> _loadOutfits() async {
+  Future<void> _loadOutfits() async {
+    setState(() {
+      _loadingOutfits = true;
+      _loadError = null;
+    });
     try {
-      return await _repo.fetchOutfits();
+      final outfits = await _repo.fetchOutfits();
+      if (mounted) setState(() => _outfits = outfits);
     } on SessionExpiredException {
       if (mounted) await goToLoginAfterSessionExpired(context);
-      rethrow;
+    } catch (error) {
+      if (mounted) setState(() => _loadError = friendlyError(error));
+    } finally {
+      if (mounted) setState(() => _loadingOutfits = false);
     }
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
+      initialDate: _date ?? now,
+      firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
     if (picked != null) {
       setState(() {
         _date = picked;
-        _fieldErrors = Map.of(_fieldErrors)..remove('date');
+        _errors = Map.of(_errors)..remove('date');
       });
     }
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final outfitValid = _outfits.any((outfit) => outfit.id == _outfitId);
+    final errors = <String, String>{
+      if (_date == null) 'date': _required,
+      if (!outfitValid) 'outfit_id': _required,
+    };
+    if (errors.isNotEmpty) {
+      setState(() {
+        _errors = errors;
+        _alert = null;
+      });
+      return;
+    }
 
     setState(() {
       _saving = true;
       _alert = null;
-      _fieldErrors = const {};
+      _errors = const {};
     });
-
+    final navigator = Navigator.of(context);
     try {
       final note = _noteController.text.trim();
-      if (_isEdit) {
-        await _repo.update(
-          widget.existing!.id,
-          date: _date,
-          outfitId: _outfitId!,
-          note: note,
-        );
-      } else {
-        await _repo.create(date: _date, outfitId: _outfitId!, note: note);
-      }
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
+      final saved = _isEdit
+          ? await _repo.update(
+              widget.existing!.id,
+              date: _date!,
+              outfitId: _outfitId!,
+              note: note,
+            )
+          : await _repo.create(date: _date!, outfitId: _outfitId!, note: note);
+      navigator.pop(saved);
     } on ApiException catch (error) {
-      // Mis. {"date": "Tanggal ini sudah punya jadwal outfit..."}
+      // Mis. {"date": "Tanggal ini sudah punya jadwal outfit. Edit jadwalnya saja."}
       if (!mounted) return;
       setState(() {
-        _alert = error.message;
-        _fieldErrors = error.fieldErrors;
+        _alert = error.fieldErrors.isEmpty ? error.message : null;
+        _errors = error.fieldErrors;
       });
+      _scrollToTop();
     } on NetworkException catch (error) {
       if (!mounted) return;
       setState(() => _alert = error.message);
@@ -125,196 +156,147 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return WardrobeTheme(
-      child: Scaffold(
-        backgroundColor: WdColors.cream,
-        appBar: AppBar(
-          backgroundColor: WdColors.cream,
-          foregroundColor: WdColors.navy,
-          title: Text(
-            _isEdit ? 'Ubah Jadwal Outfit' : 'Jadwalkan Outfit',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-        ),
-        body: FutureBuilder<List<OutfitOption>>(
-          future: _outfitsFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return _MessageView(
-                icon: Icons.cloud_off_outlined,
-                message: friendlyError(snapshot.error),
-                actionLabel: 'Coba lagi',
-                onAction: () => setState(() {
-                  _outfitsFuture = _loadOutfits();
-                }),
-              );
-            }
-
-            final outfits = snapshot.data ?? const <OutfitOption>[];
-            if (outfits.isEmpty) {
-              return const _MessageView(
-                icon: Icons.checkroom_outlined,
-                message:
-                    'Kamu belum punya outfit. Buat outfit dulu di tab Lemari, '
-                    'lalu kembali ke sini untuk menjadwalkannya.',
-              );
-            }
-            return _buildForm(outfits);
-          },
-        ),
-      ),
-    );
+  void _scrollToTop() {
+    if (_scroll.hasClients) {
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
-  Widget _buildForm(List<OutfitOption> outfits) {
-    final scheme = Theme.of(context).colorScheme;
-    // Dropdown error kalau nilainya tidak ada di daftar (mis. outfit lama
-    // sudah dihapus), jadi pakai null supaya user memilih ulang.
-    final selectedId = outfits.any((outfit) => outfit.id == _outfitId)
-        ? _outfitId
-        : null;
+  void _createOutfit() {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    AppNav.openAddOutfit();
+  }
 
-    final width = MediaQuery.sizeOf(context).width;
-    // .cal-page--form: lebar maks. 36rem (576 px) di tengah layar
-    final side = width > 616 ? (width - 576) / 2 : 20.0;
-    return Form(
-      key: _formKey,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(side, 20, side, 20),
-        children: [
-          if (_alert != null)
-            Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: scheme.errorContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                _alert!,
-                style: TextStyle(color: scheme.onErrorContainer),
-              ),
-            ),
-          if (_isEdit && widget.existing!.outfitDeleted)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                'Outfit "${widget.existing!.displayName}" sudah dihapus. '
-                'Pilih outfit lain untuk jadwal ini.',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-
-          // 1. Tanggal
-          InkWell(
-            onTap: _saving ? null : _pickDate,
-            borderRadius: BorderRadius.circular(12),
-            child: InputDecorator(
-              decoration: InputDecoration(
-                labelText: 'Tanggal',
-                border: const OutlineInputBorder(),
-                suffixIcon: const Icon(Icons.calendar_today_outlined),
-                errorText: _fieldErrors['date'],
-              ),
-              child: Text(formatLongDate(_date)),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 2. Outfit
-          DropdownButtonFormField<int>(
-            initialValue: selectedId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: 'Outfit',
-              border: const OutlineInputBorder(),
-              errorText: _fieldErrors['outfit_id'],
-            ),
-            items: [
-              for (final outfit in outfits)
-                DropdownMenuItem<int>(
-                  value: outfit.id,
-                  child: Text(outfit.name, overflow: TextOverflow.ellipsis),
+  @override
+  Widget build(BuildContext context) {
+    return WardrobeFormShell(
+      title: _isEdit ? 'Edit Jadwal Outfit' : 'Jadwalkan Outfit',
+      alert: _alert,
+      scrollController: _scroll,
+      submitting: _saving,
+      submitLabel: _isEdit ? 'Simpan perubahan' : 'Simpan jadwal',
+      onSubmit: _submit,
+      panels: [
+        Center(
+          child: ConstrainedBox(
+            // .sw-fmodal-page--narrow
+            constraints: const BoxConstraints(maxWidth: 576),
+            child: WdPanel(
+              title: 'Detail jadwal',
+              children: [
+                LabeledField(
+                  label: 'Tanggal',
+                  required: true,
+                  error: _errors['date'],
+                  child: _DateField(
+                    date: _date,
+                    hasError: _errors.containsKey('date'),
+                    onTap: _saving ? null : _pickDate,
+                  ),
                 ),
-            ],
-            onChanged: _saving
-                ? null
-                : (value) => setState(() => _outfitId = value),
-            validator: (value) => value == null ? 'Pilih outfit.' : null,
-          ),
-          const SizedBox(height: 16),
-
-          // 3. Catatan (opsional)
-          TextFormField(
-            controller: _noteController,
-            enabled: !_saving,
-            maxLength: 200,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: 'Catatan (opsional)',
-              hintText: 'Contoh: presentasi, acara kampus',
-              border: const OutlineInputBorder(),
-              errorText: _fieldErrors['note'],
+                const SizedBox(height: 16),
+                LabeledField(
+                  label: 'Outfit',
+                  required: true,
+                  error: _errors['outfit_id'] ?? _loadError,
+                  child: _loadingOutfits
+                      ? const LinearProgressIndicator(minHeight: 2)
+                      : FormSelect(
+                          value: _outfitId?.toString() ?? '',
+                          placeholder: 'Pilih outfit',
+                          hasError: _errors.containsKey('outfit_id'),
+                          options: {
+                            for (final outfit in _outfits)
+                              '${outfit.id}': outfit.name,
+                          },
+                          onChanged: (value) =>
+                              setState(() => _outfitId = int.tryParse(value)),
+                        ),
+                ),
+                const SizedBox(height: 16),
+                LabeledField(
+                  label: 'Catatan (opsional)',
+                  error: _errors['note'],
+                  child: TextField(
+                    controller: _noteController,
+                    enabled: !_saving,
+                    maxLength: 200,
+                    style: WdText.body.copyWith(color: WdColors.navy),
+                    decoration: wardrobeInputDecoration(
+                      hint: 'mis. Kuliah, kondangan, nongkrong',
+                      hasError: _errors.containsKey('note'),
+                    ),
+                  ),
+                ),
+                if (!_loadingOutfits && _loadError == null && _outfits.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('Belum ada outfit. ', style: WdText.body),
+                        InkWell(
+                          onTap: _createOutfit,
+                          child: Text(
+                            'Buat outfit di Digital Wardrobe',
+                            style: WdText.body.copyWith(
+                              color: WdColors.plum,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-
-          FilledButton(
-            onPressed: _saving ? null : _submit,
-            style: FilledButton.styleFrom(
-              backgroundColor: WdColors.btnNavy,
-              foregroundColor: WdColors.white,
-              shape: const StadiumBorder(),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(_isEdit ? 'Simpan Perubahan' : 'Simpan Jadwal'),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _MessageView extends StatelessWidget {
-  const _MessageView({
-    required this.icon,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
+/// Input tanggal (input type="date"): dd/mm/yyyy, ketuk untuk memilih.
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.date,
+    required this.hasError,
+    required this.onTap,
   });
 
-  final IconData icon;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
+  final DateTime? date;
+  final bool hasError;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
+    final d = date;
+    final text = d == null
+        ? 'dd/mm/yyyy'
+        : '${d.day.toString().padLeft(2, '0')}/'
+              '${d.month.toString().padLeft(2, '0')}/${d.year}';
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: InputDecorator(
+        decoration: wardrobeInputDecoration(hasError: hasError).copyWith(
+          suffixIcon: const Icon(
+            Icons.calendar_today_outlined,
+            size: 18,
+            color: WdColors.navy,
+          ),
+        ),
+        child: Text(
+          text,
+          style: WdText.body.copyWith(
+            color: d == null ? WdColors.placeholder : WdColors.navy,
+          ),
         ),
       ),
     );

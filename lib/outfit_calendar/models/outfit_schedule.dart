@@ -12,6 +12,11 @@ class ScheduledItem {
     required this.name,
     required this.isDeleted,
     this.clothingItemId,
+    this.image = '',
+    this.categoryLabel = '',
+    this.sizeLabel = '',
+    this.statusLabel = '',
+    this.isSwappedAway = false,
   });
 
   factory ScheduledItem.fromJson(Map<String, dynamic> json) {
@@ -20,13 +25,30 @@ class ScheduledItem {
       clothingItemId: json['clothing_item_id'] as int?,
       name: json['name'] as String? ?? '',
       isDeleted: json['is_deleted'] as bool? ?? false,
+      image: json['image'] as String? ?? '',
+      categoryLabel: json['category_label'] as String? ?? '',
+      sizeLabel: json['size_label'] as String? ?? '',
+      statusLabel: json['status_label'] as String? ?? '',
+      isSwappedAway: json['is_swapped_away'] as bool? ?? false,
     );
   }
 
   final int id;
   final int? clothingItemId;
   final String name;
+
+  /// Pakaiannya sudah dihapus permanen (clothing_item = NULL).
   final bool isDeleted;
+
+  /// Foto pakaian sekarang ('' kalau tidak ada / sudah dihapus permanen).
+  final String image;
+  final String categoryLabel;
+  final String sizeLabel;
+
+  /// item_status_badge.html: "Pakaian tidak tersedia", "Sudah dihapus dari
+  /// lemari", "Sedang ditawarkan", atau ''.
+  final String statusLabel;
+  final bool isSwappedAway;
 }
 
 /// Satu jadwal outfit di satu tanggal (1 tanggal = maksimal 1 jadwal).
@@ -67,6 +89,13 @@ class OutfitSchedule {
   final List<ScheduledItem> items;
 
   bool get outfitDeleted => outfitId == null;
+
+  /// Kolase kotak kalender (views.index `s.thumbs`): maks. 4 foto pakaian
+  /// yang masih ada dan punya gambar.
+  List<String> get thumbs => [
+    for (final item in items)
+      if (item.clothingItemId != null && item.image.isNotEmpty) item.image,
+  ].take(4).toList();
 }
 
 /// Outfit milik user (diambil dari `/api/digital-wardrobe/outfits/`).
@@ -134,6 +163,10 @@ const monthNames = [
 
 /// Singkatan hari untuk kepala kalender, sama dengan `HARI` di views.py.
 const weekdayShortNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+/// Contoh: "4 Desember 2026" (format_tanggal tanpa hari).
+String formatDate(DateTime date) =>
+    '${date.day} ${monthNames[date.month - 1]} ${date.year}';
 
 /// Contoh: "Jumat, 4 Desember 2026".
 String formatLongDate(DateTime date) {
