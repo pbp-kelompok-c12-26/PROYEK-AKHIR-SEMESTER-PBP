@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
+import '../account/account_theme.dart';
+import '../account/widgets/auth_widgets.dart';
 import '../config.dart';
 import 'login.dart';
 
@@ -109,8 +111,10 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
 
       if (response['status'] == true) {
-        navigator.pushReplacement(
+        // Kembali ke Login (dibuka dari Login maupun dari halaman Akun mode tamu).
+        navigator.pushAndRemoveUntil(
           MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+          (route) => false,
         );
         messenger
           ..hideCurrentSnackBar()
@@ -164,145 +168,194 @@ class _RegisterPageState extends State<RegisterPage> {
     return (value) => local(value ?? '') ?? _serverErrors[field];
   }
 
-  InputDecoration _decoration(
-    String label,
-    IconData icon, {
-    String? helper,
-    Widget? suffix,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      helperText: helper,
-      helperMaxLines: 3,
-      errorMaxLines: 4,
-      prefixIcon: Icon(icon),
-      suffixIcon: suffix,
-      border: const OutlineInputBorder(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final request = context.watch<CookieRequest>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Daftar')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const AuthHeader(
-                      title: 'Buat akun SwapDrobe',
-                      subtitle: 'Kelola lemarimu dan mulai tukar pakaian.',
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _usernameController,
-                      decoration: _decoration('Username', Icons.person_outline),
-                      textInputAction: TextInputAction.next,
-                      onChanged: (_) => _clearServerError('username'),
-                      validator: _check(
-                        'username',
-                        (v) =>
-                            v.trim().isEmpty ? 'Username wajib diisi.' : null,
+    return Theme(
+      data: accountTheme(context),
+      child: Scaffold(
+        backgroundColor: AccColors.cream,
+        appBar: AppBar(
+          backgroundColor: AccColors.cream,
+          foregroundColor: AccColors.plum,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        body: SafeArea(
+          top: false,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _RegisterHero(),
+                      const SizedBox(height: 32),
+                      const Text(
+                        'SwapDrobe',
+                        style: TextStyle(fontSize: 26, color: AccColors.plum),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: _decoration(
-                        'Nomor HP',
-                        Icons.phone_outlined,
-                        helper: 'Contoh: 081234567890',
-                      ),
-                      textInputAction: TextInputAction.next,
-                      onChanged: (_) => _clearServerError('phone_number'),
-                      validator: _check(
-                        'phone_number',
-                        (v) =>
-                            v.trim().isEmpty ? 'Nomor HP wajib diisi.' : null,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _buildDomicileField(),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _password1Controller,
-                      obscureText: _obscure,
-                      decoration: _decoration(
-                        'Password',
-                        Icons.lock_outline,
-                        helper: 'Minimal 8 karakter, tidak boleh hanya angka.',
-                        suffix: IconButton(
-                          tooltip: _obscure
-                              ? 'Tampilkan password'
-                              : 'Sembunyikan password',
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      textInputAction: TextInputAction.next,
-                      onChanged: (_) => _clearServerError('password1'),
-                      validator: _check(
-                        'password1',
-                        (v) => v.isEmpty ? 'Password wajib diisi.' : null,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _password2Controller,
-                      obscureText: _obscure,
-                      decoration: _decoration(
-                        'Konfirmasi password',
-                        Icons.lock_outline,
-                      ),
-                      onChanged: (_) => _clearServerError('password2'),
-                      validator: _check('password2', (v) {
-                        if (v.isEmpty) {
-                          return 'Konfirmasi password wajib diisi.';
-                        }
-                        if (v != _password1Controller.text) {
-                          return 'Password tidak sama.';
-                        }
-                        return null;
-                      }),
-                    ),
-                    if (_serverErrors['__all__'] != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        _serverErrors['__all__']!,
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Mulai cerita baru.',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: AccColors.plum,
+                          height: 1.2,
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _loading ? null : () => _register(request),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Buat akun untuk mengelola lemarimu dan bertukar pakaian.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AccColors.gray500,
+                        ),
                       ),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Daftar'),
-                    ),
-                  ],
+                      const SizedBox(height: 28),
+                      if (_serverErrors['__all__'] != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AccColors.errorBg,
+                            border: Border.all(color: const Color(0xFFFECACA)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _serverErrors['__all__']!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AccColors.errorText,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      AccField(
+                        label: 'Username',
+                        required: true,
+                        child: TextFormField(
+                          controller: _usernameController,
+                          style: accFieldText,
+                          decoration: accInputDecoration(
+                            helper: 'Maksimal 150 karakter. Huruf, angka, dan @/./+/-/_ saja.',
+                          ),
+                          textInputAction: TextInputAction.next,
+                          onChanged: (_) => _clearServerError('username'),
+                          validator: _check(
+                            'username',
+                            (v) => v.trim().isEmpty
+                                ? 'Username wajib diisi.'
+                                : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      AccField(
+                        label: 'Nomor HP',
+                        required: true,
+                        child: TextFormField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          style: accFieldText,
+                          decoration: accInputDecoration(
+                            hint: 'Contoh: 081234567890',
+                          ),
+                          textInputAction: TextInputAction.next,
+                          onChanged: (_) => _clearServerError('phone_number'),
+                          validator: _check(
+                            'phone_number',
+                            (v) => v.trim().isEmpty
+                                ? 'Nomor HP wajib diisi.'
+                                : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      AccField(
+                        label: 'Domisili',
+                        required: true,
+                        child: _buildDomicileField(),
+                      ),
+                      const SizedBox(height: 20),
+                      AccField(
+                        label: 'Password',
+                        required: true,
+                        child: TextFormField(
+                          controller: _password1Controller,
+                          obscureText: _obscure,
+                          style: accFieldText,
+                          decoration: accInputDecoration(
+                            helper:
+                                'Minimal 8 karakter, tidak boleh hanya angka.',
+                            suffix: IconButton(
+                              tooltip: _obscure
+                                  ? 'Tampilkan password'
+                                  : 'Sembunyikan password',
+                              color: AccColors.slate,
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          textInputAction: TextInputAction.next,
+                          onChanged: (_) => _clearServerError('password1'),
+                          validator: _check(
+                            'password1',
+                            (v) => v.isEmpty ? 'Password wajib diisi.' : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      AccField(
+                        label: 'Konfirmasi password',
+                        required: true,
+                        child: TextFormField(
+                          controller: _password2Controller,
+                          obscureText: _obscure,
+                          style: accFieldText,
+                          decoration: accInputDecoration(
+                            helper: 'Masukkan password yang sama.',
+                          ),
+                          onChanged: (_) => _clearServerError('password2'),
+                          validator: _check('password2', (v) {
+                            if (v.isEmpty) {
+                              return 'Konfirmasi password wajib diisi.';
+                            }
+                            if (v != _password1Controller.text) {
+                              return 'Password tidak sama.';
+                            }
+                            return null;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      AccAuthActions(
+                        submitLabel: 'Buat Akun',
+                        loading: _loading,
+                        onSubmit: () => _register(request),
+                        onGuest: () => continueAsGuest(context),
+                      ),
+                      const SizedBox(height: 28),
+                      AccSwitchLink(
+                        question: 'Sudah punya akun?',
+                        linkText: 'Masuk',
+                        onTap: _loading ? null : () => Navigator.pop(context),
+                      ),
+                      const SizedBox(height: 16),
+                      const AccPrivacyNote(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -342,12 +395,12 @@ class _RegisterPageState extends State<RegisterPage> {
               controller: controller,
               focusNode: focusNode,
               enabled: !_locationsLoading,
-              decoration: _decoration(
-                'Domisili (kab/kota)',
-                Icons.location_on_outlined,
+              style: accFieldText,
+              decoration: accInputDecoration(
+                hint: 'Ketik kota/kabupaten, mis. Depok',
                 helper: _locationsLoading
                     ? 'Memuat daftar kota...'
-                    : 'Ketik lalu pilih dari daftar, mis. "Depok".',
+                    : 'Ketik lalu pilih dari daftar rekomendasi.',
                 suffix: _locationsLoading
                     ? const Padding(
                         padding: EdgeInsets.all(14),
@@ -382,8 +435,9 @@ class _RegisterPageState extends State<RegisterPage> {
                 Expanded(
                   child: Text(
                     _locationsError!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                    style: const TextStyle(
+                      color: AccColors.berry,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -395,6 +449,80 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Panel gradasi + tagline (.acc-register-hero), versi ringkas untuk layar HP.
+class _RegisterHero extends StatelessWidget {
+  const _RegisterHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: AccGradients.registerHero,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            offset: const Offset(0, 10),
+            blurRadius: 15,
+            spreadRadius: -3,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Swap what you have.\nRefresh your wardrobe.',
+            style: TextStyle(
+              color: AccColors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              height: 1.25,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF7DD3FC),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.sync_rounded, color: AccColors.plum, size: 26),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Satu pakaian.\nBanyak kemungkinan.',
+                    style: TextStyle(
+                      color: AccColors.plum,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Atur lemari, rencanakan outfit, dan temukan teman untuk bertukar '
+            'pakaian. Semua dalam satu tempat.',
+            style: TextStyle(
+              color: AccColors.white.withValues(alpha: 0.95),
+              fontSize: 13,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
