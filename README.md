@@ -6,17 +6,61 @@
 
 SwapDrobe adalah aplikasi mobile untuk mengelola *wardrobe* digital, menyusun dan menjadwalkan *outfit*, serta melakukan tukar pakaian layak pakai dengan pengguna lain melalui *swap request*. Aplikasi ini membantu pengguna memaksimalkan pakaian yang dimiliki dan mendorong penggunaan fashion yang lebih berkelanjutan.
 
-Aplikasi mobile dibuat dengan Flutter dan dirancang untuk menggunakan web service Django REST Framework (DRF) pada proyek website PWS SwapDrobe. Setelah integrasi endpoint selesai, aplikasi mobile dan website akan memakai backend serta sumber data yang sama.
+Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framework (DRF) pada proyek website PWS SwapDrobe. Aplikasi mobile dan website memakai backend serta database yang sama, jadi perubahan dari aplikasi langsung terlihat di website dan sebaliknya. Logika, teks, dan desain setiap halaman mengikuti website.
 
 ## Tautan
 
 - **Repositori aplikasi Flutter**: [PROYEK-AKHIR-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP)
 - **Website PWS / layanan backend**: [stephanie-revalina-swapdrobe.pws.cs.ui.ac.id](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
+- **Repositori backend Django**: [PROYEK-TENGAH-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-TENGAH-SEMESTER-PBP)
+- **Dokumentasi API (Swagger)**: [/api/docs/](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/docs/) · [ReDoc](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/redoc/) · [skema OpenAPI](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/schema/)
 - **Desain Figma SwapDrobe**: [Figma Mobile Design SwapDrobe](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
 - **APK**: [GitHub Actions — workflow CI](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/actions/workflows/main.yaml)
   - APK release dibuat otomatis oleh GitHub Actions setiap ada push ke `main`, setelah format, analisis, dan test lulus.
   - Tautan mengarah ke halaman Actions, bukan langsung ke file APK, karena setiap build menghasilkan artefak dengan tautan baru dan artefak lama kedaluwarsa setelah 90 hari.
   - Cara mengunduh: buka run teratas yang berstatus hijau ✅ → bagian **Artifacts** → unduh **`app-release-apk`** (berisi `app-release.apk`; perlu login GitHub).
+
+## Tampilan Aplikasi
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/login.png" width="220" alt="Login"><br><sub>Login</sub></td>
+    <td align="center"><img src="docs/screenshots/onboarding.png" width="220" alt="Onboarding"><br><sub>Onboarding</sub></td>
+    <td align="center"><img src="docs/screenshots/jelajahi.png" width="220" alt="Jelajahi"><br><sub>Jelajahi</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/jelajahi-filter.png" width="220" alt="Filter katalog"><br><sub>Filter katalog</sub></td>
+    <td align="center"><img src="docs/screenshots/disukai.png" width="220" alt="Disukai"><br><sub>Disukai</sub></td>
+    <td align="center"><img src="docs/screenshots/lemari.png" width="220" alt="Lemari Digital Saya"><br><sub>Lemari Digital Saya</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/form-pakaian.png" width="220" alt="Tambah pakaian"><br><sub>Tambah pakaian</sub></td>
+    <td align="center"><img src="docs/screenshots/detail-pakaian.png" width="220" alt="Detail pakaian"><br><sub>Detail pakaian</sub></td>
+    <td align="center"><img src="docs/screenshots/outfit.png" width="220" alt="Koleksi Outfit"><br><sub>Koleksi Outfit</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/kalender.png" width="220" alt="Kalender Outfit"><br><sub>Kalender Outfit</sub></td>
+    <td align="center"><img src="docs/screenshots/form-jadwal.png" width="220" alt="Jadwalkan outfit"><br><sub>Jadwalkan outfit</sub></td>
+    <td align="center"><img src="docs/screenshots/item-swap-saya.png" width="220" alt="Item Swap Saya"><br><sub>Item Swap Saya</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/detail-item-swap.png" width="220" alt="Detail item swap"><br><sub>Detail item swap</sub></td>
+    <td align="center"><img src="docs/screenshots/form-item-swap.png" width="220" alt="Tawarkan pakaian"><br><sub>Tawarkan pakaian</sub></td>
+    <td align="center"><img src="docs/screenshots/permintaan-swap.png" width="220" alt="Permintaan Swap"><br><sub>Permintaan Swap</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/detail-swap-request.png" width="220" alt="Detail swap request"><br><sub>Detail swap request</sub></td>
+    <td align="center"><img src="docs/screenshots/profil.png" width="220" alt="Profil Saya"><br><sub>Profil Saya</sub></td>
+    <td align="center"><img src="docs/screenshots/edit-profil.png" width="220" alt="Edit profil"><br><sub>Edit profil</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" width="260" alt="Demo alur swap dari Jelajahi sampai selesai"><br>
+  <sub>Demo: menyukai item di Jelajahi, mengajukan swap, menerima request, lalu menyelesaikan pertukaran.</sub>
+</p>
+
+Screenshot diambil dari APK release yang terhubung ke backend PWS. Daftar nama file ada di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
 ## Anggota Kelompok
 
@@ -41,7 +85,7 @@ Aplikasi mobile dibuat dengan Flutter dan dirancang untuk menggunakan web servic
 
 ## Fitur Teknis per Modul
 
-Fitur berikut merangkum aturan bisnis dan perilaku teknis SwapDrobe yang berasal dari proyek website PTS. Aplikasi Flutter akan mengakses data dan operasi tersebut melalui endpoint DRF di PWS.
+Fitur berikut merangkum aturan bisnis dan perilaku teknis SwapDrobe yang berasal dari proyek website PTS. Aplikasi Flutter mengakses data dan operasi tersebut melalui endpoint DRF di PWS; aturan bisnis tetap dijalankan oleh backend.
 
 ### Wardrobe Digital (Stephanie)
 
@@ -93,7 +137,7 @@ Fitur berikut merangkum aturan bisnis dan perilaku teknis SwapDrobe yang berasal
 
 ## Integrasi Aplikasi Mobile dengan Website PWS
 
-Website PWS SwapDrobe menjadi backend dan sumber data bersama. Aplikasi Flutter dirancang sebagai klien endpoint DRF pada proyek Django PWS; aplikasi tidak akan menggunakan data modul statis.
+Website PWS SwapDrobe menjadi backend dan sumber data bersama. Aplikasi Flutter adalah klien endpoint DRF pada proyek Django PWS; aplikasi tidak memakai data statis.
 
 Alur data:
 
@@ -102,7 +146,86 @@ Alur data:
 3. DRF memvalidasi data dan hak akses, lalu Django membaca atau memperbarui data pada database proyek PWS.
 4. DRF mengirim response JSON ke aplikasi Flutter. Aplikasi menampilkan hasilnya dan memperbarui tampilan berdasarkan response tersebut.
 
-Setelah integrasi selesai, perubahan data dari website maupun aplikasi mobile akan tersimpan pada backend yang sama. Setiap modul akan mengakses endpoint sesuai kontrak API DRF pada proyek PWS; Flutter tidak mengakses database secara langsung.
+Perubahan data dari website maupun aplikasi mobile tersimpan pada backend yang sama. Setiap modul mengakses endpoint sesuai kontrak API DRF pada proyek PWS; Flutter tidak mengakses database secara langsung.
+
+### Sumber data
+
+- **Data pengguna**: semua data (akun, pakaian, outfit, jadwal, listing, swap request, like) dibuat oleh pengguna dan disimpan di database PostgreSQL backend PWS. Tidak ada dataset bawaan.
+- **Wilayah Indonesia**: daftar kota/kabupaten untuk domisili dan lokasi bertemu berasal dari API Wilayah Indonesia, diambil lewat endpoint backend `/lokasi/` (cache 24 jam, cadangan 30 hari).
+- **Foto**: foto pakaian dan foto profil diunggah pengguna dan disimpan di media storage backend (Cloudinary).
+
+### Kontrak API
+
+- **Autentikasi**: login lewat `/auth/login/` (`pbp_django_auth`), lalu semua request memakai cookie sesi yang sama. Request yang mengubah data membawa header `X-CSRFToken` dan `Referer` (ditangani `WardrobeApi`).
+- **Format error seragam** untuk semua endpoint `/api/`:
+
+  ```json
+  {"ok": false, "code": 400, "error": "validation_error",
+   "detail": "Periksa kembali isian yang ditandai.",
+   "errors": {"shoe_size": ["Wajib diisi untuk sepatu."]}}
+  ```
+
+  `ApiException` di Flutter membaca `errors` untuk pesan di bawah field dan `detail` untuk toast atau kotak peringatan.
+- **Rate limit**: tamu 60 request/menit, user 300 request/menit, dan 30 request tulis/menit. Kalau terlewati, server membalas `429` dengan header `Retry-After`, dan aplikasi menampilkan pesan *Terlalu banyak permintaan*.
+- **Dokumentasi**: semua endpoint beserta request, response, dan kode error bisa dicoba di [Swagger UI](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/docs/).
+
+## Arsitektur Aplikasi
+
+```
+lib/
+├── main.dart              # SwapDrobeApp, AuthGate, AppShell (5 tab + Disukai + Akun)
+├── config.dart            # BASE_URL backend (bisa diganti dengan --dart-define)
+├── digital_wardrobe/      # Lemari + fondasi bersama: WardrobeApi, tema, komponen form
+├── outfit_calendar/       # Kalender Outfit
+├── items_for_swap/        # Item Swap Saya, form & detail listing
+├── swap_requests/         # Permintaan Swap
+├── explore/               # Jelajahi & Disukai
+├── account/               # Profil, edit profil, keamanan akun, profil publik
+├── onboarding/            # Onboarding setelah login pertama
+├── screens/               # Login, Register, dan pembungkus tab AppShell
+└── widgets/               # komponen lintas modul: navigasi, like, lokasi, banner
+```
+
+- **Per modul**: `models/` (parsing JSON), `data/` atau `repositories/` (request ke API), `logic/` (aturan bisnis murni yang mudah di-test), `state/` (Provider), `screens/`, dan `widgets/`.
+- **Satu klien HTTP**: semua modul memakai `WardrobeApi`, yang mengambil cookie sesi dari `CookieRequest` dan menambahkan CSRF. Klien ini juga mendukung `PATCH`, `DELETE`, dan multipart, serta mengubah error server menjadi `ApiException`, `NetworkException`, atau `SessionExpiredException`.
+- **State management**: `Provider` (`CookieRequest` untuk sesi, `WardrobeProvider` untuk Lemari) dan `ValueNotifier` untuk sinyal lintas modul, misalnya badge request baru dan muat ulang Lemari setelah pakaian ditawarkan.
+- **Tema**: token warna, gradasi, bayangan, breakpoint, dan font Poppins diambil dari CSS website (`wardrobe_theme.dart`, `account_theme.dart`), lalu dipakai semua modul.
+- **Navigasi**: `AppShell` memakai `NavigationBar` dan `IndexedStack` sehingga posisi scroll tiap tab tetap. Antarmodul berpindah lewat fungsi rute per modul (`openListingDetail`, `openSwapRequestForm`, `openScheduleForm`, `openPublicProfile`, dan seterusnya).
+- **Mode tamu**: *Lanjutkan Tanpa Akun* membuka Jelajahi. Aksi yang butuh akun (like, ajukan swap, Disukai) memunculkan dialog *Login atau Daftar Akun*, sama seperti website.
+
+## Menjalankan Aplikasi
+
+Prasyarat: Flutter 3.47.9 (sama dengan CI) dan Android SDK atau emulator.
+
+```bash
+flutter pub get
+flutter run                       # memakai backend PWS
+flutter run --dart-define=BASE_URL=http://10.0.2.2:8000   # backend Django lokal (emulator Android)
+```
+
+Pemeriksaan kode dan test (dijalankan juga oleh GitHub Actions di setiap pull request):
+
+```bash
+dart format --set-exit-if-changed lib test
+flutter analyze
+flutter test
+flutter build apk --release
+```
+
+Backend lokal dijalankan dari repositori Django:
+
+```bash
+python manage.py migrate
+python manage.py runserver 0.0.0.0:8000
+```
+
+Setelah itu, dokumentasi API bisa dibuka di `http://localhost:8000/api/docs/`.
+
+## Alur Kerja Git
+
+- **Branch per modul**: `digital-wardrobe`, `outfit-calendar`, `items-for-swap`, `swap-request`, `account-auth`, `account-ui`, `home-onboarding`, dan `ci-cd`. Tidak ada yang commit langsung ke `main`.
+- **Commit** memakai format *conventional commits* dengan scope modul, misalnya `feat(wardrobe): ...`, `fix(items-for-swap): ...`, `test(account): ...`, `docs: ...`, `ci: ...`.
+- **Pull request** ke `main` harus lulus CI (format, analyze, test) dan ditinjau anggota lain sebelum di-merge. Setelah merge, GitHub Actions membangun APK release.
 
 ## Modul Digital Wardrobe (Mobile)
 
@@ -172,8 +295,8 @@ flutter test test/digital_wardrobe
 - **Ketuk tanggal**: tanggal kosong membuka form jadwal untuk tanggal itu, tanggal berjadwal membuka detail jadwal.
 - **Jadwal Mendatang**: 5 jadwal terdekat mulai hari ini, sama dengan website.
 - **Belum punya outfit**: muncul kotak pengingat dengan tombol *Buat outfit* yang membuka Lemari Digital.
-- **Detail jadwal** (bottom sheet): nama outfit, pakaian yang dipakai, dan catatan. Nama pakaian diambil dari *snapshot* `ScheduledItem`, sehingga pakaian yang sudah dihapus tetap tampil dengan keterangan *sudah dihapus dari lemari*.
-- **Tambah, ubah, dan hapus jadwal**: form berisi tanggal, outfit dari koleksi Digital Wardrobe, dan catatan opsional (maks. 200 karakter). Error dari server, misalnya tanggal yang sudah punya jadwal, ditampilkan di bawah field yang bersangkutan.
+- **Detail jadwal** (halaman tersendiri, seperti website): tanggal, outfit, foto dan label setiap pakaian, serta catatan. Nama pakaian diambil dari *snapshot* `ScheduledItem`, sehingga pakaian yang sudah dihapus atau sudah ditukar tetap tampil dengan keterangannya.
+- **Tambah, ubah, dan hapus jadwal**: form pop-up berisi tanggal, outfit dari koleksi Digital Wardrobe (urut nama), dan catatan opsional (maks. 200 karakter). Error dari server, misalnya tanggal yang sudah punya jadwal, ditampilkan di bawah field yang bersangkutan. Setelah disimpan atau dihapus, kalender pindah ke bulan jadwal tersebut dan muncul toast seperti di website.
 - **Sesi habis**: kalau server membalas 401/403, sesi dihapus dan user diarahkan ke halaman Login.
 
 ### Struktur kode
@@ -182,7 +305,9 @@ flutter test test/digital_wardrobe
 lib/outfit_calendar/
   models/outfit_schedule.dart        # OutfitSchedule, ScheduledItem, OutfitOption, format tanggal
   data/calendar_repository.dart      # request ke API DRF (memakai WardrobeApi)
-  screens/calendar_screen.dart       # tab Kalender: kalender, jadwal mendatang, detail, hapus
+  calendar_routes.dart               # openScheduleForm / openScheduleDetail
+  screens/calendar_screen.dart       # tab Kalender: kalender dan jadwal mendatang
+  screens/schedule_detail_screen.dart  # detail jadwal, edit, hapus
   screens/schedule_form_screen.dart  # form tambah/ubah jadwal
   widgets/calendar_hero.dart         # banner hologram judul halaman
   widgets/month_calendar.dart        # kalender bulanan + kolase foto per tanggal
@@ -196,6 +321,7 @@ test/outfit_calendar/                # unit test model
 | Method | Endpoint | Kegunaan |
 | :--- | :--- | :--- |
 | `GET` | `/api/outfit-calendar/schedules/` | Daftar jadwal milik user |
+| `GET` | `/api/outfit-calendar/schedules/<id>/` | Detail jadwal (foto & label pakaian dari `worn_items`) |
 | `POST` | `/api/outfit-calendar/schedules/` | Membuat jadwal |
 | `PATCH` | `/api/outfit-calendar/schedules/<id>/` | Mengubah jadwal |
 | `DELETE` | `/api/outfit-calendar/schedules/<id>/` | Menghapus jadwal |
@@ -207,10 +333,106 @@ Request memakai `WardrobeApi` dari modul Digital Wardrobe supaya cookie sesi, to
 flutter test test/outfit_calendar
 ```
 
+## Modul Items for Swap (Mobile)
+
+### Fitur
+
+- **Item Swap Saya**: banner hologram, tab *Tersedia* dan *Sudah ditukar*, pencarian nama, dan kartu dengan status, jumlah request, serta jumlah like.
+- **Tawarkan pakaian**: form pop-up berisi pilihan pakaian dari lemari (hanya pakaian yang boleh ditawarkan), kota/kabupaten bertemu dengan *autocomplete* API Wilayah (minimal 2 huruf, 8 saran), detail tempat, dan deskripsi. Muncul konfirmasi sebelum dipublikasikan.
+- **Detail item swap**: foto, label kategori/ukuran/kondisi/warna/gender, pemilik (ketuk untuk membuka profil publik), lokasi, tanggal posting, tombol like, *Ajukan swap* atau *Lihat request kamu*, dan *Pakaian lain dari pemilik*. Hak akses mengikuti website: pemilik, pengunjung yang menyukai, atau pihak dalam request terkait.
+- **Edit dan kembalikan ke lemari**: listing yang sedang dalam request aktif terkunci. Mengembalikan listing membuat pakaian muncul lagi di Lemari tanpa memuat ulang aplikasi.
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| :--- | :--- | :--- |
+| `GET` | `/api/items-for-swap/mine/` | Item Swap Saya |
+| `GET` | `/api/items-for-swap/candidates/` | Pakaian lemari yang bisa ditawarkan |
+| `POST` | `/api/items-for-swap/` | Tawarkan pakaian |
+| `GET`, `PATCH`, `DELETE` | `/api/items-for-swap/<id>/` | Detail, edit, dan kembalikan ke lemari |
+| `POST` | `/api/home/items-for-swap/<id>/like/` | Suka atau batal suka |
+| `GET` | `/lokasi/` | Daftar kota/kabupaten |
+
+## Modul Swap Request (Mobile)
+
+### Fitur
+
+- **Kelola Pertukaranmu**: tab *Request masuk* dan *Request kamu*, filter status (*Pending*, *Awaiting exchange*, *Completed*, *Rejected*), badge merah untuk perubahan status yang belum dilihat, serta mode pilih untuk menghapus banyak request sekaligus (*Awaiting exchange* tidak bisa dihapus).
+- **Ajukan dan edit swap**: pilih pakaian yang ditawarkan dan tulis pesan. Pakaian yang sedang diminta di request lain tidak bisa dipilih.
+- **Detail request**: *Overview Pertukaran*, informasi kedua pihak, tombol *Setujui swap* / tolak untuk pemilik, kontak saat *Awaiting exchange*, serta *Konfirmasi Penyelesaian*. Swap selesai setelah kedua pihak memilih selesai; kalau keduanya memilih batal, swap dibatalkan.
+- **Request untuk pakaian ini**: daftar request yang masuk untuk satu pakaian, dibuka dari Item Swap Saya.
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| :--- | :--- | :--- |
+| `GET`, `POST` | `/api/swap-requests/` | Daftar request dan ajukan swap |
+| `GET`, `PATCH`, `DELETE` | `/api/swap-requests/<id>/` | Detail, edit, dan hapus |
+| `POST` | `/api/swap-requests/<id>/respond/` | Terima atau tolak |
+| `POST` | `/api/swap-requests/<id>/confirm/` | Konfirmasi selesai atau batal |
+| `POST` | `/api/swap-requests/bulk-delete/` | Hapus banyak request |
+| `GET` | `/api/swap-requests/form-context/` | Data form ajukan/edit |
+| `GET` | `/api/swap-requests/item/<id>/` | Request untuk satu pakaian |
+
+## Modul Jelajahi & Disukai (Mobile)
+
+### Fitur
+
+- **Hero carousel** 4 slide yang berganti otomatis setiap 6 detik (*Swap what you have*, *Pakaian Lama, Cerita Baru*, *Mix & Match*, *Cara Kerja*), dengan tombol menuju katalog, form tawarkan pakaian, Lemari, dan form outfit.
+- **Katalog**: sapaan sesuai nama, pencarian, panel filter yang bisa dibuka-tutup (kategori, gender, ukuran pakaian, warna, kondisi, rentang ukuran sepatu EU 20–50, dan lokasi bertemu) dengan badge *aktif*, urutan *Rekomendasi* / *Terbaru* / *Terlama* / *Kondisi terbaik*, serta paginasi 12 item.
+- **Kartu katalog**: foto, status, jumlah request, kategori · ukuran · kondisi, pemilik (membuka profil publik), lokasi, tombol like, *Lihat detail*, dan *Ajukan swap*. Grid 1 kolom di HP, 2 kolom mulai 480 px, dan 3 kolom mulai 1280 px.
+- **Disukai**: dibuka dari ikon hati di app bar. Berisi koleksi item yang disukai dengan pencarian; batal suka langsung menghapus kartu.
+- **Tamu**: katalog bisa dilihat tanpa login. Aksi lain memunculkan dialog *Login atau Daftar Akun*.
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| :--- | :--- | :--- |
+| `GET` | `/api/home/catalog/` | Katalog dengan filter, urutan, dan paginasi |
+| `GET` | `/api/home/liked/` | Pakaian yang disukai |
+| `POST` | `/api/home/items-for-swap/<id>/like/` | Suka atau batal suka |
+
+## Modul Akun & Profil (Mobile)
+
+### Fitur
+
+- **Login, Register, dan mode tamu** dengan validasi yang sama dengan form Django (nomor HP unik, domisili dari daftar wilayah, aturan password).
+- **Onboarding** setelah login pertama: sambutan, foto profil, nama tampilan, gaya favorit, serta ukuran pakaian dan sepatu.
+- **Profil Saya**: identitas, preferensi, statistik (pakaian tersedia untuk swap, swap selesai, like didapatkan), kartu pakaian yang sedang ditawarkan, dan tombol *Lihat Profil Publik* serta *Edit dan Atur Profil*.
+- **Edit Profil Kamu**: tab *Informasi Profil* (foto JPG/PNG maks. 5 MB, display name maks. 15 karakter, nomor HP, domisili, biografi maks. 300 karakter dengan penghitung, chip gaya dan ukuran) dan tab *Keamanan Akun* (ganti password, hapus akun dengan konfirmasi).
+- **Profil publik**: identitas, preferensi, statistik, dan pakaian yang sedang ditawarkan. Nomor HP tidak pernah dikirim server.
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Kegunaan |
+| :--- | :--- | :--- |
+| `POST` | `/auth/login/`, `/auth/register/`, `/auth/logout/` | Autentikasi (`pbp_django_auth`) |
+| `GET` | `/auth/profile/`, `/auth/profile/listings/` | Profil Saya dan pakaian yang ditawarkan |
+| `GET`, `POST` | `/auth/profile/edit/` | Data form dan simpan Edit Profil (multipart) |
+| `POST` | `/auth/password/` | Ganti password |
+| `POST` | `/auth/delete/` | Hapus akun (request aktif ditolak otomatis) |
+| `GET` | `/auth/u/<username>/` | Profil publik |
+| `GET`, `POST` | `/api/home/onboarding/`, `.../profile/`, `.../sizes/`, `.../skip/` | Onboarding |
+
+## Pengujian
+
+| Lokasi | Cakupan |
+| :--- | :--- |
+| `test/digital_wardrobe/` | Aturan bisnis, klien API (cookie, CSRF, multipart, format error), provider, dan widget Lemari |
+| `test/outfit_calendar/` | Model jadwal, thumbnail, format tanggal |
+| `test/items_for_swap/` | Model listing dan halaman Item Swap Saya |
+| `test/swap_requests/` | Logika status dan halaman Permintaan Swap |
+| `test/explore/` | Filter katalog, paginasi, kartu katalog, dan data Edit Profil |
+| `test/onboarding/` | Data dan alur onboarding |
+| `test/widget_test.dart` | Login, Register, navigasi semua tab, dan mode tamu |
+
+Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api.py` untuk CRUD API dan `PROJECTS/tests_api_infra.py` untuk format error, rate limit, dan dokumentasi API.
+
 ## Teknologi
 
-- **Mobile**: Flutter
-- **Backend dan web service**: Django REST Framework pada proyek Django PWS SwapDrobe
+- **Mobile**: Flutter 3.47.9, `provider`, `pbp_django_auth`, `http`, `shared_preferences` (cache offline), `cached_network_image`, `image_picker`, dan `flutter_svg`
+- **Backend dan web service**: Django 5.2 dan Django REST Framework, `drf-spectacular` (OpenAPI/Swagger), PostgreSQL, serta Cloudinary
+- **CI/CD**: GitHub Actions (format, analyze, test, build APK)
 - **Website/backend PWS**: [SwapDrobe PWS](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
 
 ## Pengungkapan Penggunaan AI — Modul Digital Wardrobe (Mobile)
@@ -228,7 +450,7 @@ flutter test test/outfit_calendar
 
 ### Keterbatasan AI dan perbaikan manual
 
-- **AI tidak bisa menjalankan Flutter** di lingkungannya. Pemeriksaan yang dilakukan AI terbatas pada cek sintaks Dart, pencocokan nama parameter dan import, serta uji alur request langsung ke server Django lokal (termasuk pemeriksaan CSRF dan `Referer` di HTTPS). `flutter analyze`, `flutter test`, dan uji aplikasi di perangkat dijalankan manual oleh penanggung jawab modul.
+- **Pada sesi pengerjaan awal modul ini, AI tidak bisa menjalankan Flutter** di lingkungannya. Pemeriksaan yang dilakukan AI terbatas pada cek sintaks Dart, pencocokan nama parameter dan import, serta uji alur request langsung ke server Django lokal (termasuk pemeriksaan CSRF dan `Referer` di HTTPS). `flutter analyze`, `flutter test`, dan uji aplikasi di perangkat dijalankan manual oleh penanggung jawab modul.
 - **Hasil pemeriksaan manual pertama**: `flutter test` menemukan 1 test gagal (*null check* pada test refresh yang basi) karena kesalahan di kode test buatan AI; `flutter analyze` menemukan 5 info gaya penulisan (tanda `<id>` di komentar dokumentasi dan sintaks *null-aware element*). Semuanya diperbaiki sebelum di-commit.
 - **Asumsi yang perlu diperhatikan**: status *Pakaian tidak tersedia* disimpulkan dari daftar swap request yang masih terlihat oleh user, karena API tidak menyediakan status ini secara langsung (lihat Catatan teknis).
 - **Keputusan manusia**: filter default `color`/`gender` yang ada di `views.py` lokal (sisa latihan, belum di-commit) sengaja tidak diikuti; font Poppins diterapkan ke seluruh aplikasi mengikuti website.
@@ -248,6 +470,43 @@ flutter test test/outfit_calendar
 
 ### Keterbatasan AI dan perbaikan manual
 
-- **AI tidak bisa menjalankan Flutter** di lingkungannya, sehingga `flutter analyze`, `flutter test`, dan uji aplikasi dengan backend dijalankan manual oleh penanggung jawab modul.
+- **Pada sesi pengerjaan awal modul ini, AI tidak bisa menjalankan Flutter** di lingkungannya, sehingga `flutter analyze`, `flutter test`, dan uji aplikasi dengan backend dijalankan manual oleh penanggung jawab modul.
 - AI diminta menyamakan tampilan dengan `outfit_calendar/index.html` dan `outfit_calendar.css` website. Detail yang belum disamakan: efek *hover* "+ Jadwal" di tanggal kosong, serta halaman form dan detail yang di website berupa halaman/pop-up tersendiri (di aplikasi memakai halaman form dan *bottom sheet*).
-- API kalender tidak mengirim foto pakaian, sehingga foto kolase diambil dari daftar outfit (`/api/digital-wardrobe/outfits/`); pakaian yang sudah tidak ada di outfit mana pun tampil tanpa foto.
+- Saat itu API kalender belum mengirim foto pakaian, sehingga foto kolase diambil dari daftar outfit. Pada tahap penyamaan (lihat bagian berikut), backend menambahkan foto dan label pakaian ke `worn_items`, dan detail jadwal dipindah dari *bottom sheet* ke halaman tersendiri seperti website.
+
+## Pengungkapan Penggunaan AI — Penyamaan Semua Modul dengan Website & Infrastruktur API
+
+### Alat dan tujuan
+
+- **Alat**: Claude (Anthropic) di Claude Code, dipakai sebagai asisten pemrograman yang bisa membaca dan mengubah kedua repositori serta menjalankan perintah (`flutter analyze`, `flutter test`, dan test Django).
+- **Tujuan**:
+  - menyamakan logika dan tampilan modul Item Swap, Kalender Outfit, Jelajahi & Disukai, serta Akun & Profil dengan website;
+  - menambahkan endpoint DRF yang belum ada (katalog, disukai, kandidat listing, detail listing, akun, dan profil publik);
+  - menambahkan rate limit, format error global, dan dokumentasi Swagger;
+  - melengkapi test dan README.
+
+### Strategi prompt
+
+- Instruksi utama penanggung jawab: aplikasi harus sama persis dengan website dalam logika dan tampilan, dan dikerjakan di branch `digital-wardrobe`.
+- AI diminta membaca template, CSS, JavaScript, `views.py`, `forms.py`, dan serializer website sebagai acuan teks, urutan, ukuran, dan aturan bisnis, lalu menulis rujukan ke file asal di komentar kode.
+- Pekerjaan dibagi per modul dengan urutan yang dipilih penanggung jawab: Item Swap → Kalender → Jelajahi + Disukai → Akun. Setiap modul diakhiri `flutter analyze`, `flutter test`, dan test Django.
+- Keputusan yang mengubah perilaku ditanyakan dulu ke penanggung jawab, misalnya menambah endpoint di backend dan menghapus filter default warna/gender di `views.py`.
+- AI tidak melakukan commit, push, atau deploy. Semuanya dilakukan penanggung jawab setelah meninjau perubahan.
+
+### Keterbatasan AI dan perbaikan
+
+- **Tidak diuji di perangkat**: AI hanya menjalankan analyzer, unit test, dan widget test. Kesamaan tampilan dicek dari template dan CSS, bukan dengan membandingkan screenshot di HP, sehingga uji manual di APK tetap diperlukan.
+- **Kesalahan yang ditemukan dan diperbaiki selama pengerjaan**:
+  - `flutter analyze` menandai `<id>` di komentar dokumentasi;
+  - widget test lama gagal karena teks halaman berubah;
+  - pencarian teks di `IndexedStack` menemukan banyak elemen sekaligus (diperbaiki dengan `skipOffstage: false`);
+  - ada import ganda di satu file;
+  - pembuatan skema OpenAPI awalnya error di 25 view karena view memakai wrapper `@api_view`, lalu diperbaiki dengan anotasi di `PROJECTS/api_schema.py`;
+  - throttle sempat menghitung satu request dua kali (wrapper dan class view), lalu diperbaiki dan diberi test.
+- **Perubahan format error** memengaruhi klien lama. Parser `ApiException` di Flutter dan JavaScript web Lemari serta Swap Request ikut disesuaikan, dan tetap bisa membaca format lama.
+- **Test backend yang masih gagal** sudah gagal sebelum pekerjaan ini dan belum diperbaiki:
+  - test Selenium (timeout browser);
+  - `test_public_profile_requires_login` (test mengharapkan login, padahal halaman web bisa dibuka tamu);
+  - dua test form lokasi di `home`;
+  - satu test penyimpanan Cloudinary.
+

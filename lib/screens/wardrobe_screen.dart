@@ -7,6 +7,7 @@ import '../digital_wardrobe/data/wardrobe_repository.dart';
 import '../digital_wardrobe/screens/wardrobe_home_screen.dart';
 import '../digital_wardrobe/state/wardrobe_provider.dart';
 import '../digital_wardrobe/wardrobe_theme.dart';
+import '../items_for_swap/items_for_swap_routes.dart';
 import 'login.dart';
 
 /// Tab "Lemari" di AppShell: modul Digital Wardrobe.
@@ -37,10 +38,17 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _provider.load();
     });
+    // Pakaian pindah ke / kembali dari Items for Swap: muat ulang lemari.
+    ItemsForSwapNav.changed.addListener(_onSwapChanged);
+  }
+
+  void _onSwapChanged() {
+    if (mounted) _provider.refresh();
   }
 
   @override
   void dispose() {
+    ItemsForSwapNav.changed.removeListener(_onSwapChanged);
     _provider.dispose();
     super.dispose();
   }

@@ -51,6 +51,14 @@ class WardrobeChoices {
     'name': 'Nama A–Z',
   };
 
+  /// Urutan katalog Jelajahi (home.views SORT_OPTIONS).
+  static const catalogSorts = <String, String>{
+    'rekomendasi': 'Rekomendasi',
+    'terbaru': 'Terbaru',
+    'terlama': 'Terlama',
+    'kondisi': 'Kondisi terbaik',
+  };
+
   /// Placeholder dropdown (ClothingItemForm.PLACEHOLDERS).
   static const placeholders = <String, String>{
     'category': 'Pilih kategori',

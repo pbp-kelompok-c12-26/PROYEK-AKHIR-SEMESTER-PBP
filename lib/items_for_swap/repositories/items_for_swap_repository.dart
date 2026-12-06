@@ -1,113 +1,113 @@
 import '../../digital_wardrobe/data/wardrobe_api.dart';
+import '../../widgets/location_input.dart';
 import '../models/item_for_swap.dart';
 
+/// Pesan location_autocomplete.js saat data wilayah gagal dimuat.
+const locationsErrorMessage =
+    'Daftar kota/kabupaten dari API Wilayah Indonesia sedang tidak bisa '
+    'dimuat, jadi lokasi belum bisa dipilih. Coba lagi beberapa saat lagi.';
+
+/// Akses REST Items for Swap (items_for_swap/api_urls.py) + tombol suka
+/// (home/api_views.py LikeToggleAPIView).
 class ItemsForSwapRepository {
   ItemsForSwapRepository(this.api);
 
   final WardrobeApi api;
 
-  static const String myListingsEndpoint = '/api/items-for-swap/mine/';
-
-  static const String createListingEndpoint = '/api/items-for-swap/create/';
-
-  static const String updateListingEndpoint = '/api/items-for-swap/';
+  static const String base = '/api/items-for-swap/';
 
   Future<List<ItemForSwap>> fetchMyListings() async {
-    final response = await api.get(myListingsEndpoint);
-
-    if (response is List) {
-      return response
-          .map((item) => ItemForSwap.fromJson(Map<String, dynamic>.from(item)))
-          .toList();
-    }
-
-    if (response is Map && response['results'] is List) {
-      return (response['results'] as List)
-          .map((item) => ItemForSwap.fromJson(Map<String, dynamic>.from(item)))
-          .toList();
-    }
-
-    throw const FormatException(
-      'Format data Items for Swap dari server tidak valid.',
-    );
+    return _list(await api.get('${base}mine/'), ItemForSwap.fromJson);
   }
 
+  Future<List<SwapCandidate>> fetchCandidates() async {
+    return _list(await api.get('${base}candidates/'), SwapCandidate.fromJson);
+  }
+
+  Future<ItemForSwapDetail> fetchDetail(int listingId) async {
+    final data = await api.get('$base$listingId/');
+    if (data is! Map) {
+      throw const FormatException('Format data item swap tidak valid.');
+    }
+    return ItemForSwapDetail.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// `POST /api/items-for-swap/` (ItemForSwap.list_item).
   Future<ItemForSwap> createListing({
     required int clothingItemId,
     required String meetingCityCode,
     required String meetingPlace,
     required String reason,
   }) async {
-    final response = await api.sendJson('POST', createListingEndpoint, {
-      'clothing_item': clothingItemId,
+    final data = await api.sendJson('POST', base, {
+      'clothing_item_id': clothingItemId,
       'meeting_city_code': meetingCityCode,
       'meeting_place': meetingPlace,
       'reason': reason,
     });
-
-    return _parseListingResponse(
-      response,
-      'Respons pembuatan item swap tidak valid.',
-    );
+    return ItemForSwap.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
+  /// `PATCH /api/items-for-swap/<id>/` (ItemForSwapEditForm).
   Future<ItemForSwap> updateListing({
     required int listingId,
-    required String meetingCityCode,
+    required String? meetingCityCode,
     required String meetingPlace,
     required String reason,
   }) async {
-    final response = await api.sendJson(
-      'POST',
-      '$updateListingEndpoint$listingId/update/',
-      {
+    final data = await api.sendJson('PATCH', '$base$listingId/', {
+      if (meetingCityCode != null && meetingCityCode.isNotEmpty)
         'meeting_city_code': meetingCityCode,
-        'meeting_place': meetingPlace,
-        'reason': reason,
-      },
-    );
-
-    return _parseListingResponse(
-      response,
-      'Respons pembaruan item swap tidak valid.',
-    );
+      'meeting_place': meetingPlace,
+      'reason': reason,
+    });
+    return ItemForSwap.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
+  /// `DELETE /api/items-for-swap/<id>/` = "Kembalikan ke lemari".
   Future<void> returnListing(int listingId) async {
-    final response = await api.sendJson(
-      'POST',
-      '$updateListingEndpoint$listingId/return/',
-      {},
-    );
-
-    if (response is! Map || response['success'] != true) {
-      final message = response is Map ? response['message']?.toString() : null;
-
-      throw Exception(message ?? 'Gagal mengembalikan item ke wardrobe.');
-    }
+    await api.delete('$base$listingId/');
   }
 
-  ItemForSwap _parseListingResponse(dynamic response, String errorMessage) {
-    if (response is Map) {
-      final responseMap = Map<String, dynamic>.from(response);
+  /// `POST /api/home/items-for-swap/<id>/like/` -> (liked, like_count).
+  Future<({bool liked, int likeCount})> toggleLike(int listingId) async {
+    final data = await api.sendJson(
+      'POST',
+      '/api/home/items-for-swap/$listingId/like/',
+      const {},
+    );
+    final map = data is Map ? data : const {};
+    return (
+      liked: map['liked'] == true,
+      likeCount: (map['like_count'] as num?)?.toInt() ?? 0,
+    );
+  }
 
-      final data = responseMap['data'];
-
-      if (data is Map) {
-        return ItemForSwap.fromJson(Map<String, dynamic>.from(data));
-      }
-
-      if (responseMap.containsKey('clothing_item')) {
-        return ItemForSwap.fromJson(responseMap);
-      }
-
-      final message = responseMap['message']?.toString();
-
-      if (message != null) {
-        throw Exception(message);
-      }
+  /// Daftar kab/kota untuk autocomplete lokasi (home/wilayah.py).
+  Future<List<WilayahLocation>> fetchLocations() async {
+    final data = await api.get('/lokasi/');
+    final raw = data is Map ? data['locations'] : null;
+    if (data is! Map || data['error'] == true || raw is! List || raw.isEmpty) {
+      throw const FormatException(locationsErrorMessage);
     }
+    return [
+      for (final item in raw)
+        if (item is Map)
+          WilayahLocation.fromJson(Map<String, dynamic>.from(item)),
+    ];
+  }
 
-    throw FormatException(errorMessage);
+  static List<T> _list<T>(
+    dynamic data,
+    T Function(Map<String, dynamic>) parse,
+  ) {
+    final raw = data is Map ? (data['results'] ?? data['data']) : data;
+    if (raw is! List) {
+      throw const FormatException('Format data Items for Swap tidak valid.');
+    }
+    return [
+      for (final item in raw)
+        if (item is Map) parse(Map<String, dynamic>.from(item)),
+    ];
   }
 }

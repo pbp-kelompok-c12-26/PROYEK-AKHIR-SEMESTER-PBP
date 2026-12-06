@@ -71,7 +71,19 @@ void main() {
     await tester.pumpWidget(const SwapDrobeApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Katalog akan muncul di sini'), findsOneWidget);
+    // Modul Jelajahi: hero carousel + katalog (tanpa server: gagal muat).
+    expect(
+      find.text('Swap what you have. Refresh your wardrobe.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Temukan pakaian barumu.', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Katalog belum bisa dimuat', skipOffstage: false),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Lemari'));
     await tester.pumpAndSettle();
@@ -87,8 +99,12 @@ void main() {
 
     await tester.tap(find.text('Item Swap'));
     await tester.pumpAndSettle();
-    // Modul Items for Swap: tanpa backend, tampil pesan gagal muat.
-    expect(find.text('Gagal mengambil data Item Swap'), findsOneWidget);
+    // Modul Items for Swap: banner tetap tampil, data gagal dimuat.
+    expect(find.text('Item untuk Swap'), findsOneWidget);
+    expect(
+      find.text('Item swap belum bisa dimuat', skipOffstage: false),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Request'));
     await tester.pumpAndSettle();
@@ -124,6 +140,14 @@ void main() {
     await tester.tap(find.text('Lemari'));
     await tester.pumpAndSettle();
     expect(find.text('Masuk untuk membuka Lemari Saya'), findsOneWidget);
+
+    // Ikon hati (Disukai) butuh akun: tampil modal Login atau Daftar Akun.
+    await tester.tap(find.byTooltip('Disukai'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login atau Daftar Akun'), findsOneWidget);
+    await tester.tap(find.text('Lanjutkan tanpa akun'));
+    await tester.pumpAndSettle();
+    expect(find.text('Login atau Daftar Akun'), findsNothing);
 
     await tester.tap(find.byTooltip('Akun dan profil'));
     await tester.pumpAndSettle();

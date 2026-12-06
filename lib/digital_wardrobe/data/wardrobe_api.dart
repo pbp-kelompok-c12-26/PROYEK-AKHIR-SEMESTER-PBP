@@ -257,21 +257,36 @@ class ApiException implements Exception {
   factory ApiException.fromResponse(int status, dynamic data) {
     final fields = <String, String>{};
     String? message;
-    if (data is Map) {
-      final detail = data['detail'] ?? data['message'];
-      if (detail != null) {
-        message = detail is List ? detail.join(' ') : '$detail';
+    void addField(Object? key, Object? value) {
+      if (value is List && value.isNotEmpty) {
+        fields['$key'] = '${value.first}';
+      } else if (value is String) {
+        fields['$key'] = value;
       }
-      data.forEach((key, value) {
-        if (key == 'detail' || key == 'message' || key == 'ok') return;
-        if (value is List && value.isNotEmpty) {
-          fields['$key'] = '${value.first}';
-        } else if (value is String) {
-          fields['$key'] = value;
+    }
+
+    if (data is Map) {
+      final errors = data['errors'];
+      if (data['ok'] == false && errors is Map) {
+        // Format standar API: {ok, code, error, detail, errors: {field: [..]}}
+        // (PROJECTS/api_errors.py di backend).
+        errors.forEach(addField);
+        final nonField = fields.remove('non_field_errors');
+        final detail = data['detail'];
+        message = fields.isEmpty && detail != null ? '$detail' : nonField;
+      } else {
+        // Format lama: error field di tingkat atas.
+        final detail = data['detail'] ?? data['message'];
+        if (detail != null) {
+          message = detail is List ? detail.join(' ') : '$detail';
         }
-      });
-      final nonField = fields.remove('non_field_errors');
-      message ??= nonField;
+        data.forEach((key, value) {
+          if (key == 'detail' || key == 'message' || key == 'ok') return;
+          addField(key, value);
+        });
+        final nonField = fields.remove('non_field_errors');
+        message ??= nonField;
+      }
     }
     message ??= fields.isNotEmpty
         ? 'Periksa kembali isian yang ditandai.'
