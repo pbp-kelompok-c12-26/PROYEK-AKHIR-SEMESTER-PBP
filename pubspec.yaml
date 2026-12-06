@@ -45,6 +45,7 @@ dependencies:
   image_picker: ^1.2.4
   # Digital Wardrobe: cache foto pakaian di perangkat (tetap tampil saat offline)
   cached_network_image: ^4.1.1
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Gambar onboarding (sama dengan static/images & brand_logo.html di website).
+  assets:
+    - assets/images/burhan_onboarding.png
+    - assets/images/swapdrobe_logo.svg
 
   # Font Poppins (sama dengan website SwapDrobe), dipakai modul Digital Wardrobe.
   # Lisensi: assets/fonts/Poppins-OFL.txt (SIL Open Font License).
