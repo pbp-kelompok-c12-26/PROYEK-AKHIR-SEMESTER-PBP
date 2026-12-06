@@ -5,9 +5,8 @@ import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/common.dart';
 import '../../digital_wardrobe/widgets/holo.dart';
 import '../../digital_wardrobe/widgets/wardrobe_image.dart';
-import '../../items_for_swap/models/item_for_swap.dart';
-import '../../items_for_swap/screens/item_for_swap_detail_page.dart';
-import '../../screens/account_screen.dart';
+import '../../items_for_swap/items_for_swap_routes.dart';
+import '../../account/screens/account_settings_screen.dart';
 import '../data/swap_request_repository.dart';
 import '../logic/swap_request_logic.dart';
 import '../models/swap_request.dart';
@@ -147,18 +146,8 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
   }
 
   Future<void> _openListing(int listingId) async {
-    try {
-      final data = await _repository.api.get('/api/items-for-swap/$listingId/');
-      if (!mounted || data is! Map) return;
-      final listing = ItemForSwap.fromJson(Map<String, dynamic>.from(data));
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ItemForSwapDetailPage(item: listing),
-        ),
-      );
-    } catch (error) {
-      if (mounted) await handleSwapError(context, error);
-    }
+    await openListingDetail(context, listingId);
+    if (mounted) await _load();
   }
 
   @override
@@ -478,11 +467,14 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const AccountScreen(),
-                          ),
-                        ),
+                        onTap: () async {
+                          final message = await openAccountSettings(context);
+                          if (message != null && mounted) {
+                            // ignore: unnecessary_this
+                            showWardrobeToast(this.context, message);
+                            _load();
+                          }
+                        },
                         child: const Text(
                           'Lengkapi profil',
                           style: TextStyle(

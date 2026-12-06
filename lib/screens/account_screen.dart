@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
+import '../account/account_repository.dart';
+import '../account/account_routes.dart';
 import '../account/account_theme.dart';
+import '../account/screens/account_settings_screen.dart';
 import '../account/models/user_profile.dart';
 import '../account/widgets/auth_widgets.dart';
 import '../config.dart';
+import '../digital_wardrobe/widgets/common.dart';
+import '../explore/widgets/catalog_card.dart';
+import '../explore/widgets/catalog_pagination.dart';
+import '../items_for_swap/items_for_swap_routes.dart';
+import '../items_for_swap/models/item_for_swap.dart';
 import 'login.dart';
 import 'register.dart';
 
@@ -25,6 +33,7 @@ class _AccountScreenState extends State<AccountScreen> {
   String? _error;
   bool _loading = false;
   bool _loggingOut = false;
+  List<ItemForSwap> _listings = const [];
 
   @override
   void initState() {
@@ -45,6 +54,7 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       if (response is Map<String, dynamic> && response['status'] == true) {
         setState(() => _profile = UserProfile.fromJson(response));
+        _loadListings();
       } else {
         setState(
           () => _error =
@@ -61,6 +71,23 @@ class _AccountScreenState extends State<AccountScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Kartu pakaian yang sedang ditawarkan (accounts/partials/listing_card.html).
+  Future<void> _loadListings() async {
+    try {
+      final listings = await AccountRepository.of(context).fetchMyListings();
+      if (mounted) setState(() => _listings = listings);
+    } catch (_) {
+      // Kartu listing bersifat tambahan; profil tetap tampil.
+    }
+  }
+
+  Future<void> _openSettings() async {
+    final message = await openAccountSettings(context);
+    if (!mounted || message == null) return;
+    showWardrobeToast(context, message);
+    _load();
   }
 
   Future<void> _logout() async {
@@ -120,34 +147,67 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget _buildProfile() {
     final profile = _profile;
     final children = <Widget>[
-      _ProfileHero(
+      ProfileHero(
+        actions: [
+          if (profile != null)
+            AccHeroButton(
+              label: 'Lihat Profil Publik',
+              ghost: true,
+              onPressed: () => openPublicProfile(context, profile.username),
+            ),
+          AccHeroButton(
+            label: 'Edit dan Atur Profil',
+            onPressed: _openSettings,
+          ),
+        ],
         child: profile != null
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _IdentityCard(profile: profile),
+                  ProfileIdentityCard(profile: profile),
                   const SizedBox(height: 20),
-                  _StatCard(
+                  ProfileStatCard(
                     label: 'Pakaian tersedia untuk swap',
                     value: profile.swapCount,
                   ),
                   const SizedBox(height: 12),
-                  _StatCard(
+                  ProfileStatCard(
                     label: 'Swap selesai',
                     value: profile.completedSwapCount,
                   ),
                   const SizedBox(height: 12),
-                  _StatCard(
+                  ProfileStatCard(
                     label: 'Like didapatkan',
                     value: profile.likesReceivedCount,
                   ),
                 ],
               )
-            : _HeroStatus(loading: _loading, error: _error, onRetry: _load),
+            : ProfileHeroStatus(
+                loading: _loading,
+                error: _error,
+                onRetry: _load,
+              ),
       ),
       if (profile != null) ...[
         const SizedBox(height: 24),
         _PrivacyCard(wardrobeCount: profile.wardrobeCount),
+        if (_listings.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          CatalogGrid(
+            children: [
+              for (final listing in _listings)
+                CatalogCard(
+                  listing: listing,
+                  isMine: true,
+                  useDisplayName: true,
+                  onLike: () {},
+                  onRequest: () {},
+                  onOwner: () {},
+                  onDetail: () => openListingDetail(context, listing.id),
+                ),
+            ],
+          ),
+        ],
       ],
       const SizedBox(height: 24),
       OutlinedButton.icon(
@@ -191,10 +251,21 @@ class _AccountScreenState extends State<AccountScreen> {
 }
 
 /// Kontainer gradasi berry-ungu dengan judul "Profil Saya" (.acc-hero).
-class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({required this.child});
+class ProfileHero extends StatelessWidget {
+  const ProfileHero({
+    required this.child,
+    this.eyebrow = 'AKUN & KOLEKSI',
+    this.title = 'Profil Saya',
+    this.actions = const [],
+    super.key,
+  });
 
   final Widget child;
+  final String eyebrow;
+  final String title;
+
+  /// Tombol di kanan judul (.acc-hero__btn / __btn-ghost).
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +287,7 @@ class _ProfileHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'AKUN & KOLEKSI',
+            eyebrow,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -225,15 +296,19 @@ class _ProfileHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          const Text(
-            'Profil Saya',
-            style: TextStyle(
+          Text(
+            title,
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
               color: AccColors.white,
             ),
           ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(spacing: 8, runSpacing: 8, children: actions),
+          ],
           const SizedBox(height: 20),
           child,
         ],
@@ -242,11 +317,12 @@ class _ProfileHero extends StatelessWidget {
   }
 }
 
-class _HeroStatus extends StatelessWidget {
-  const _HeroStatus({
+class ProfileHeroStatus extends StatelessWidget {
+  const ProfileHeroStatus({
     required this.loading,
     required this.error,
     required this.onRetry,
+    super.key,
   });
 
   final bool loading;
@@ -279,8 +355,8 @@ class _HeroStatus extends StatelessWidget {
 }
 
 /// Kartu putih identitas + preferensi (.acc-identity), tanpa nomor HP.
-class _IdentityCard extends StatelessWidget {
-  const _IdentityCard({required this.profile});
+class ProfileIdentityCard extends StatelessWidget {
+  const ProfileIdentityCard({required this.profile, super.key});
 
   final UserProfile profile;
 
@@ -451,8 +527,8 @@ class _PrefPill extends StatelessWidget {
 }
 
 /// Kartu statistik putih (.acc-stat).
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
+class ProfileStatCard extends StatelessWidget {
+  const ProfileStatCard({required this.label, required this.value, super.key});
 
   final String label;
   final int value;
@@ -551,7 +627,7 @@ class _PrivacyCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _PillButton(
+          AccPillButton(
             label: 'Atur pakaian swap kamu',
             onPressed: () => Navigator.of(context).pop(openItemsForSwapResult),
           ),
@@ -562,8 +638,12 @@ class _PrivacyCard extends StatelessWidget {
 }
 
 /// Tombol pil navy holo (.sw-btn-holo berbentuk pil).
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, required this.onPressed});
+class AccPillButton extends StatelessWidget {
+  const AccPillButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
 
   final String label;
   final VoidCallback onPressed;
@@ -610,7 +690,7 @@ class _GuestView extends StatelessWidget {
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: _ProfileHero(
+            child: ProfileHero(
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -640,7 +720,7 @@ class _GuestView extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Center(
-                      child: _PillButton(
+                      child: AccPillButton(
                         label: 'Masuk',
                         onPressed: () => Navigator.of(context)
                             .pushAndRemoveUntil(
@@ -668,6 +748,47 @@ class _GuestView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Tombol di hero profil: putih (.acc-hero__btn) atau transparan
+/// bergaris (.acc-hero__btn-ghost).
+class AccHeroButton extends StatelessWidget {
+  const AccHeroButton({
+    required this.label,
+    required this.onPressed,
+    this.ghost = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool ghost;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: ghost
+            ? AccColors.white.withValues(alpha: 0.12)
+            : AccColors.white,
+        foregroundColor: ghost ? AccColors.white : AccColors.navy,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+          side: ghost
+              ? BorderSide(color: AccColors.white.withValues(alpha: 0.6))
+              : BorderSide.none,
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      child: Text(label),
     );
   }
 }
