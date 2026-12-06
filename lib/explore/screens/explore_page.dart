@@ -21,6 +21,7 @@ import '../widgets/auth_required_dialog.dart';
 import '../widgets/catalog_card.dart';
 import '../widgets/catalog_pagination.dart';
 import '../widgets/hero_carousel.dart';
+import '../../theme/pink_theme.dart';
 
 /// Halaman Jelajahi (templates/home/index.html).
 class ExplorePage extends StatefulWidget {
@@ -321,9 +322,9 @@ class ExplorePageState extends State<ExplorePage> {
 
     return Container(
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: WdColors.navyAlpha(0.08)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.08))),
         boxShadow: WdShadows.card,
       ),
       child: Column(

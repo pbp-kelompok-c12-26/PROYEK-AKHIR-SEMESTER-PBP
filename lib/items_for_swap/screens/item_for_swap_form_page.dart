@@ -10,6 +10,7 @@ import '../items_for_swap_routes.dart';
 import '../models/item_for_swap.dart';
 import '../repositories/items_for_swap_repository.dart';
 import '../widgets/swap_dialogs.dart';
+import '../../theme/pink_theme.dart';
 
 /// Form tambah / edit item swap (templates/items_for_swap/form.html).
 class ItemForSwapFormPage extends StatefulWidget {
@@ -345,9 +346,11 @@ class _ItemForSwapFormPageState extends State<ItemForSwapFormPage> {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: WdColors.cream,
+          color: context.sw.info(WdColors.cream),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: WdColors.navyAlpha(0.1)),
+          border: Border.all(
+            color: context.sw.infoBorder(WdColors.navyAlpha(0.1)),
+          ),
         ),
         alignment: Alignment.center,
         child: photo.isNotEmpty

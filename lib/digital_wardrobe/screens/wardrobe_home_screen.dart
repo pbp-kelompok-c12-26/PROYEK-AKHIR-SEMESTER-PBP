@@ -16,6 +16,7 @@ import '../widgets/delete_dialog.dart';
 import '../widgets/holo.dart';
 import '../widgets/item_card.dart';
 import '../widgets/outfit_card.dart';
+import '../../theme/pink_theme.dart';
 
 /// Halaman "Lemari Digital Saya" (templates/digital_wardrobe/index.html):
 /// hero + statistik, info, tab Koleksi Pakaian / Koleksi Outfit.
@@ -135,9 +136,9 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(
-          backgroundColor: WdColors.cream,
-          body: SafeArea(child: ItemsForSwapScreen()),
+        builder: (context) => Scaffold(
+          backgroundColor: context.sw.page(WdColors.cream),
+          body: const SafeArea(child: ItemsForSwapScreen()),
         ),
       ),
     );
@@ -156,7 +157,7 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
     final onItemsTab = provider.tab == 0;
 
     return ColoredBox(
-      color: WdColors.cream,
+      color: context.sw.page(WdColors.cream),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
@@ -901,7 +902,7 @@ class _SearchFieldState extends State<_SearchField> {
                   },
                 ),
           filled: true,
-          fillColor: WdColors.white,
+          // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
           border: border,
           enabledBorder: border,
@@ -936,9 +937,9 @@ class _SelectBox extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.only(left: 12, right: 8),
         decoration: BoxDecoration(
-          color: WdColors.white,
+          color: context.sw.surface(WdColors.white),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: WdColors.navyAlpha(0.1)),
+          border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
@@ -953,7 +954,7 @@ class _SelectBox extends StatelessWidget {
               color: WdColors.navy,
               fontWeight: FontWeight.w600,
             ),
-            dropdownColor: WdColors.white,
+            dropdownColor: context.sw.menu(WdColors.white),
             items: [
               for (final entry in options.entries)
                 DropdownMenuItem(
@@ -1052,7 +1053,7 @@ class _ListFooter extends StatelessWidget {
         if (hasMore) ...[
           const SizedBox(height: 12),
           Material(
-            color: WdColors.white,
+            color: context.sw.surface(WdColors.white),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: WdColors.navyAlpha(0.1)),

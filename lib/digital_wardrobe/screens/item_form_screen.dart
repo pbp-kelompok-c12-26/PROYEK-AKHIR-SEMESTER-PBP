@@ -15,6 +15,7 @@ import '../wardrobe_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 
 /// Form tambah / edit pakaian (partials/item_form_modal.html).
 /// Menutup halaman dengan pesan sukses (String) supaya halaman asal bisa
@@ -89,7 +90,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (!kIsWeb) {
       source = await showModalBottomSheet<ImageSource>(
         context: context,
-        backgroundColor: WdColors.white,
+        backgroundColor: context.sw.surface(WdColors.white),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -331,7 +332,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: ColoredBox(
-                    color: WdColors.cream,
+                    color: context.sw.photo(WdColors.cream),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       child: SizedBox.expand(

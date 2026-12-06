@@ -16,6 +16,7 @@ import '../items_for_swap/items_for_swap_routes.dart';
 import '../items_for_swap/models/item_for_swap.dart';
 import 'login.dart';
 import 'register.dart';
+import '../theme/pink_theme.dart';
 
 /// Hasil pop halaman Akun: buka tab Item Swap (tombol "Atur pakaian swap kamu").
 const openItemsForSwapResult = 'open-items-for-swap';
@@ -128,13 +129,13 @@ class _AccountScreenState extends State<AccountScreen> {
     return Theme(
       data: accountTheme(context),
       child: Scaffold(
-        backgroundColor: AccColors.cream,
+        backgroundColor: context.sw.page(AccColors.cream),
         appBar: AppBar(
           title: const Text(
             'Akun & Profil',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          backgroundColor: AccColors.cream,
+          backgroundColor: context.sw.page(AccColors.cream),
           foregroundColor: AccColors.navy,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -217,7 +218,7 @@ class _AccountScreenState extends State<AccountScreen> {
         style: OutlinedButton.styleFrom(
           foregroundColor: AccColors.berry,
           side: BorderSide(color: AccColors.berry.withValues(alpha: 0.4)),
-          backgroundColor: AccColors.white,
+          backgroundColor: context.sw.surface(AccColors.white),
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
@@ -334,7 +335,7 @@ class ProfileHeroStatus extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AccColors.white,
+        color: context.sw.surface(AccColors.white),
         borderRadius: BorderRadius.circular(24),
       ),
       child: error == null || loading
@@ -366,7 +367,7 @@ class ProfileIdentityCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AccColors.white,
+        color: context.sw.surface(AccColors.white),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -538,7 +539,7 @@ class ProfileStatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: AccColors.white,
+        color: context.sw.surface(AccColors.white),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -579,12 +580,18 @@ class _PrivacyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AccColors.blush, Color(0xFFF3E4F8), Color(0xFFE6E4FA)],
+        // .acc-privacy; tema pink: kotak info polos #FCE9ED.
+        gradient: context.sw.isPink
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AccColors.blush, Color(0xFFF3E4F8), Color(0xFFE6E4FA)],
+              ),
+        color: context.sw.isPink ? PinkColors.info : null,
+        border: Border.all(
+          color: context.sw.infoBorder(AccColors.plum.withValues(alpha: 0.15)),
         ),
-        border: Border.all(color: AccColors.plum.withValues(alpha: 0.15)),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -694,7 +701,7 @@ class _GuestView extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: AccColors.white,
+                  color: context.sw.surface(AccColors.white),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(

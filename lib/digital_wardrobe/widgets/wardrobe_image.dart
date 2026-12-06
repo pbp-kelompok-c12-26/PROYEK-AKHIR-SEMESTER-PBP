@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../config.dart';
 import '../wardrobe_theme.dart';
+import '../../theme/pink_theme.dart';
 
 /// Lengkapi URL foto dari server.
 /// - Path relatif (/media/...) diberi alamat backend.
@@ -67,7 +68,7 @@ class _ImagePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: WdColors.cream,
+      color: context.sw.photo(WdColors.cream),
       child: Center(
         child: Icon(
           broken

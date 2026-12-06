@@ -6,6 +6,7 @@ import '../wardrobe_theme.dart';
 import 'common.dart';
 import 'holo.dart';
 import 'wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kolase foto outfit (.wd-collage): susunan mengikuti jumlah pakaian 1–5.
 class OutfitCollage extends StatelessWidget {
@@ -18,8 +19,8 @@ class OutfitCollage extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = items.take(5).toList();
     if (tiles.isEmpty) {
-      return const ColoredBox(
-        color: WdColors.cream,
+      return ColoredBox(
+        color: context.sw.info(WdColors.cream),
         child: Center(child: Text('Belum ada pakaian', style: WdText.small)),
       );
     }
@@ -122,9 +123,11 @@ class OutfitCard extends StatelessWidget {
         ignoring: removing,
         child: Container(
           decoration: BoxDecoration(
-            color: WdColors.white,
+            color: context.sw.surface(WdColors.white),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: WdColors.navyAlpha(0.05)),
+            border: Border.all(
+              color: context.sw.border(WdColors.navyAlpha(0.05)),
+            ),
             boxShadow: WdShadows.card,
           ),
           child: Material(
@@ -146,7 +149,7 @@ class OutfitCard extends StatelessWidget {
                         child: Hero(
                           tag: heroTag(outfit.id),
                           child: Material(
-                            color: WdColors.cream,
+                            color: context.sw.photo(WdColors.cream),
                             child: OutfitCollage(
                               items: outfit.items,
                               statuses: summary.statuses,

@@ -9,6 +9,7 @@ import '../models/swap_request.dart';
 import '../swap_request_routes.dart';
 import '../widgets/swap_parts.dart';
 import 'swap_request_detail_screen.dart';
+import '../../theme/pink_theme.dart';
 
 /// "Request kamu sudah terkirim!" (templates/swap_requests/sent.html),
 /// lengkap dengan confetti sekali tampil seperti di website.
@@ -63,7 +64,7 @@ class _SwapRequestSentScreenState extends State<SwapRequestSentScreen>
     final swap = widget.swap;
     final owner = swap.owner;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: Stack(
         children: [
           SafeArea(
@@ -138,7 +139,7 @@ class _SwapRequestSentScreenState extends State<SwapRequestSentScreen>
       constraints: const BoxConstraints(maxWidth: 576),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(

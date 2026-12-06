@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../wardrobe_theme.dart';
+import '../../theme/pink_theme.dart';
 
 /// Pop-up konfirmasi hapus pakaian (partials/delete_modal.html, kind = item).
 /// [outfitCount] > 0 menampilkan catatan bahwa pakaian tetap tampil di outfit.
@@ -189,7 +190,7 @@ class _DeleteDialog extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 384),
             child: Material(
-              color: WdColors.white,
+              color: context.sw.surface(WdColors.white),
               borderRadius: BorderRadius.circular(24),
               clipBehavior: Clip.antiAlias,
               elevation: 0,

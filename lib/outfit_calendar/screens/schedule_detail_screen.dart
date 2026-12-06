@@ -13,6 +13,7 @@ import '../calendar_routes.dart';
 import '../data/calendar_repository.dart';
 import '../models/outfit_schedule.dart';
 import '../session.dart';
+import '../../theme/pink_theme.dart';
 
 /// Detail satu jadwal (templates/outfit_calendar/schedule_detail.html).
 class ScheduleDetailScreen extends StatefulWidget {
@@ -96,7 +97,7 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
     final schedule = _schedule;
     final sm = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: RefreshIndicator(
           color: WdColors.berry,
@@ -208,9 +209,9 @@ class _WornCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.1)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -440,7 +441,7 @@ Future<bool> _confirmDelete(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 384),
             child: Material(
-              color: WdColors.white,
+              color: context.sw.surface(WdColors.white),
               borderRadius: BorderRadius.circular(16),
               child: Padding(
                 padding: const EdgeInsets.all(24),

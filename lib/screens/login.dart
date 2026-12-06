@@ -8,6 +8,7 @@ import '../config.dart';
 import '../main.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'register.dart';
+import '../theme/pink_theme.dart';
 
 /// Masuk ke aplikasi tanpa akun (sama dengan tombol "Lanjutkan Tanpa Akun" di web).
 void continueAsGuest(BuildContext context) {
@@ -95,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
     return Theme(
       data: accountTheme(context),
       child: Scaffold(
-        backgroundColor: AccColors.cream,
+        backgroundColor: context.sw.page(AccColors.cream),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(

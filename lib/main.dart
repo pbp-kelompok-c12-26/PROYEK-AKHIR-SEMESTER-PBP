@@ -15,44 +15,80 @@ import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
 import 'swap_requests/state/swap_unread_counter.dart';
 import 'swap_requests/swap_request_routes.dart';
+import 'theme/pink_theme.dart';
 import 'widgets/app_nav.dart';
+import 'widgets/theme_toggle.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Tema pilihan terakhir (standar / pink), seperti localStorage di website.
+  await ThemeController.instance.load();
   runApp(const SwapDrobeApp());
 }
 
 class SwapDrobeApp extends StatelessWidget {
-  const SwapDrobeApp({super.key});
+  const SwapDrobeApp({super.key, this.themeController});
+
+  /// Untuk test; aplikasi memakai [ThemeController.instance].
+  final ThemeController? themeController;
+
+  static ThemeData buildTheme({required bool pink}) {
+    const plum = Color(0xFF8C3F5B);
+    const page = Color(0xFFFFFAFC);
+    final palette = pink ? SwPalette.pink : SwPalette.light;
+    return ThemeData(
+      useMaterial3: true,
+      // Font Poppins seperti website SwapDrobe (didaftarkan di pubspec.yaml).
+      fontFamily: 'Poppins',
+      colorScheme: ColorScheme.fromSeed(seedColor: plum),
+      scaffoldBackgroundColor: palette.page(page),
+      appBarTheme: AppBarTheme(
+        backgroundColor: pink ? PinkColors.header : page,
+        foregroundColor: const Color(0xFF34252B),
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        // .sw-header di tema pink: garis bawah tipis berwarna berry.
+        shape: pink
+            ? const Border(bottom: BorderSide(color: Color(0x29AF3F5F)))
+            : null,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: pink ? PinkColors.header : page,
+        indicatorColor: pink
+            ? PinkColors.navIndicator
+            : const Color(0xFFF2DCE5),
+      ),
+      // Isi input (.wd-input, .acc-* input, .sr-input...). Tema pink: #FFF0F2.
+      inputDecorationTheme: InputDecorationTheme(
+        fillColor: palette.input(Colors.white),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: pink ? PinkColors.surface : null,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: pink ? PinkColors.surface : null,
+      ),
+      popupMenuTheme: PopupMenuThemeData(color: pink ? PinkColors.menu : null),
+      extensions: [palette],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    const plum = Color(0xFF8C3F5B);
-
     // Satu CookieRequest untuk seluruh aplikasi (pola Tutorial 8):
     // menyimpan cookie sesi Django supaya semua modul memakai login yang sama.
     return Provider(
       create: (_) => CookieRequest(),
-      child: MaterialApp(
-        title: 'SwapDrobe',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          // Font Poppins seperti website SwapDrobe (didaftarkan di pubspec.yaml).
-          fontFamily: 'Poppins',
-          colorScheme: ColorScheme.fromSeed(seedColor: plum),
-          scaffoldBackgroundColor: const Color(0xFFFFFAFC),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFFFFFAFC),
-            foregroundColor: Color(0xFF34252B),
-            elevation: 0,
-            surfaceTintColor: Colors.transparent,
-          ),
-          navigationBarTheme: const NavigationBarThemeData(
-            backgroundColor: Color(0xFFFFFAFC),
-            indicatorColor: Color(0xFFF2DCE5),
-          ),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: themeController ?? ThemeController.instance,
+        builder: (context, pink, _) => MaterialApp(
+          title: 'SwapDrobe',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(pink: pink),
+          // Pergantian tema dianimasikan seperti transisi 180 ms di website.
+          themeAnimationDuration: const Duration(milliseconds: 180),
+          home: const AuthGate(),
         ),
-        home: const AuthGate(),
       ),
     );
   }
@@ -168,6 +204,9 @@ class _AppShellState extends State<AppShell> {
                 : showAuthRequiredDialog(context),
             icon: const Icon(Icons.favorite_border_rounded),
           ),
+          // Tombol tema pink di antara Disukai dan Akun, seperti navbar website.
+          const ThemeToggle(),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Akun dan profil',
             onPressed: _openAccount,

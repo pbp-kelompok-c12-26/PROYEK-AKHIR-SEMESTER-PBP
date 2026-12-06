@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/delete_dialog.dart';
 import '../widgets/holo.dart';
 import '../widgets/wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 import 'item_detail_screen.dart' show NoteBox;
 
 /// Detail outfit (templates/digital_wardrobe/outfit_detail.html): daftar pakaian
@@ -59,7 +60,7 @@ class OutfitDetailScreen extends StatelessWidget {
     final outfit = provider.outfitById(outfitId);
 
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: outfit == null
             ? _NotFound(onBack: () => Navigator.of(context).maybePop())
@@ -193,7 +194,7 @@ class OutfitDetailScreen extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
-                                  color: WdColors.white,
+                                  color: context.sw.surface(WdColors.white),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: const Column(
@@ -300,7 +301,7 @@ class _OutfitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasStatus = status.isNotEmpty;
     return Material(
-      color: WdColors.white,
+      color: context.sw.surface(WdColors.white),
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

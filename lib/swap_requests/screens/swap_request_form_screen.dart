@@ -13,6 +13,7 @@ import '../swap_request_routes.dart';
 import '../widgets/swap_parts.dart';
 import 'swap_request_detail_screen.dart';
 import 'swap_request_sent_screen.dart';
+import '../../theme/pink_theme.dart';
 
 /// Form "Tambahkan pakaian untuk ditukar" / "Edit swap request kamu"
 /// (templates/swap_requests/form.html, gaya .sw-fmodal).
@@ -182,7 +183,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
   Widget build(BuildContext context) {
     final form = _form;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: form == null
             ? const Center(child: _LoadingPill())
@@ -270,7 +271,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: WdColors.white,
+                      color: context.sw.surface(WdColors.white),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -333,11 +334,13 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: WdColors.cream,
+                color: context.sw.photo(WdColors.cream),
                 borderRadius: BorderRadius.circular(12),
                 border: offered == null
                     ? null
-                    : Border.all(color: WdColors.navyAlpha(0.2)),
+                    : Border.all(
+                        color: context.sw.border(WdColors.navyAlpha(0.2)),
+                      ),
               ),
               alignment: Alignment.center,
               padding: hasImage ? EdgeInsets.zero : const EdgeInsets.all(16),
@@ -433,7 +436,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
     InputDecoration decoration({String? hint}) => InputDecoration(
       isDense: true,
       filled: true,
-      fillColor: WdColors.white,
+      // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
       hintText: hint,
       hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -535,7 +538,7 @@ class _FormPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -632,7 +635,7 @@ class _LoadingPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(

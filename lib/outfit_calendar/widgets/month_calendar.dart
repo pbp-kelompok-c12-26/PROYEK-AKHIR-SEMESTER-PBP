@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/wardrobe_image.dart';
 import '../models/outfit_schedule.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kotak kalender bulanan, meniru `.cal-month` di `outfit_calendar/index.html`.
 ///
@@ -60,9 +61,9 @@ class MonthCalendar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(sm ? 20 : 16),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.1)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -278,9 +279,9 @@ class _DayCell extends StatelessWidget {
     } else {
       // .cal-day--empty (+ .is-today: cincin berry)
       decoration = BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: radius,
-        border: Border.all(color: WdColors.navyAlpha(0.1)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
         boxShadow: isToday
             ? const [BoxShadow(color: WdColors.berry, spreadRadius: 2)]
             : null,

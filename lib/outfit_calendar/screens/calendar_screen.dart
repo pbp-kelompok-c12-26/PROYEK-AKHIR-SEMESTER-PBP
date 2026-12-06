@@ -13,6 +13,7 @@ import '../calendar_routes.dart';
 import '../widgets/calendar_hero.dart';
 import '../widgets/month_calendar.dart';
 import '../widgets/schedule_card.dart';
+import '../../theme/pink_theme.dart';
 
 /// Halaman utama modul Outfit Calendar (tab "Kalender").
 ///
@@ -260,9 +261,9 @@ class _NoOutfitCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.1)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
       ),
       child: sm
           ? Row(

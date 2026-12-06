@@ -4,6 +4,7 @@ import '../models/clothing_item.dart';
 import '../wardrobe_theme.dart';
 import 'holo.dart';
 import 'wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kartu pakaian di grid Lemari (partials/item_card.html).
 ///
@@ -51,9 +52,11 @@ class ItemCard extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           decoration: BoxDecoration(
-            color: WdColors.white,
+            color: context.sw.surface(WdColors.white),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: WdColors.navyAlpha(0.05)),
+            border: Border.all(
+              color: context.sw.border(WdColors.navyAlpha(0.05)),
+            ),
             boxShadow: selected ? WdShadows.selected : WdShadows.card,
           ),
           child: Material(

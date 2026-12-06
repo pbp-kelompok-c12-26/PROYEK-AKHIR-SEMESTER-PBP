@@ -11,6 +11,7 @@ import '../widgets/bulk_toolbar.dart';
 import '../widgets/request_row.dart';
 import '../widgets/swap_dialogs.dart';
 import '../widgets/swap_parts.dart';
+import '../../theme/pink_theme.dart';
 
 /// "Orang-orang yang tertarik dengan ..." (templates/swap_requests/item_requests.html):
 /// semua request untuk satu pakaian milikku pada satu siklus listing.
@@ -102,7 +103,7 @@ class _ItemRequestsScreenState extends State<ItemRequestsScreen> {
   Widget build(BuildContext context) {
     final data = _data;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: RefreshIndicator(
           color: WdColors.berry,
@@ -303,9 +304,11 @@ class _Note extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: SrColors.note,
+        color: context.sw.info(SrColors.note),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.plum.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: context.sw.infoBorder(WdColors.plum.withValues(alpha: 0.2)),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

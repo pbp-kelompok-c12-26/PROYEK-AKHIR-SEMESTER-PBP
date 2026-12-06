@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import 'request_row.dart';
 import 'swap_parts.dart';
+import '../../theme/pink_theme.dart';
 
 /// Toolbar "Kelola request" untuk hapus banyak (partials/bulk_toolbar.html +
 /// static/swap_requests/js/bulk_delete.js).
@@ -33,9 +34,9 @@ class BulkToolbar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: WdColors.navyAlpha(0.09)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.09))),
         boxShadow: [
           BoxShadow(
             color: WdColors.navyAlpha(0.35),

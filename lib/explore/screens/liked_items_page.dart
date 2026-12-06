@@ -18,6 +18,7 @@ import '../../widgets/like_button.dart';
 import '../explore_repository.dart';
 import '../widgets/catalog_card.dart';
 import '../widgets/catalog_pagination.dart';
+import '../../theme/pink_theme.dart';
 
 /// Buka halaman "Pakaian yang kamu sukai" (/liked/).
 Future<void> openLikedItems(BuildContext context) {
@@ -129,9 +130,9 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
   Widget build(BuildContext context) {
     final page = _page;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       appBar: AppBar(
-        backgroundColor: WdColors.cream,
+        backgroundColor: context.sw.page(WdColors.cream),
         foregroundColor: WdColors.navy,
         title: const Text('Disukai'),
       ),
@@ -307,7 +308,7 @@ class _LikedEmpty extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(

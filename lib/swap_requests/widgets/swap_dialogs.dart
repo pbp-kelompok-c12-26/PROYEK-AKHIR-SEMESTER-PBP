@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/holo.dart';
+import '../../theme/pink_theme.dart';
 
 /// Pop-up "Yakin?" untuk aksi penting (partials/confirm_dialog.html).
 /// [danger] = tombol berry (hapus/tolak), selain itu tombol hologram navy.
@@ -15,7 +16,7 @@ Future<bool> showSwapConfirmDialog(
     context: context,
     barrierColor: WdColors.navyAlpha(0.4),
     builder: (context) => Dialog(
-      backgroundColor: WdColors.white,
+      backgroundColor: context.sw.surface(WdColors.white),
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -76,7 +77,7 @@ Future<bool> showBulkDeleteDialog(
     context: context,
     barrierColor: const Color(0xFF181B36).withValues(alpha: 0.48),
     builder: (context) => Dialog(
-      backgroundColor: WdColors.white,
+      backgroundColor: context.sw.surface(WdColors.white),
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16),
       shape: RoundedRectangleBorder(

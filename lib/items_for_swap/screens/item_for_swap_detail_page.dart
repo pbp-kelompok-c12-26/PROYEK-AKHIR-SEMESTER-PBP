@@ -14,6 +14,7 @@ import '../models/item_for_swap.dart';
 import '../repositories/items_for_swap_repository.dart';
 import '../widgets/ifs_parts.dart';
 import '../widgets/swap_dialogs.dart';
+import '../../theme/pink_theme.dart';
 
 /// Detail item swap (templates/items_for_swap/detail.html).
 class ItemForSwapDetailPage extends StatefulWidget {
@@ -130,7 +131,7 @@ class _ItemForSwapDetailPageState extends State<ItemForSwapDetailPage> {
   Widget build(BuildContext context) {
     final detail = _detail;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: detail == null
             ? (_error == null
@@ -259,9 +260,9 @@ class _PhotoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: WdColors.navyAlpha(0.05)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.05))),
         boxShadow: WdShadows.card,
       ),
       child: Column(
@@ -272,7 +273,7 @@ class _PhotoCard extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: ColoredBox(
-                color: WdColors.cream,
+                color: context.sw.photo(WdColors.cream),
                 child: item.image.isEmpty
                     ? const SizedBox.expand()
                     : WardrobeImage(url: item.image, semanticLabel: item.name),
@@ -603,7 +604,7 @@ class _LikeBox extends StatelessWidget {
           ? '${listing.isLiked ? 'Hapus suka' : 'Sukai'} ${listing.clothingItem.name}; ${listing.likeCount} suka'
           : '${listing.likeCount} suka',
       child: Material(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: WdColors.navyAlpha(0.1)),
@@ -695,9 +696,9 @@ class _About extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.05)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.05))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -860,9 +861,9 @@ class _OtherCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.05)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.05))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -877,7 +878,7 @@ class _OtherCard extends StatelessWidget {
                   GestureDetector(
                     onTap: open,
                     child: ColoredBox(
-                      color: WdColors.cream,
+                      color: context.sw.photo(WdColors.cream),
                       child: item.image.isEmpty
                           ? const SizedBox.expand()
                           : WardrobeImage(

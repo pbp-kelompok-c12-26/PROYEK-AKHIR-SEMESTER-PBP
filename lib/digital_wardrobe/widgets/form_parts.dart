@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../wardrobe_theme.dart';
 import 'holo.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kerangka form tambah/edit (di website: modal .wd-modal__panel bergradasi).
 /// Header + isi yang bisa di-scroll + footer Batal/Simpan yang selalu terlihat,
@@ -96,7 +97,7 @@ class WardrobeFormShell extends StatelessWidget {
                                       vertical: 12,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: WdColors.white,
+                                      color: context.sw.surface(WdColors.white),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
@@ -207,7 +208,7 @@ InputDecoration wardrobeInputDecoration({String? hint, bool hasError = false}) {
     hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
     isDense: true,
     filled: true,
-    fillColor: WdColors.white,
+    // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
     counterText: '',
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     border: base,
@@ -244,10 +245,12 @@ class FormSelect extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.only(left: 12, right: 6),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.input(WdColors.white),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: hasError ? WdColors.berry : WdColors.navyAlpha(0.15),
+          color: hasError
+              ? WdColors.berry
+              : context.sw.border(WdColors.navyAlpha(0.15)),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -261,7 +264,7 @@ class FormSelect extends StatelessWidget {
             style: WdText.body.copyWith(color: WdColors.navy),
           ),
           borderRadius: BorderRadius.circular(12),
-          dropdownColor: WdColors.white,
+          dropdownColor: context.sw.menu(WdColors.white),
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: WdColors.navy,

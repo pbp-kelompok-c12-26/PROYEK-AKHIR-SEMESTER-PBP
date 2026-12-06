@@ -13,6 +13,7 @@ import '../widgets/delete_dialog.dart';
 import '../widgets/holo.dart';
 import '../widgets/item_card.dart';
 import '../widgets/wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 
 /// Detail satu pakaian (templates/digital_wardrobe/item_detail.html).
 class ItemDetailScreen extends StatefulWidget {
@@ -122,7 +123,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final item = provider.itemById(widget.itemId);
 
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: item == null
             ? const Center(child: CircularProgressIndicator())
@@ -157,7 +158,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           child: Hero(
             tag: ItemCard.heroTag(item.id),
             child: ColoredBox(
-              color: WdColors.white,
+              color: context.sw.photo(WdColors.white),
               child: WardrobeImage(
                 url: item.imageUrl,
                 semanticLabel: item.name,
@@ -328,7 +329,7 @@ class _Spec extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -367,9 +368,9 @@ class NoteBox extends StatelessWidget {
       constraints: BoxConstraints(minHeight: compact ? 0 : 112),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.06)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.06))),
       ),
       child: text.isEmpty
           ? Text(

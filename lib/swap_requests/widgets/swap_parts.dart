@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/wardrobe_image.dart';
 import '../models/swap_request.dart';
+import '../../theme/pink_theme.dart';
 
 /// Warna khusus Swap Request dari static/swap_requests/css/swap_requests.css.
 class SrColors {
@@ -422,9 +423,9 @@ class SwapPanel extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: SrColors.border),
+        border: Border.all(color: context.sw.border(SrColors.border)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -450,9 +451,9 @@ class SwapListBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SrColors.border),
+        border: Border.all(color: context.sw.border(SrColors.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
