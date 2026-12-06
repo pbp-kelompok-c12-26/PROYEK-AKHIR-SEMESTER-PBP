@@ -2,9 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
+import '../account/account_theme.dart';
+import '../account/widgets/auth_widgets.dart';
 import '../config.dart';
 import '../main.dart';
 import 'register.dart';
+
+/// Masuk ke aplikasi tanpa akun (sama dengan tombol "Lanjutkan Tanpa Akun" di web).
+void continueAsGuest(BuildContext context) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute<void>(builder: (_) => const AppShell()),
+    (route) => false,
+  );
+}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -20,6 +30,9 @@ class _LoginPageState extends State<LoginPage> {
   bool _loading = false;
   bool _obscure = true;
 
+  /// Pesan gagal login, tampil di kotak "Belum bisa masuk" seperti di web.
+  String? _error;
+
   @override
   void dispose() {
     _usernameController.dispose();
@@ -28,6 +41,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _login(CookieRequest request) async {
+    setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
 
@@ -51,12 +65,15 @@ class _LoginPageState extends State<LoginPage> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text('Selamat datang, $name!')));
       } else {
-        _showError(response['message'] ?? 'Login gagal.');
+        setState(
+          () => _error = 'Periksa kembali username dan kata sandi kamu.',
+        );
       }
     } catch (_) {
       if (mounted) {
-        _showError(
-          'Tidak bisa terhubung ke server. Periksa koneksi internetmu.',
+        setState(
+          () => _error =
+              'Tidak bisa terhubung ke server. Periksa koneksi internetmu.',
         );
       }
     } finally {
@@ -64,121 +81,120 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _showError(String message) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Login gagal'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final request = context.watch<CookieRequest>();
-    final colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const AuthHeader(
-                      title: 'Masuk ke SwapDrobe',
-                      subtitle: 'Swap what you have, keep it in the loop.',
-                    ),
-                    const SizedBox(height: 28),
-                    TextFormField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Username',
-                        prefixIcon: Icon(Icons.person_outline),
-                        border: OutlineInputBorder(),
+    return Theme(
+      data: accountTheme(context),
+      child: Scaffold(
+        backgroundColor: AccColors.cream,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _LoginHero(),
+                      const SizedBox(height: 36),
+                      const Text(
+                        'Selamat datang kembali!',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: AccColors.plum,
+                          height: 1.2,
+                        ),
                       ),
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.username],
-                      validator: (value) =>
-                          (value == null || value.trim().isEmpty)
-                          ? 'Username wajib diisi.'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          tooltip: _obscure
-                              ? 'Tampilkan password'
-                              : 'Sembunyikan password',
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Lemari dan inspirasi outfit kamu sudah menunggu.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AccColors.gray500,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      AccField(
+                        label: 'Username',
+                        child: TextFormField(
+                          controller: _usernameController,
+                          style: accFieldText,
+                          decoration: accInputDecoration(),
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.username],
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Username wajib diisi.'
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      AccField(
+                        label: 'Kata sandi',
+                        child: TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscure,
+                          style: accFieldText,
+                          decoration: accInputDecoration(
+                            suffix: IconButton(
+                              tooltip: _obscure
+                                  ? 'Tampilkan kata sandi'
+                                  : 'Sembunyikan kata sandi',
+                              color: AccColors.slate,
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                            ),
                           ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) =>
+                              _loading ? null : _login(request),
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Kata sandi wajib diisi.'
+                              : null,
                         ),
                       ),
-                      autofillHints: const [AutofillHints.password],
-                      onFieldSubmitted: (_) =>
-                          _loading ? null : _login(request),
-                      validator: (value) => (value == null || value.isEmpty)
-                          ? 'Password wajib diisi.'
-                          : null,
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _loading ? null : () => _login(request),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Masuk'),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Belum punya akun?',
-                          style: TextStyle(color: colors.onSurfaceVariant),
-                        ),
-                        TextButton(
-                          onPressed: _loading
-                              ? null
-                              : () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const RegisterPage(),
-                                  ),
-                                ),
-                          child: const Text('Daftar'),
+                      if (_error != null) ...[
+                        const SizedBox(height: 20),
+                        AccErrorBox(
+                          title: 'Belum bisa masuk',
+                          message: _error!,
                         ),
                       ],
-                    ),
-                  ],
+                      const SizedBox(height: 24),
+                      AccAuthActions(
+                        submitLabel: 'Masuk',
+                        loading: _loading,
+                        onSubmit: () => _login(request),
+                        onGuest: () => continueAsGuest(context),
+                      ),
+                      const SizedBox(height: 28),
+                      AccSwitchLink(
+                        question: 'Belum punya akun?',
+                        linkText: 'Daftar sekarang',
+                        onTap: _loading
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const RegisterPage(),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 16),
+                      const AccPrivacyNote(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -189,45 +205,55 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// Logo + judul untuk halaman Login & Register.
-class AuthHeader extends StatelessWidget {
-  const AuthHeader({required this.title, required this.subtitle, super.key});
-
-  final String title;
-  final String subtitle;
+/// Banner foto + tagline (.acc-login-hero).
+class _LoginHero extends StatelessWidget {
+  const _LoginHero();
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Icon(
-            Icons.checkroom_rounded,
-            color: Colors.white,
-            size: 34,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 200),
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/login-hero.png'),
+            fit: BoxFit.cover,
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w700),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: AccGradients.loginHeroOverlay,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 200),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 26, vertical: 26),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Swap what you have.\nRefresh your wardrobe.',
+                    style: TextStyle(
+                      color: AccColors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Atur lemari, rencanakan outfit, dan tukar pakaian. '
+                    'Semua dalam satu tempat.',
+                    style: TextStyle(color: AccColors.white, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: colors.onSurfaceVariant),
-        ),
-      ],
+      ),
     );
   }
 }
