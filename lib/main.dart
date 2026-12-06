@@ -26,6 +26,9 @@ Future<void> main() async {
   runApp(const SwapDrobeApp());
 }
 
+/// Latar halaman tema standar.
+const _pageColor = Color(0xFFFFFAFC);
+
 class SwapDrobeApp extends StatelessWidget {
   const SwapDrobeApp({super.key, this.themeController});
 
@@ -34,7 +37,7 @@ class SwapDrobeApp extends StatelessWidget {
 
   static ThemeData buildTheme({required bool pink}) {
     const plum = Color(0xFF8C3F5B);
-    const page = Color(0xFFFFFAFC);
+    const page = _pageColor;
     final palette = pink ? SwPalette.pink : SwPalette.light;
     return ThemeData(
       useMaterial3: true,
@@ -69,6 +72,8 @@ class SwapDrobeApp extends StatelessWidget {
         backgroundColor: pink ? PinkColors.surface : null,
       ),
       popupMenuTheme: PopupMenuThemeData(color: pink ? PinkColors.menu : null),
+      // Tema pink: tiap halaman dilatari gradasi .sw-page (theme-pink.css).
+      pageTransitionsTheme: SwPageTransitionsBuilder.theme(),
       extensions: [palette],
     );
   }
@@ -105,8 +110,9 @@ class AuthGate extends StatelessWidget {
       future: request.init(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: context.sw.page(_pageColor),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
         return request.loggedIn ? const AppShell() : const LoginPage();
@@ -171,6 +177,8 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Transparan di tema pink supaya gradasi halaman terlihat.
+      backgroundColor: context.sw.page(_pageColor),
       appBar: AppBar(
         titleSpacing: 20,
         title: Row(

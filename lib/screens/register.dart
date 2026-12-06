@@ -9,6 +9,7 @@ import '../account/widgets/auth_widgets.dart';
 import '../config.dart';
 import 'login.dart';
 import '../theme/pink_theme.dart';
+import '../widgets/theme_toggle.dart';
 
 /// Satu kabupaten/kota dari endpoint /lokasi/ (data API Wilayah Indonesia di backend).
 class Location {
@@ -182,6 +183,7 @@ class _RegisterPageState extends State<RegisterPage> {
           foregroundColor: AccColors.plum,
           elevation: 0,
           scrolledUnderElevation: 0,
+          actions: const [ThemeToggle(), SizedBox(width: 12)],
         ),
         body: SafeArea(
           top: false,

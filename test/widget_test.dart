@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/main.dart';
+import 'package:swapdrobe_mobile/widgets/theme_toggle.dart';
 
 /// Cookie sesi tersimpan seperti yang ditulis pbp_django_auth setelah login.
 void mockSavedSession() {
@@ -24,6 +25,8 @@ void main() {
 
     expect(find.text('Selamat datang kembali!'), findsOneWidget);
     expect(find.text('Jelajahi'), findsNothing);
+    // Tombol tema pink juga ada di halaman Login, seperti header website.
+    expect(find.byType(ThemeToggle), findsOneWidget);
 
     // Validasi form sebelum menghubungi server
     await tester.ensureVisible(find.byKey(const ValueKey('acc-submit')));

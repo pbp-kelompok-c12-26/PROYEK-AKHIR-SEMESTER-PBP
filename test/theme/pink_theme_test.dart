@@ -126,4 +126,58 @@ void main() {
     expect(controller.isPink, isFalse);
     expect(cardColor(), WdColors.white);
   });
+
+  testWidgets(
+    'tema pink memberi gradasi .sw-page dan Scaffold jadi transparan',
+    (tester) async {
+      Widget app({required bool pink}) => MaterialApp(
+        theme: SwapDrobeApp.buildTheme(pink: pink),
+        home: Builder(
+          builder: (context) => Scaffold(
+            key: const ValueKey('page'),
+            backgroundColor: context.sw.page(WdColors.cream),
+            body: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      Finder gradientBox() => find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).gradient == PinkColors.pageGradient,
+      );
+      Color? pageColor() => tester
+          .widget<Scaffold>(find.byKey(const ValueKey('page')))
+          .backgroundColor;
+
+      await tester.pumpWidget(app(pink: false));
+      expect(gradientBox(), findsNothing);
+      expect(pageColor(), WdColors.cream);
+
+      await tester.pumpWidget(app(pink: true));
+      await tester.pumpAndSettle();
+      expect(gradientBox(), findsOneWidget);
+      expect(pageColor(), Colors.transparent);
+    },
+  );
+
+  testWidgets('route kustom tanpa gradasi tetap memakai pink polos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SwapDrobeApp.buildTheme(pink: true),
+        home: const SizedBox(key: ValueKey('home')),
+      ),
+    );
+    final context = tester.element(find.byKey(const ValueKey('home')));
+    // Di dalam halaman bergradasi latar dibuat transparan...
+    expect(context.sw.page(WdColors.cream), Colors.transparent);
+    // ...sedangkan palet tanpa penanda gradasi (route kustom) memakai #F6D8E1.
+    expect(
+      Theme.of(context).extension<SwPalette>()!.page(WdColors.cream),
+      PinkColors.page,
+    );
+  });
 }

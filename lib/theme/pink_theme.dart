@@ -26,6 +26,21 @@ class PinkColors {
   static const focusBorder = Color(0xFFD788A7);
   static const header = Color(0xFFFFF7F6); // .sw-header
   static const navIndicator = Color(0xFFF1CBD7); // --sw-theme-pink-hover
+
+  /// html[data-theme="pink"] .sw-page:
+  /// linear-gradient(125deg, #F2CBD8 0%, #F8DCE2 38%, #FFE4D2 72%, #F2C9DC 100%).
+  static const pageGradient = LinearGradient(
+    // 125deg (searah jarum jam dari atas) = ke kanan-bawah.
+    begin: Alignment(-0.819, -0.574),
+    end: Alignment(0.819, 0.574),
+    stops: [0, 0.38, 0.72, 1],
+    colors: [
+      Color(0xFFF2CBD8),
+      Color(0xFFF8DCE2),
+      Color(0xFFFFE4D2),
+      Color(0xFFF2C9DC),
+    ],
+  );
 }
 
 /// Palet aktif, dipasang sebagai [ThemeExtension] di [MaterialApp].
@@ -35,12 +50,16 @@ class PinkColors {
 /// antaranya dipakai saat animasi pergantian tema (website: transisi 180 ms).
 @immutable
 class SwPalette extends ThemeExtension<SwPalette> {
-  const SwPalette({required this.amount});
+  const SwPalette({required this.amount, this.onPageGradient = false});
 
   static const light = SwPalette(amount: 0);
   static const pink = SwPalette(amount: 1);
 
   final double amount;
+
+  /// `true` kalau widget berada di halaman yang sudah dilatari [PinkColors.pageGradient]
+  /// (lihat [SwPageTransitionsBuilder]); latar halaman lalu dibuat transparan.
+  final bool onPageGradient;
 
   bool get isPink => amount >= 0.5;
 
@@ -48,7 +67,9 @@ class SwPalette extends ThemeExtension<SwPalette> {
       amount == 0 ? base : Color.lerp(base, pinkColor, amount)!;
 
   /// Latar halaman (--sw-cream).
-  Color page(Color base) => _mix(base, PinkColors.page);
+  Color page(Color base) => onPageGradient && isPink
+      ? Colors.transparent
+      : _mix(base, PinkColors.page);
 
   /// Kartu, panel, dialog, header (.wd-card, .wd-panel, .wd-dialog__panel...).
   Color surface(Color base) => _mix(base, PinkColors.surface);
@@ -70,20 +91,93 @@ class SwPalette extends ThemeExtension<SwPalette> {
   Color menu(Color base) => _mix(base, PinkColors.menu);
 
   @override
-  SwPalette copyWith({double? amount}) =>
-      SwPalette(amount: amount ?? this.amount);
+  SwPalette copyWith({double? amount, bool? onPageGradient}) => SwPalette(
+    amount: amount ?? this.amount,
+    onPageGradient: onPageGradient ?? this.onPageGradient,
+  );
 
   @override
   SwPalette lerp(covariant SwPalette? other, double t) {
     if (other == null) return this;
-    return SwPalette(amount: lerpDouble(amount, other.amount, t)!);
+    return SwPalette(
+      amount: lerpDouble(amount, other.amount, t)!,
+      onPageGradient: t < 0.5 ? onPageGradient : other.onPageGradient,
+    );
   }
 }
 
 extension SwPaletteContext on BuildContext {
   /// Palet tema aktif. Memakai `Theme.of`, jadi widget ikut dibangun ulang
   /// saat tema diganti.
-  SwPalette get sw => Theme.of(this).extension<SwPalette>() ?? SwPalette.light;
+  SwPalette get sw {
+    final palette = Theme.of(this).extension<SwPalette>() ?? SwPalette.light;
+    return _SwPageGradientScope.isActive(this)
+        ? palette.copyWith(onPageGradient: true)
+        : palette;
+  }
+}
+
+/// Penanda bahwa halaman ini sudah dilatari gradasi pink.
+class _SwPageGradientScope extends InheritedWidget {
+  const _SwPageGradientScope({required super.child});
+
+  static bool isActive(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SwPageGradientScope>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(_SwPageGradientScope oldWidget) => false;
+}
+
+/// Membungkus transisi halaman bawaan Flutter. Saat tema pink aktif, setiap halaman
+/// diberi latar [PinkColors.pageGradient] di dalam transisinya, sehingga gradasi
+/// ikut bergerak bersama halaman dan halaman di bawahnya tidak terlihat.
+class SwPageTransitionsBuilder extends PageTransitionsBuilder {
+  const SwPageTransitionsBuilder(this.inner);
+
+  final PageTransitionsBuilder inner;
+
+  /// Semua builder bawaan Flutter, masing-masing dibungkus.
+  static PageTransitionsTheme theme() => PageTransitionsTheme(
+    builders: {
+      for (final entry in const PageTransitionsTheme().builders.entries)
+        entry.key: SwPageTransitionsBuilder(entry.value),
+    },
+  );
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      inner.delegatedTransition;
+
+  @override
+  Duration get transitionDuration => inner.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => inner.reverseTransitionDuration;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final pink = Theme.of(context).extension<SwPalette>()?.isPink ?? false;
+    final page = pink && route.opaque
+        ? DecoratedBox(
+            decoration: const BoxDecoration(gradient: PinkColors.pageGradient),
+            child: _SwPageGradientScope(child: child),
+          )
+        : child;
+    return inner.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      page,
+    );
+  }
 }
 
 /// Pilihan tema yang disimpan di perangkat. Kuncinya sama dengan
