@@ -3,6 +3,9 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'account/widgets/login_required_view.dart';
+import 'explore/screens/liked_items_page.dart';
+import 'explore/widgets/auth_required_dialog.dart';
+import 'items_for_swap/items_for_swap_routes.dart';
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/items_for_swap_screen.dart';
@@ -12,6 +15,7 @@ import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
 import 'swap_requests/state/swap_unread_counter.dart';
 import 'swap_requests/swap_request_routes.dart';
+import 'widgets/app_nav.dart';
 
 void main() {
   runApp(const SwapDrobeApp());
@@ -33,6 +37,8 @@ class SwapDrobeApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
+          // Font Poppins seperti website SwapDrobe (didaftarkan di pubspec.yaml).
+          fontFamily: 'Poppins',
           colorScheme: ColorScheme.fromSeed(seedColor: plum),
           scaffoldBackgroundColor: const Color(0xFFFFFAFC),
           appBarTheme: const AppBarTheme(
@@ -103,11 +109,16 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     // Tombol "Jelajahi pakaian" di modul Swap Request membuka tab Jelajahi.
     SwapRequestNav.openExplore = () => setState(() => _selectedIndex = 0);
+    // Tombol "Kelola Items for Swap" di Lemari membuka tab Item Swap.
+    ItemsForSwapNav.openTab = () => setState(() => _selectedIndex = 3);
+    AppNav.selectTab = (index) => setState(() => _selectedIndex = index);
   }
 
   @override
   void dispose() {
     SwapRequestNav.openExplore = null;
+    ItemsForSwapNav.openTab = null;
+    AppNav.selectTab = null;
     super.dispose();
   }
 
@@ -149,6 +160,14 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         actions: [
+          // Ikon hati di navbar website -> halaman "Pakaian yang kamu sukai".
+          IconButton(
+            tooltip: 'Disukai',
+            onPressed: () => context.read<CookieRequest>().loggedIn
+                ? openLikedItems(context)
+                : showAuthRequiredDialog(context),
+            icon: const Icon(Icons.favorite_border_rounded),
+          ),
           IconButton(
             tooltip: 'Akun dan profil',
             onPressed: _openAccount,
