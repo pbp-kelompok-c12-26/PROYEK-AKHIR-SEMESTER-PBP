@@ -195,7 +195,7 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '$total pakaian yang menarik perhatianmu, dalam satu tempat.',
+            'pakaian yang menarik perhatianmu, dalam satu tempat.',
             style: WdText.body.copyWith(
               color: WdColors.white.withValues(alpha: 0.9),
             ),
