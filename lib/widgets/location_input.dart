@@ -222,45 +222,47 @@ class _LocationInputState extends State<LocationInput> {
               ),
         ),
         if (_results.isNotEmpty || noMatch)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              // .location-autocomplete__list; tema pink: #FFF5F5.
-              color: context.sw.menu(WdColors.white),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: context.sw.border(WdColors.navyAlpha(0.15)),
+          TextFieldTapRegion(
+            child: Container(
+              margin: const EdgeInsets.only(top: 4),
+              decoration: BoxDecoration(
+                // .location-autocomplete__list; tema pink: #FFF5F5.
+                color: context.sw.menu(WdColors.white),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: context.sw.border(WdColors.navyAlpha(0.15)),
+                ),
+                boxShadow: WdShadows.large,
               ),
-              boxShadow: WdShadows.large,
-            ),
-            child: Column(
-              children: [
-                if (noMatch)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      'Tidak ada kota/kabupaten yang cocok dengan "$text".',
-                      style: WdText.small,
-                    ),
-                  ),
-                for (final location in _results)
-                  InkWell(
-                    onTap: () => _pick(location),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+              child: Column(
+                children: [
+                  if (noMatch)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        'Tidak ada kota/kabupaten yang cocok dengan "$text".',
+                        style: WdText.small,
                       ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          location.label,
-                          style: WdText.body.copyWith(color: WdColors.navy),
+                    ),
+                  for (final location in _results)
+                    InkWell(
+                      onTap: () => _pick(location),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            location.label,
+                            style: WdText.body.copyWith(color: WdColors.navy),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         if (widget.loadError != null) ...[
