@@ -35,6 +35,10 @@ jobs:
           channel: stable
           flutter-version: 3.47.9
           cache: true
+      # Cache Gradle: komponen Android/Kotlin yang sudah pernah diunduh disimpan,
+      # jadi build berikutnya tidak mengunduh ulang dari Maven Central. Ini mencegah
+      # build gagal karena "429 Too Many Requests" dari server Maven.
+      - uses: gradle/actions/setup-gradle@v4
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
