@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../wardrobe_theme.dart';
 import 'holo.dart';
+import '../../theme/pink_theme.dart';
 
 /// Toast cyan di bawah layar (.wd-toast), dipakai untuk semua pesan sukses/gagal.
 /// Pesan sama persis dengan pesan Django/JS di website. Tampil 4 detik.
@@ -142,9 +143,11 @@ class InfoBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        gradient: WdGradients.info,
+        // Tema pink: kotak info polos #FCE9ED (theme-pink.css).
+        gradient: context.sw.isPink ? null : WdGradients.info,
+        color: context.sw.isPink ? PinkColors.info : null,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.lilac),
+        border: Border.all(color: context.sw.infoBorder(WdColors.lilac)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +269,7 @@ class EmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -322,7 +325,7 @@ class WdPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

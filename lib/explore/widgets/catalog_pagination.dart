@@ -112,6 +112,20 @@ class CatalogGrid extends StatelessWidget {
             ? 2
             : 1;
         const gap = 16.0;
+        // Satu kolom: kartu langsung disusun. IntrinsicHeight hanya perlu untuk
+        // menyamakan tinggi kartu sebaris, dan di sini justru menambah ruang
+        // kosong di bawah tombol kartu.
+        if (columns == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const SizedBox(height: gap),
+                children[i],
+              ],
+            ],
+          );
+        }
         final rows = <Widget>[];
         for (var start = 0; start < children.length; start += columns) {
           final cells = <Widget>[];

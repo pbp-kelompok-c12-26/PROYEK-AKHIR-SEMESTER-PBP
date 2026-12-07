@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/holo.dart';
 import 'ifs_parts.dart';
+import '../../theme/pink_theme.dart';
 
 /// Pop-up "Kembalikan ke lemari?".
 ///
@@ -160,7 +161,7 @@ Future<bool?> _showIfsDialog(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Container(
               decoration: BoxDecoration(
-                color: WdColors.white,
+                color: context.sw.surface(WdColors.white),
                 borderRadius: BorderRadius.circular(radius),
                 boxShadow: shadow ?? WdShadows.dialog,
               ),

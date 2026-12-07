@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../digital_wardrobe/wardrobe_theme.dart';
 import '../digital_wardrobe/widgets/form_parts.dart';
+import '../theme/pink_theme.dart';
 
 /// Satu kabupaten/kota dari /lokasi/ (home/wilayah.py).
 class WilayahLocation {
@@ -224,9 +225,12 @@ class _LocationInputState extends State<LocationInput> {
           Container(
             margin: const EdgeInsets.only(top: 4),
             decoration: BoxDecoration(
-              color: WdColors.white,
+              // .location-autocomplete__list; tema pink: #FFF5F5.
+              color: context.sw.menu(WdColors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: WdColors.navyAlpha(0.15)),
+              border: Border.all(
+                color: context.sw.border(WdColors.navyAlpha(0.15)),
+              ),
               boxShadow: WdShadows.large,
             ),
             child: Column(

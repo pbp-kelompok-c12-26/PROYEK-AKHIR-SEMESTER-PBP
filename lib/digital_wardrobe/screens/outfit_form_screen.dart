@@ -10,6 +10,7 @@ import '../wardrobe_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/wardrobe_image.dart';
+import '../../theme/pink_theme.dart';
 
 /// Form tambah / edit outfit (partials/outfit_form_modal.html):
 /// nama, deskripsi, dan 1–5 pakaian dari lemari sendiri.
@@ -211,7 +212,7 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: WdColors.cream,
+              color: context.sw.info(WdColors.cream),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Column(
@@ -389,7 +390,7 @@ class _PickCard extends StatelessWidget {
                   duration: const Duration(milliseconds: 150),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: WdColors.cream,
+                    color: context.sw.info(WdColors.cream),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: selected ? WdColors.plum : Colors.transparent,
@@ -412,7 +413,7 @@ class _PickCard extends StatelessWidget {
                         child: WardrobeImage(url: item.imageUrl),
                       ),
                       Container(
-                        color: WdColors.white,
+                        color: context.sw.surface(WdColors.white),
                         padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

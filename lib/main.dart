@@ -3,8 +3,6 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'account/widgets/login_required_view.dart';
-import 'explore/screens/liked_items_page.dart';
-import 'explore/widgets/auth_required_dialog.dart';
 import 'items_for_swap/items_for_swap_routes.dart';
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
@@ -15,44 +13,85 @@ import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
 import 'swap_requests/state/swap_unread_counter.dart';
 import 'swap_requests/swap_request_routes.dart';
+import 'theme/pink_theme.dart';
 import 'widgets/app_nav.dart';
+import 'widgets/site_header.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Tema pilihan terakhir (standar / pink), seperti localStorage di website.
+  await ThemeController.instance.load();
   runApp(const SwapDrobeApp());
 }
 
+/// Latar halaman tema standar (--sw-cream di website).
+const _pageColor = Color(0xFFF7F5F0);
+
 class SwapDrobeApp extends StatelessWidget {
-  const SwapDrobeApp({super.key});
+  const SwapDrobeApp({super.key, this.themeController});
+
+  /// Untuk test; aplikasi memakai [ThemeController.instance].
+  final ThemeController? themeController;
+
+  static ThemeData buildTheme({required bool pink}) {
+    const plum = Color(0xFF8C3F5B);
+    const page = _pageColor;
+    final palette = pink ? SwPalette.pink : SwPalette.light;
+    return ThemeData(
+      useMaterial3: true,
+      // Font Poppins seperti website SwapDrobe (didaftarkan di pubspec.yaml).
+      fontFamily: 'Poppins',
+      colorScheme: ColorScheme.fromSeed(seedColor: plum),
+      scaffoldBackgroundColor: palette.page(page),
+      appBarTheme: AppBarTheme(
+        backgroundColor: pink ? PinkColors.header : Colors.white,
+        foregroundColor: const Color(0xFF34252B),
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        // .sw-header di tema pink: garis bawah tipis berwarna berry.
+        shape: pink
+            ? const Border(bottom: BorderSide(color: Color(0x29AF3F5F)))
+            : null,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: pink ? PinkColors.header : Colors.white,
+        indicatorColor: pink
+            ? PinkColors.navIndicator
+            : const Color(0xFFF2DCE5),
+      ),
+      // Isi input (.wd-input, .acc-* input, .sr-input...). Tema pink: #FFF0F2.
+      inputDecorationTheme: InputDecorationTheme(
+        fillColor: palette.input(Colors.white),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: pink ? PinkColors.surface : null,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: pink ? PinkColors.surface : null,
+      ),
+      popupMenuTheme: PopupMenuThemeData(color: pink ? PinkColors.menu : null),
+      // Tema pink: tiap halaman dilatari gradasi .sw-page (theme-pink.css).
+      pageTransitionsTheme: SwPageTransitionsBuilder.theme(),
+      extensions: [palette],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    const plum = Color(0xFF8C3F5B);
-
     // Satu CookieRequest untuk seluruh aplikasi (pola Tutorial 8):
     // menyimpan cookie sesi Django supaya semua modul memakai login yang sama.
     return Provider(
       create: (_) => CookieRequest(),
-      child: MaterialApp(
-        title: 'SwapDrobe',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          // Font Poppins seperti website SwapDrobe (didaftarkan di pubspec.yaml).
-          fontFamily: 'Poppins',
-          colorScheme: ColorScheme.fromSeed(seedColor: plum),
-          scaffoldBackgroundColor: const Color(0xFFFFFAFC),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFFFFFAFC),
-            foregroundColor: Color(0xFF34252B),
-            elevation: 0,
-            surfaceTintColor: Colors.transparent,
-          ),
-          navigationBarTheme: const NavigationBarThemeData(
-            backgroundColor: Color(0xFFFFFAFC),
-            indicatorColor: Color(0xFFF2DCE5),
-          ),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: themeController ?? ThemeController.instance,
+        builder: (context, pink, _) => MaterialApp(
+          title: 'SwapDrobe',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(pink: pink),
+          // Pergantian tema dianimasikan seperti transisi 180 ms di website.
+          themeAnimationDuration: const Duration(milliseconds: 180),
+          home: const AuthGate(),
         ),
-        home: const AuthGate(),
       ),
     );
   }
@@ -69,8 +108,9 @@ class AuthGate extends StatelessWidget {
       future: request.init(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: context.sw.page(_pageColor),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
         return request.loggedIn ? const AppShell() : const LoginPage();
@@ -135,47 +175,10 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.checkroom_rounded,
-                color: Colors.white,
-                size: 21,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'SwapDrobe',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        actions: [
-          // Ikon hati di navbar website -> halaman "Pakaian yang kamu sukai".
-          IconButton(
-            tooltip: 'Disukai',
-            onPressed: () => context.read<CookieRequest>().loggedIn
-                ? openLikedItems(context)
-                : showAuthRequiredDialog(context),
-            icon: const Icon(Icons.favorite_border_rounded),
-          ),
-          IconButton(
-            tooltip: 'Akun dan profil',
-            onPressed: _openAccount,
-            icon: const Icon(Icons.account_circle_outlined),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      // Transparan di tema pink supaya gradasi halaman terlihat.
+      backgroundColor: context.sw.page(_pageColor),
+      // Header website (.sw-header): logo, Disukai, tema pink, menu akun.
+      appBar: SiteHeader(onOpenProfile: _openAccount),
       body: IndexedStack(
         index: _selectedIndex,
         // Tamu ("Lanjutkan Tanpa Akun") hanya bisa membuka Jelajahi; modul lain

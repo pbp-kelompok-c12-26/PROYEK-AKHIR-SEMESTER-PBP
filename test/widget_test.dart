@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/main.dart';
+import 'package:swapdrobe_mobile/widgets/theme_toggle.dart';
 
 /// Cookie sesi tersimpan seperti yang ditulis pbp_django_auth setelah login.
 void mockSavedSession() {
@@ -24,6 +25,8 @@ void main() {
 
     expect(find.text('Selamat datang kembali!'), findsOneWidget);
     expect(find.text('Jelajahi'), findsNothing);
+    // Tombol tema pink juga ada di halaman Login, seperti header website.
+    expect(find.byType(ThemeToggle), findsOneWidget);
 
     // Validasi form sebelum menghubungi server
     await tester.ensureVisible(find.byKey(const ValueKey('acc-submit')));
@@ -72,10 +75,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Modul Jelajahi: hero carousel + katalog (tanpa server: gagal muat).
+    // (Ada salinan tak terlihat semua slide untuk mengukur tinggi hero.)
     expect(
-      find.text('Swap what you have. Refresh your wardrobe.'),
-      findsOneWidget,
+      find.text('Swap what you have.\nRefresh your wardrobe.'),
+      findsWidgets,
     );
+    // Header & footer website.
+    expect(find.byTooltip('Menu akun'), findsOneWidget);
+    expect(find.text('TENTANG APLIKASI', skipOffstage: false), findsOneWidget);
     expect(
       find.text('Temukan pakaian barumu.', skipOffstage: false),
       findsOneWidget,
@@ -116,11 +123,15 @@ void main() {
     );
     expect(find.text('Permintaan swap belum bisa dimuat'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Akun dan profil'));
+    // Menu akun di header: Pengaturan Profil/Akun, Log Out, dan kartu profil
+    // yang membuka Profil Saya.
+    await tester.tap(find.byTooltip('Menu akun'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengaturan Profil/Akun'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+    await tester.tap(find.textContaining('items for swap', findRichText: true));
     await tester.pumpAndSettle();
     expect(find.text('Profil Saya'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Keluar'), 200);
-    expect(find.text('Keluar'), findsOneWidget);
   });
 
   testWidgets('Tombol Lanjutkan Tanpa Akun membuka aplikasi sebagai tamu', (
@@ -142,16 +153,15 @@ void main() {
     expect(find.text('Masuk untuk membuka Lemari Saya'), findsOneWidget);
 
     // Ikon hati (Disukai) butuh akun: tampil modal Login atau Daftar Akun.
-    await tester.tap(find.byTooltip('Disukai'));
+    await tester.tap(find.byTooltip('Pakaian yang kamu sukai'));
     await tester.pumpAndSettle();
     expect(find.text('Login atau Daftar Akun'), findsOneWidget);
     await tester.tap(find.text('Lanjutkan tanpa akun'));
     await tester.pumpAndSettle();
     expect(find.text('Login atau Daftar Akun'), findsNothing);
 
-    await tester.tap(find.byTooltip('Akun dan profil'));
-    await tester.pumpAndSettle();
-    expect(find.text('Kamu belum masuk'), findsOneWidget);
-    expect(find.text('Keluar'), findsNothing);
+    // Tamu: header menampilkan tombol Sign In, bukan menu akun.
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.byTooltip('Menu akun'), findsNothing);
   });
 }

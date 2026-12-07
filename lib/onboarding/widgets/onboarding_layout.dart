@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../onboarding_style.dart';
+import '../../theme/pink_theme.dart';
 
 /// Ikon garis dari template website (stroke="currentColor").
 class OnbIcon extends StatelessWidget {
@@ -82,7 +83,7 @@ class OnbBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return ColoredBox(
-      color: WdColors.cream,
+      color: context.sw.page(WdColors.cream),
       child: Stack(
         children: [
           Positioned.fill(

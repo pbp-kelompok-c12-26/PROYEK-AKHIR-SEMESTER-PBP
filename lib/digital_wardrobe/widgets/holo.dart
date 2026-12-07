@@ -84,12 +84,20 @@ class HoloButton extends StatefulWidget {
     this.locked = false,
     this.expand = false,
     this.height = 40,
+    this.trailingIcon,
+    this.fontWeight,
     super.key,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Ikon di kanan label, mis. panah "Buka lemariku →" (.home-slide__btn).
+  final IconData? trailingIcon;
+
+  /// Ketebalan label kalau berbeda dari .wd-btn (600), mis. .home-slide__btn (700).
+  final FontWeight? fontWeight;
 
   /// .wd-btn--round (sudut penuh), mis. "Kelola Items for Swap".
   final bool round;
@@ -144,6 +152,10 @@ class _HoloButtonState extends State<HoloButton>
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.round ? 999 : 8);
     final foreground = widget.locked ? WdColors.slate : WdColors.white;
+    final labelStyle = WdText.button.copyWith(
+      color: foreground,
+      fontWeight: widget.fontWeight,
+    );
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -163,11 +175,15 @@ class _HoloButtonState extends State<HoloButton>
             child: Text(
               widget.label,
               overflow: TextOverflow.ellipsis,
-              style: WdText.button.copyWith(color: foreground),
+              style: labelStyle,
             ),
           )
         else
-          Text(widget.label, style: WdText.button.copyWith(color: foreground)),
+          Text(widget.label, style: labelStyle),
+        if (widget.trailingIcon != null) ...[
+          const SizedBox(width: 8),
+          Icon(widget.trailingIcon, size: 16, color: foreground),
+        ],
       ],
     );
 

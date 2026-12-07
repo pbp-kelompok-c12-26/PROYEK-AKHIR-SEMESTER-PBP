@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../digital_wardrobe/wardrobe_theme.dart';
 import '../digital_wardrobe/widgets/holo.dart';
+import '../theme/pink_theme.dart';
 
 /// Banner hologram judul halaman (digital_wardrobe/partials/holo_banner.html,
 /// .sw-holo-banner): eyebrow, judul, subjudul, dan tombol putih berbentuk pil.
@@ -56,7 +57,7 @@ class HoloBanner extends StatelessWidget {
         : FilledButton(
             onPressed: onButton,
             style: FilledButton.styleFrom(
-              backgroundColor: WdColors.white,
+              backgroundColor: context.sw.surface(WdColors.white),
               foregroundColor: WdColors.navy,
               minimumSize: const Size(0, 44),
               padding: const EdgeInsets.symmetric(horizontal: 20),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../models/outfit_schedule.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kotak "Jadwal Mendatang" (.cal-upcoming di website).
 class UpcomingSchedulesCard extends StatelessWidget {
@@ -19,9 +20,9 @@ class UpcomingSchedulesCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.1)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.1))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

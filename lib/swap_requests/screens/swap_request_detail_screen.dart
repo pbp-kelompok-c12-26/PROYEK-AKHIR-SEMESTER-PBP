@@ -13,6 +13,7 @@ import '../models/swap_request.dart';
 import '../swap_request_routes.dart';
 import '../widgets/swap_dialogs.dart';
 import '../widgets/swap_parts.dart';
+import '../../theme/pink_theme.dart';
 
 /// Detail swap request (templates/swap_requests/detail.html + partials/detail_state.html).
 /// Tampilan berbeda untuk pengirim (requester) dan pemilik pakaian (owner).
@@ -154,7 +155,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
   Widget build(BuildContext context) {
     final swap = _swap;
     return Scaffold(
-      backgroundColor: WdColors.cream,
+      backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: RefreshIndicator(
           color: WdColors.berry,
@@ -307,7 +308,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: WdColors.cream,
+                  color: context.sw.info(WdColors.cream),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -329,7 +330,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: WdColors.cream,
+                      color: context.sw.info(WdColors.cream),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -512,9 +513,9 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
     final awaiting = swap.status == SwapStatus.awaiting;
     final busy = _busy == 'confirm';
     final valueBox = BoxDecoration(
-      color: WdColors.white,
+      color: context.sw.surface(WdColors.white),
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: SrColors.border),
+      border: Border.all(color: context.sw.border(SrColors.border)),
     );
     final otherValue = confirmationLabel(swap.otherConfirmation);
     final myValue = confirmationLabel(swap.myConfirmation);
@@ -547,7 +548,7 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: SrColors.confirmBox,
+            color: context.sw.info(SrColors.confirmBox),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -839,7 +840,8 @@ class _Callout extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: background,
+        // .sr-callout--info & --contact di tema pink: #FCE9ED.
+        color: context.sw.info(background),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -943,7 +945,7 @@ class _PartyCard extends StatelessWidget {
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: WdColors.cream,
+              color: context.sw.photo(WdColors.cream),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: SrColors.border),
             ),

@@ -4,6 +4,7 @@ import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/holo.dart';
 import '../logic/swap_request_logic.dart';
 import 'swap_parts.dart';
+import '../../theme/pink_theme.dart';
 
 /// Banner hologram halaman Permintaan Swap
 /// (digital_wardrobe/partials/holo_banner.html dengan summary_rows).
@@ -74,9 +75,9 @@ class _SummaryChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SrColors.border),
+        border: Border.all(color: context.sw.border(SrColors.border)),
         boxShadow: [
           BoxShadow(
             color: WdColors.navyAlpha(0.5),
@@ -193,7 +194,7 @@ class _WhiteButton extends StatelessWidget {
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: WdColors.white,
+            color: context.sw.surface(WdColors.white),
             borderRadius: BorderRadius.circular(999),
             boxShadow: [
               BoxShadow(

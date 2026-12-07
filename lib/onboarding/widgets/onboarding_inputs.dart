@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../onboarding_style.dart';
 import 'onboarding_layout.dart';
+import '../../theme/pink_theme.dart';
 
 /// Tombol pil navy dengan efek hologram (.sw-btn-holo) untuk "Mulai", "Lanjut", "Selesai".
 /// Di website kilau biru muncul saat hover; di HP muncul saat ditekan,
@@ -379,8 +380,10 @@ class _OnbTextFieldState extends State<OnbTextField> {
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        // :focus -> background putih
-        fillColor: focused ? Colors.white : const Color(0xFFF8F3FA),
+        // :focus -> background putih (tema pink: #FFFDFC; tidak fokus #FFF0F2)
+        fillColor: focused
+            ? (context.sw.isPink ? PinkColors.focusFill : Colors.white)
+            : context.sw.input(const Color(0xFFF8F3FA)),
         hintText: widget.placeholder,
         hintStyle: Onb.text(
           14,

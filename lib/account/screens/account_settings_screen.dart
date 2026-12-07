@@ -17,6 +17,9 @@ import '../../outfit_calendar/session.dart';
 import '../../screens/login.dart';
 import '../../widgets/location_input.dart';
 import '../account_repository.dart';
+import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
+import '../../widgets/site_header.dart';
 
 /// Tab pengaturan akun (.acc-settings-tab).
 enum AccountSettingsTab { profile, security }
@@ -57,15 +60,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: WdColors.cream,
-      appBar: AppBar(
-        backgroundColor: WdColors.cream,
-        foregroundColor: WdColors.navy,
-        scrolledUnderElevation: 0,
-        title: const Text('Pengaturan Akun'),
-      ),
+      backgroundColor: context.sw.page(WdColors.cream),
+      appBar: const SiteHeader(),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
         children: [
           Text(
             'PENGATURAN AKUN',
@@ -94,6 +92,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _ProfileForm(repo: _repo)
           else
             _SecurityForm(repo: _repo),
+          const SiteFooter(sidePadding: false),
         ],
       ),
     );
@@ -148,8 +147,13 @@ class _InfoBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: WdGradients.info,
+        // Tema pink: kotak info polos #FCE9ED (theme-pink.css).
+        gradient: context.sw.isPink ? null : WdGradients.info,
+        color: context.sw.isPink ? PinkColors.info : null,
         borderRadius: BorderRadius.circular(20),
+        border: context.sw.isPink
+            ? Border.all(color: PinkColors.infoBorder)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,7 +753,7 @@ class _SecurityFormState extends State<_SecurityForm> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: WdColors.white,
+        backgroundColor: context.sw.surface(WdColors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text(
           'Yakin ingin hapus akun?',

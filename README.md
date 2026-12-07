@@ -55,12 +55,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/screenshots/demo.gif" width="260" alt="Demo alur swap dari Jelajahi sampai selesai"><br>
-  <sub>Demo: menyukai item di Jelajahi, mengajukan swap, menerima request, lalu menyelesaikan pertukaran.</sub>
-</p>
-
-Screenshot diambil dari APK release yang terhubung ke backend PWS. Daftar nama file ada di [`docs/screenshots/README.md`](docs/screenshots/README.md).
+Screenshot diambil dari aplikasi pada ukuran layar HP (375×812) yang terhubung ke backend Django dengan data uji. Daftar nama file ada di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
 ## Anggota Kelompok
 
@@ -190,6 +185,7 @@ lib/
 - **Satu klien HTTP**: semua modul memakai `WardrobeApi`, yang mengambil cookie sesi dari `CookieRequest` dan menambahkan CSRF. Klien ini juga mendukung `PATCH`, `DELETE`, dan multipart, serta mengubah error server menjadi `ApiException`, `NetworkException`, atau `SessionExpiredException`.
 - **State management**: `Provider` (`CookieRequest` untuk sesi, `WardrobeProvider` untuk Lemari) dan `ValueNotifier` untuk sinyal lintas modul, misalnya badge request baru dan muat ulang Lemari setelah pakaian ditawarkan.
 - **Tema**: token warna, gradasi, bayangan, breakpoint, dan font Poppins diambil dari CSS website (`wardrobe_theme.dart`, `account_theme.dart`), lalu dipakai semua modul.
+- **Tema pink**: tombol di app bar (antara Disukai dan Akun) sama dengan *Aktifkan tema pink* di navbar website. Seperti `theme-pink.css`, tema ini hanya mengganti warna latar halaman, kartu, panel, dialog, input, kotak info, dan tempat foto. Pilihan disimpan di `SharedPreferences` dengan kunci `swapdrobe-theme`, sama dengan `localStorage` website. Warnanya disediakan lewat `ThemeExtension` (`lib/theme/pink_theme.dart`), jadi pergantian tema dianimasikan 180 ms tanpa memuat ulang halaman.
 - **Navigasi**: `AppShell` memakai `NavigationBar` dan `IndexedStack` sehingga posisi scroll tiap tab tetap. Antarmodul berpindah lewat fungsi rute per modul (`openListingDetail`, `openSwapRequestForm`, `openScheduleForm`, `openPublicProfile`, dan seterusnya).
 - **Mode tamu**: *Lanjutkan Tanpa Akun* membuka Jelajahi. Aksi yang butuh akun (like, ajukan swap, Disukai) memunculkan dialog *Login atau Daftar Akun*, sama seperti website.
 
@@ -424,6 +420,7 @@ flutter test test/outfit_calendar
 | `test/swap_requests/` | Logika status dan halaman Permintaan Swap |
 | `test/explore/` | Filter katalog, paginasi, kartu katalog, dan data Edit Profil |
 | `test/onboarding/` | Data dan alur onboarding |
+| `test/theme/` | Palet tema pink, penyimpanan pilihan tema, dan tombol toggle |
 | `test/widget_test.dart` | Login, Register, navigasi semua tab, dan mode tamu |
 
 Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api.py` untuk CRUD API dan `PROJECTS/tests_api_infra.py` untuk format error, rate limit, dan dokumentasi API.

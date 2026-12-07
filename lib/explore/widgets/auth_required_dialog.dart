@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../screens/login.dart';
+import '../../theme/pink_theme.dart';
 
 /// Modal "Login atau Daftar Akun" (base.html #auth-required-modal) untuk aksi
 /// yang butuh akun saat pengguna menjelajah sebagai tamu.
@@ -10,7 +11,7 @@ Future<void> showAuthRequiredDialog(BuildContext context) {
     context: context,
     barrierColor: WdColors.navyAlpha(0.4),
     builder: (dialogContext) => Dialog(
-      backgroundColor: WdColors.white,
+      backgroundColor: context.sw.surface(WdColors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(24),

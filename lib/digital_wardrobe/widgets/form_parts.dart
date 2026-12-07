@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../wardrobe_theme.dart';
 import 'holo.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kerangka form tambah/edit (di website: modal .wd-modal__panel bergradasi).
 /// Header + isi yang bisa di-scroll + footer Batal/Simpan yang selalu terlihat,
@@ -30,121 +31,151 @@ class WardrobeFormShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void close() {
+      if (!submitting) Navigator.of(context).maybePop();
+    }
+
+    // Seperti .wd-modal: panel mengambang dengan jarak 16px dari tepi layar
+    // (+ 32px atas/bawah di layar lebar), sudut membulat di semua sisi, dan
+    // tinggi menyesuaikan isi. Ketuk area gelap di luar panel untuk menutup.
+    final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 896), // max-w-4xl
-              child: Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  gradient: WdGradients.modal,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
-                  ),
-                  boxShadow: WdShadows.dialog,
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: WdText.title.copyWith(
-                                fontSize: 20,
-                                height: 28 / 20,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Tutup',
-                            onPressed: submitting
-                                ? null
-                                : () => Navigator.of(context).maybePop(),
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              color: WdColors.navy,
-                            ),
-                          ),
-                        ],
-                      ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Semantics(
+              label: 'Tutup form',
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: close,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: wide ? 32 : 16,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 896), // max-w-4xl
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      gradient: WdGradients.modal,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: WdShadows.dialog,
                     ),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        children: [
-                          AnimatedSize(
-                            duration: const Duration(milliseconds: 200),
-                            child: alert == null
-                                ? const SizedBox(width: double.infinity)
-                                : Container(
-                                    width: double.infinity,
-                                    margin: const EdgeInsets.only(bottom: 16),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: WdColors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      alert!,
-                                      style: WdText.body.copyWith(
-                                        color: WdColors.berry,
-                                      ),
-                                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: WdText.title.copyWith(
+                                    fontSize: 20,
+                                    height: 28 / 20,
                                   ),
-                          ),
-                          ...panels,
-                        ],
-                      ),
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                        child: Row(
-                          children: [
-                            WdButton.outline(
-                              label: 'Batal',
-                              onPressed: submitting
-                                  ? null
-                                  : () => Navigator.of(context).maybePop(),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: HoloButton(
-                                  label: submitLabel,
-                                  icon: Icons.check_rounded,
-                                  loading: submitting,
-                                  onPressed: submitEnabled ? onSubmit : null,
                                 ),
                               ),
-                            ),
-                          ],
+                              IconButton(
+                                tooltip: 'Tutup',
+                                onPressed: submitting ? null : close,
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: WdColors.navy,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        Flexible(
+                          child: ListView(
+                            shrinkWrap: true,
+                            controller: scrollController,
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                            children: [
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 200),
+                                child: alert == null
+                                    ? const SizedBox(width: double.infinity)
+                                    : Container(
+                                        width: double.infinity,
+                                        margin: const EdgeInsets.only(
+                                          bottom: 16,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 12,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: context.sw.surface(
+                                            WdColors.white,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          alert!,
+                                          style: WdText.body.copyWith(
+                                            color: WdColors.berry,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                              ...panels,
+                            ],
+                          ),
+                        ),
+                        SafeArea(
+                          top: false,
+                          left: false,
+                          right: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                            child: Row(
+                              children: [
+                                WdButton.outline(
+                                  label: 'Batal',
+                                  onPressed: submitting ? null : close,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: HoloButton(
+                                      label: submitLabel,
+                                      icon: Icons.check_rounded,
+                                      loading: submitting,
+                                      onPressed: submitEnabled
+                                          ? onSubmit
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -207,7 +238,7 @@ InputDecoration wardrobeInputDecoration({String? hint, bool hasError = false}) {
     hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
     isDense: true,
     filled: true,
-    fillColor: WdColors.white,
+    // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
     counterText: '',
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     border: base,
@@ -244,10 +275,12 @@ class FormSelect extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.only(left: 12, right: 6),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.input(WdColors.white),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: hasError ? WdColors.berry : WdColors.navyAlpha(0.15),
+          color: hasError
+              ? WdColors.berry
+              : context.sw.border(WdColors.navyAlpha(0.15)),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -261,7 +294,7 @@ class FormSelect extends StatelessWidget {
             style: WdText.body.copyWith(color: WdColors.navy),
           ),
           borderRadius: BorderRadius.circular(12),
-          dropdownColor: WdColors.white,
+          dropdownColor: context.sw.menu(WdColors.white),
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: WdColors.navy,
@@ -315,6 +348,33 @@ class FormRow extends StatelessWidget {
           Expanded(child: children[i]),
         ],
       ],
+    );
+  }
+}
+
+/// Kotak dengan rasio tetap (mis. 4:3 seperti .wd-photo-drop) yang tingginya
+/// dibatasi, supaya di layar sempit pratinjau foto tidak memenuhi layar dan
+/// isian form tetap terlihat. Lebarnya tetap penuh.
+class CappedAspectBox extends StatelessWidget {
+  const CappedAspectBox({
+    required this.child,
+    this.aspectRatio = 4 / 3,
+    this.maxHeight = 240,
+    super.key,
+  });
+
+  final double aspectRatio;
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: constraints.maxWidth,
+        height: (constraints.maxWidth / aspectRatio).clamp(0, maxHeight),
+        child: child,
+      ),
     );
   }
 }

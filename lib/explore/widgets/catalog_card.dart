@@ -6,6 +6,7 @@ import '../../digital_wardrobe/widgets/wardrobe_image.dart';
 import '../../items_for_swap/models/item_for_swap.dart';
 import '../../items_for_swap/widgets/ifs_parts.dart';
 import '../../widgets/like_button.dart';
+import '../../theme/pink_theme.dart';
 
 /// Kartu katalog (templates/home/partials/catalog_card.html).
 class CatalogCard extends StatelessWidget {
@@ -42,9 +43,9 @@ class CatalogCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WdColors.navyAlpha(0.05)),
+        border: Border.all(color: context.sw.border(WdColors.navyAlpha(0.05))),
         boxShadow: WdShadows.card,
       ),
       child: Column(
@@ -59,7 +60,7 @@ class CatalogCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(
-                    color: WdColors.cream,
+                    color: context.sw.photo(WdColors.cream),
                     child: item.image.isEmpty
                         ? const SizedBox.expand()
                         : WardrobeImage(
@@ -165,17 +166,28 @@ class CatalogCard extends StatelessWidget {
                 ),
                 if (listing.meetingLocation.isNotEmpty) ...[
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 14,
-                    color: WdColors.slate,
-                  ),
-                  const SizedBox(width: 4),
+                  // Seperti website: lokasi rata kanan.
                   Flexible(
-                    child: Text(
-                      listing.meetingArea,
-                      overflow: TextOverflow.ellipsis,
-                      style: WdText.small,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: WdColors.slate,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              listing.meetingArea,
+                              overflow: TextOverflow.ellipsis,
+                              style: WdText.small,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -266,7 +278,7 @@ class _OutlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: WdColors.white,
+      color: context.sw.surface(WdColors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: WdColors.navyAlpha(0.15)),

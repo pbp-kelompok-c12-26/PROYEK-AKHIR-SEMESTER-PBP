@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/pink_theme.dart';
+
 /// Palet & gaya modul Digital Wardrobe.
 ///
 /// Semua nilai diambil dari CSS website SwapDrobe (tema "light"):
@@ -166,7 +168,8 @@ ThemeData wardrobeTheme(ThemeData base) {
   return base.copyWith(
     textTheme: textTheme,
     primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Poppins'),
-    scaffoldBackgroundColor: WdColors.cream,
+    scaffoldBackgroundColor: (base.extension<SwPalette>() ?? SwPalette.light)
+        .page(WdColors.cream),
     colorScheme: base.colorScheme.copyWith(
       primary: WdColors.navy,
       secondary: WdColors.plum,

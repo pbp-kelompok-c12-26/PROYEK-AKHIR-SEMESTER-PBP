@@ -123,7 +123,7 @@ InputDecoration accInputDecoration({
     errorMaxLines: 4,
     errorStyle: const TextStyle(color: AccColors.berry, fontSize: 12),
     filled: true,
-    fillColor: AccColors.white,
+    // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     suffixIcon: suffix,

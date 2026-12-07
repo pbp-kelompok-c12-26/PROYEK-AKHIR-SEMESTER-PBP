@@ -14,6 +14,8 @@ import '../models/item_for_swap.dart';
 import '../repositories/items_for_swap_repository.dart';
 import '../widgets/ifs_parts.dart';
 import '../widgets/swap_dialogs.dart';
+import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
 
 /// Halaman "Item Swap Saya" (templates/items_for_swap/index.html, views.index):
 /// tab aktif / selesai, cari nama pakaian, urutkan terbaru / terlama.
@@ -167,13 +169,13 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
   Widget build(BuildContext context) {
     return WardrobeTheme(
       child: ColoredBox(
-        color: WdColors.cream,
+        color: context.sw.page(WdColors.cream),
         child: RefreshIndicator(
           color: WdColors.berry,
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -204,6 +206,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
                   ),
                 ),
               ),
+              const SiteFooter(sidePadding: false),
             ],
           ),
         ),
@@ -228,7 +231,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
               hintText: 'Cari item untuk swap...',
               hintStyle: WdText.body.copyWith(color: WdColors.placeholder),
               filled: true,
-              fillColor: WdColors.white,
+              // Warna isi dari inputDecorationTheme (putih; tema pink: #FFF0F2).
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -244,9 +247,9 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: WdColors.white,
+            color: context.sw.surface(WdColors.white),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E5E5)),
+            border: Border.all(color: context.sw.border(Color(0xFFE5E5E5))),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
@@ -276,7 +279,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
     Widget shell(List<Widget> children) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: WdColors.white,
+        color: context.sw.surface(WdColors.white),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -366,7 +369,7 @@ class _InfoBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: IfsColors.info,
+        color: context.sw.info(IfsColors.info),
         borderRadius: BorderRadius.circular(12),
       ),
       child: const Text.rich(
