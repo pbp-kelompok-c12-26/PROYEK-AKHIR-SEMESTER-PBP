@@ -452,7 +452,7 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
 - **Asumsi yang perlu diperhatikan**: status *Pakaian tidak tersedia* disimpulkan dari daftar swap request yang masih terlihat oleh user, karena API tidak menyediakan status ini secara langsung (lihat Catatan teknis).
 - **Keputusan manusia**: filter default `color`/`gender` yang ada di `views.py` lokal (sisa latihan, belum di-commit) sengaja tidak diikuti; font Poppins diterapkan ke seluruh aplikasi mengikuti website.
 
-## Pengungkapan Penggunaan AI — Modul Outfit Calendar (Mobile)
+## Deklarasi Penggunaan AI — Modul Outfit Calendar (Mobile)
 
 ### Alat dan tujuan
 
@@ -471,7 +471,7 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
 - AI diminta menyamakan tampilan dengan `outfit_calendar/index.html` dan `outfit_calendar.css` website. Detail yang belum disamakan: efek *hover* "+ Jadwal" di tanggal kosong, serta halaman form dan detail yang di website berupa halaman/pop-up tersendiri (di aplikasi memakai halaman form dan *bottom sheet*).
 - Saat itu API kalender belum mengirim foto pakaian, sehingga foto kolase diambil dari daftar outfit. Pada tahap penyamaan (lihat bagian berikut), backend menambahkan foto dan label pakaian ke `worn_items`, dan detail jadwal dipindah dari *bottom sheet* ke halaman tersendiri seperti website.
 
-## Pengungkapan Penggunaan AI — Penyamaan Semua Modul dengan Website & Infrastruktur API
+## Deklarasi Penggunaan AI — Penyamaan Semua Modul dengan Website & Infrastruktur API
 
 ### Alat dan tujuan
 
@@ -507,3 +507,26 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
   - dua test form lokasi di `home`;
   - satu test penyimpanan Cloudinary.
 
+## Deklarasi Penggunaan AI — Modul Swap Request (Mobile)
+
+### Alat dan tujuan
+
+- **Alat**: Claude (Anthropic) di Claude Code, dipakai sebagai asisten pemrograman yang bisa membaca kedua repositori dan menjalankan `flutter analyze`, `flutter test`, serta test Django.
+- **Tujuan**: memindahkan modul Swap Request dari website Django ke Flutter dengan logika dan tampilan yang sama. Cakupannya model data, repository untuk `/api/swap-requests/`, filter dan pengelompokan request, halaman utama, detail, form, dan request terkirim, ditambah test dan rencana commit.
+
+### Strategi prompt
+
+- Instruksi utama penanggung jawab: logika, desain, warna, dan interaksi harus sama dengan website. Perubahan di modul lain hanya boleh kalau memang diperlukan, dan AI tidak boleh melakukan `git add`/`commit`.
+- AI diminta membaca `models.py`, `views.py`, `api_views.py`, serializer, template, CSS, dan JavaScript modul Swap Request di website sebagai acuan, lalu menuliskan rujukan ke file asal di komentar kode.
+- Penanggung jawab meminta penjelasan untuk bagian yang belum dipahami sebelum melanjutkan. Contohnya cara kerja CI/CD GitHub Actions, alasan format kode dicek di CI, penyebab push ditolak, dan cara memperbaiki pesan commit.
+- AI menyusun rencana commit bertahap. Penanggung jawab meninjau perubahan dan melakukan setiap commit, push, dan PR sendiri.
+
+### Keterbatasan AI dan perbaikan
+
+- **Kesalahan yang ditemukan saat pengujian**:
+  - satu test gagal karena predikat pengelompokan request masuk yang salah;
+  - `ListView` yang dirender malas (lazy) membuat elemen tidak ditemukan di test, diperbaiki dengan layar test yang lebih tinggi.
+
+  Keduanya ditemukan lewat `flutter test` yang dijalankan penanggung jawab, lalu diperbaiki.
+- **Tidak diuji di perangkat oleh AI**: AI hanya menjalankan analyzer, unit test, dan widget test. Uji alur lengkap dengan akun sungguhan di aplikasi dilakukan manual oleh penanggung jawab.
+- **Keputusan manusia**: *(isi sendiri, misalnya bagian yang kamu putuskan berbeda dari saran AI, atau yang kamu cek ulang di aplikasi)*
