@@ -17,6 +17,7 @@ import '../widgets/holo.dart';
 import '../widgets/item_card.dart';
 import '../widgets/outfit_card.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
 
 /// Halaman "Lemari Digital Saya" (templates/digital_wardrobe/index.html):
 /// hero + statistik, info, tab Koleksi Pakaian / Koleksi Outfit.
@@ -175,7 +176,7 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
                         horizontal,
                         24,
                         horizontal,
-                        provider.selectMode && onItemsTab ? 140 : 40,
+                        0,
                       ),
                       sliver: SliverToBoxAdapter(
                         child: Center(
@@ -185,6 +186,13 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
                           ),
                         ),
                       ),
+                    ),
+                    // Footer website; ruang ekstra di bawahnya untuk bar Mode Pilih.
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        bottom: provider.selectMode && onItemsTab ? 100 : 0,
+                      ),
+                      sliver: const SliverToBoxAdapter(child: SiteFooter()),
                     ),
                   ],
                 ),

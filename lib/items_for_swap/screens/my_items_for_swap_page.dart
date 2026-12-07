@@ -15,6 +15,7 @@ import '../repositories/items_for_swap_repository.dart';
 import '../widgets/ifs_parts.dart';
 import '../widgets/swap_dialogs.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
 
 /// Halaman "Item Swap Saya" (templates/items_for_swap/index.html, views.index):
 /// tab aktif / selesai, cari nama pakaian, urutkan terbaru / terlama.
@@ -174,7 +175,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -205,6 +206,7 @@ class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
                   ),
                 ),
               ),
+              const SiteFooter(sidePadding: false),
             ],
           ),
         ),

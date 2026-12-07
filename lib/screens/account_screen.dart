@@ -17,9 +17,44 @@ import '../items_for_swap/models/item_for_swap.dart';
 import 'login.dart';
 import 'register.dart';
 import '../theme/pink_theme.dart';
+import '../widgets/site_footer.dart';
+import '../widgets/site_header.dart';
 
 /// Hasil pop halaman Akun: buka tab Item Swap (tombol "Atur pakaian swap kamu").
 const openItemsForSwapResult = 'open-items-for-swap';
+
+/// Log Out (menu akun header & halaman Profil): keluar dari server, hapus sesi
+/// tersimpan, lalu buka halaman Login.
+Future<void> logoutAndGoToLogin(BuildContext context) async {
+  final request = context.read<CookieRequest>();
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+
+  String message = 'Kamu sudah keluar.';
+  try {
+    final response = await request.logout(apiUrl('/auth/logout/'));
+    if (response['status'] == true) message = response['message'] ?? message;
+  } catch (_) {
+    // Server tidak terjangkau: tetap keluar di perangkat ini.
+  }
+
+  // pbp_django_auth belum menghapus cookie yang tersimpan saat logout;
+  // bersihkan supaya aplikasi tidak menganggap masih login saat dibuka lagi.
+  request.loggedIn = false;
+  request.jsonData = {};
+  request.cookies = {};
+  request.headers.remove('cookie');
+  await request.persist('{}');
+  CurrentUser.profile.value = null;
+
+  navigator.pushAndRemoveUntil(
+    MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+    (route) => false,
+  );
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
 
 /// Halaman "Profil Saya" (sama dengan templates/accounts/profile.html di web).
 class AccountScreen extends StatefulWidget {
@@ -33,7 +68,6 @@ class _AccountScreenState extends State<AccountScreen> {
   UserProfile? _profile;
   String? _error;
   bool _loading = false;
-  bool _loggingOut = false;
   List<ItemForSwap> _listings = const [];
 
   @override
@@ -55,6 +89,7 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       if (response is Map<String, dynamic> && response['status'] == true) {
         setState(() => _profile = UserProfile.fromJson(response));
+        CurrentUser.profile.value = _profile;
         _loadListings();
       } else {
         setState(
@@ -91,37 +126,6 @@ class _AccountScreenState extends State<AccountScreen> {
     _load();
   }
 
-  Future<void> _logout() async {
-    final request = context.read<CookieRequest>();
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    setState(() => _loggingOut = true);
-
-    String message = 'Kamu sudah keluar.';
-    try {
-      final response = await request.logout(apiUrl('/auth/logout/'));
-      if (response['status'] == true) message = response['message'] ?? message;
-    } catch (_) {
-      // Server tidak terjangkau: tetap keluar di perangkat ini.
-    }
-
-    // pbp_django_auth belum menghapus cookie yang tersimpan saat logout;
-    // bersihkan supaya aplikasi tidak menganggap masih login saat dibuka lagi.
-    request.loggedIn = false;
-    request.jsonData = {};
-    request.cookies = {};
-    request.headers.remove('cookie');
-    await request.persist('{}');
-
-    navigator.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final loggedIn = context.read<CookieRequest>().loggedIn;
@@ -130,16 +134,8 @@ class _AccountScreenState extends State<AccountScreen> {
       data: accountTheme(context),
       child: Scaffold(
         backgroundColor: context.sw.page(AccColors.cream),
-        appBar: AppBar(
-          title: const Text(
-            'Akun & Profil',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          backgroundColor: context.sw.page(AccColors.cream),
-          foregroundColor: AccColors.navy,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-        ),
+        // Header website yang sama dengan halaman utama.
+        appBar: SiteHeader(onOpenProfile: _load),
         body: loggedIn ? _buildProfile() : const _GuestView(),
       ),
     );
@@ -169,19 +165,22 @@ class _AccountScreenState extends State<AccountScreen> {
                 children: [
                   ProfileIdentityCard(profile: profile),
                   const SizedBox(height: 20),
-                  ProfileStatCard(
-                    label: 'Pakaian tersedia untuk swap',
-                    value: profile.swapCount,
-                  ),
-                  const SizedBox(height: 12),
-                  ProfileStatCard(
-                    label: 'Swap selesai',
-                    value: profile.completedSwapCount,
-                  ),
-                  const SizedBox(height: 12),
-                  ProfileStatCard(
-                    label: 'Like didapatkan',
-                    value: profile.likesReceivedCount,
+                  // .acc-stats: 1 kolom, 3 kolom mulai 640px (jarak 1rem).
+                  _StatsGrid(
+                    children: [
+                      ProfileStatCard(
+                        label: 'Pakaian tersedia untuk swap',
+                        value: profile.swapCount,
+                      ),
+                      ProfileStatCard(
+                        label: 'Swap selesai',
+                        value: profile.completedSwapCount,
+                      ),
+                      ProfileStatCard(
+                        label: 'Like didapatkan',
+                        value: profile.likesReceivedCount,
+                      ),
+                    ],
                   ),
                 ],
               )
@@ -212,41 +211,28 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ],
       ],
-      const SizedBox(height: 24),
-      OutlinedButton.icon(
-        onPressed: _loggingOut ? null : _logout,
-        icon: const Icon(Icons.logout),
-        label: Text(_loggingOut ? 'Keluar...' : 'Keluar'),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AccColors.berry,
-          side: BorderSide(color: AccColors.berry.withValues(alpha: 0.4)),
-          backgroundColor: context.sw.surface(AccColors.white),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
     ];
 
+    // .sw-main + .acc-page (max-width 72rem, antar bagian 1.5rem).
+    final wide = MediaQuery.sizeOf(context).width >= 640;
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: EdgeInsets.only(top: wide ? 40 : 32),
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1152),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
               ),
             ),
           ),
+          const SiteFooter(),
         ],
       ),
     );
@@ -806,6 +792,39 @@ class AccHeroButton extends StatelessWidget {
         children: [
           if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
           Flexible(child: Text(label)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu statistik: bertumpuk di layar sempit, 3 kolom mulai 640px.
+class _StatsGrid extends StatelessWidget {
+  const _StatsGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < 640) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: 16),
+            children[i],
+          ],
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: 16),
+            Expanded(child: children[i]),
+          ],
         ],
       ),
     );

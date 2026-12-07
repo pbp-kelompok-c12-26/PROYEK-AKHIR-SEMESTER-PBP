@@ -14,6 +14,7 @@ import '../widgets/request_row.dart';
 import '../widgets/swap_banner.dart';
 import '../widgets/swap_dialogs.dart';
 import '../widgets/swap_parts.dart';
+import '../../widgets/site_footer.dart';
 
 /// Halaman "Permintaan Swap" (templates/swap_requests/index.html):
 /// banner ringkasan, tab Request masuk / Request kamu, filter status,
@@ -168,7 +169,7 @@ class _SwapRequestsHomeScreenState extends State<SwapRequestsHomeScreen> {
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         children: [
           SwapHoloBanner(
             summary: summaryRows(_all),
@@ -184,6 +185,7 @@ class _SwapRequestsHomeScreenState extends State<SwapRequestsHomeScreen> {
           ),
           const SizedBox(height: 24),
           ..._content(),
+          const SiteFooter(sidePadding: false),
         ],
       ),
     );

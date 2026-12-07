@@ -18,6 +18,8 @@ import '../../screens/login.dart';
 import '../../widgets/location_input.dart';
 import '../account_repository.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
+import '../../widgets/site_header.dart';
 
 /// Tab pengaturan akun (.acc-settings-tab).
 enum AccountSettingsTab { profile, security }
@@ -59,14 +61,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.sw.page(WdColors.cream),
-      appBar: AppBar(
-        backgroundColor: context.sw.page(WdColors.cream),
-        foregroundColor: WdColors.navy,
-        scrolledUnderElevation: 0,
-        title: const Text('Pengaturan Akun'),
-      ),
+      appBar: const SiteHeader(),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
         children: [
           Text(
             'PENGATURAN AKUN',
@@ -95,6 +92,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _ProfileForm(repo: _repo)
           else
             _SecurityForm(repo: _repo),
+          const SiteFooter(sidePadding: false),
         ],
       ),
     );

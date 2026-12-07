@@ -3,8 +3,6 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'account/widgets/login_required_view.dart';
-import 'explore/screens/liked_items_page.dart';
-import 'explore/widgets/auth_required_dialog.dart';
 import 'items_for_swap/items_for_swap_routes.dart';
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
@@ -17,7 +15,7 @@ import 'swap_requests/state/swap_unread_counter.dart';
 import 'swap_requests/swap_request_routes.dart';
 import 'theme/pink_theme.dart';
 import 'widgets/app_nav.dart';
-import 'widgets/theme_toggle.dart';
+import 'widgets/site_header.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,8 +24,8 @@ Future<void> main() async {
   runApp(const SwapDrobeApp());
 }
 
-/// Latar halaman tema standar.
-const _pageColor = Color(0xFFFFFAFC);
+/// Latar halaman tema standar (--sw-cream di website).
+const _pageColor = Color(0xFFF7F5F0);
 
 class SwapDrobeApp extends StatelessWidget {
   const SwapDrobeApp({super.key, this.themeController});
@@ -46,7 +44,7 @@ class SwapDrobeApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: plum),
       scaffoldBackgroundColor: palette.page(page),
       appBarTheme: AppBarTheme(
-        backgroundColor: pink ? PinkColors.header : page,
+        backgroundColor: pink ? PinkColors.header : Colors.white,
         foregroundColor: const Color(0xFF34252B),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -56,7 +54,7 @@ class SwapDrobeApp extends StatelessWidget {
             : null,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: pink ? PinkColors.header : page,
+        backgroundColor: pink ? PinkColors.header : Colors.white,
         indicatorColor: pink
             ? PinkColors.navIndicator
             : const Color(0xFFF2DCE5),
@@ -179,59 +177,8 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       // Transparan di tema pink supaya gradasi halaman terlihat.
       backgroundColor: context.sw.page(_pageColor),
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.checkroom_rounded,
-                color: Colors.white,
-                size: 21,
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Wordmark website: "swapdrobe" huruf kecil. Flexible + scaleDown
-            // supaya tidak terpotong di layar sempit (ada 3 tombol di kanan).
-            const Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'swapdrobe',
-                  semanticsLabel: 'SwapDrobe',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          // Ikon hati di navbar website -> halaman "Pakaian yang kamu sukai".
-          IconButton(
-            tooltip: 'Disukai',
-            onPressed: () => context.read<CookieRequest>().loggedIn
-                ? openLikedItems(context)
-                : showAuthRequiredDialog(context),
-            icon: const Icon(Icons.favorite_border_rounded),
-          ),
-          // Tombol tema pink di antara Disukai dan Akun, seperti navbar website.
-          const ThemeToggle(),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Akun dan profil',
-            onPressed: _openAccount,
-            icon: const Icon(Icons.account_circle_outlined),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      // Header website (.sw-header): logo, Disukai, tema pink, menu akun.
+      appBar: SiteHeader(onOpenProfile: _openAccount),
       body: IndexedStack(
         index: _selectedIndex,
         // Tamu ("Lanjutkan Tanpa Akun") hanya bisa membuka Jelajahi; modul lain

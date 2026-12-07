@@ -19,6 +19,8 @@ import '../explore_repository.dart';
 import '../widgets/catalog_card.dart';
 import '../widgets/catalog_pagination.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
+import '../../widgets/site_header.dart';
 
 /// Buka halaman "Pakaian yang kamu sukai" (/liked/).
 Future<void> openLikedItems(BuildContext context) {
@@ -131,15 +133,11 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
     final page = _page;
     return Scaffold(
       backgroundColor: context.sw.page(WdColors.cream),
-      appBar: AppBar(
-        backgroundColor: context.sw.page(WdColors.cream),
-        foregroundColor: WdColors.navy,
-        title: const Text('Disukai'),
-      ),
+      appBar: const SiteHeader(),
       body: RefreshIndicator(
         onRefresh: () => _load(page: _page?.page ?? 1),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
           children: [
             _hero(page?.count ?? 0),
             const SizedBox(height: 16),
@@ -158,6 +156,7 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
             ),
             const SizedBox(height: 20),
             _body(page),
+            const SiteFooter(sidePadding: false),
           ],
         ),
       ),

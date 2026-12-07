@@ -14,6 +14,8 @@ import '../../swap_requests/swap_request_routes.dart';
 import '../account_repository.dart';
 import '../account_theme.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
+import '../../widgets/site_header.dart';
 
 /// Profil publik (templates/accounts/public_profile.html). Nomor HP tidak
 /// pernah ditampilkan.
@@ -108,16 +110,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       data: accountTheme(context),
       child: Scaffold(
         backgroundColor: context.sw.page(AccColors.cream),
-        appBar: AppBar(
-          title: Text('@${widget.username}'),
-          backgroundColor: context.sw.page(AccColors.cream),
-          foregroundColor: AccColors.navy,
-          scrolledUnderElevation: 0,
-        ),
+        appBar: const SiteHeader(),
         body: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 32, 16, 0),
             children: [
               ProfileHero(
                 eyebrow: 'PROFIL PUBLIK',
@@ -192,6 +189,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     ],
                   ),
               ],
+              const SiteFooter(sidePadding: false),
             ],
           ),
         ),

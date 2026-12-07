@@ -21,6 +21,7 @@ import '../widgets/auth_required_dialog.dart';
 import '../widgets/catalog_card.dart';
 import '../widgets/catalog_pagination.dart';
 import '../widgets/hero_carousel.dart';
+import '../../widgets/site_footer.dart';
 import '../../theme/pink_theme.dart';
 
 /// Halaman Jelajahi (templates/home/index.html).
@@ -227,6 +228,10 @@ class ExplorePageState extends State<ExplorePage> {
     if (await _requireAccount()) AppNav.selectTab?.call(1);
   }
 
+  void _openRequests() async {
+    if (await _requireAccount()) AppNav.selectTab?.call(4);
+  }
+
   void _createOutfit() async {
     if (await _requireAccount()) AppNav.openAddOutfit();
   }
@@ -234,46 +239,86 @@ class ExplorePageState extends State<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     final page = _page;
+    // .sw-main: padding 16px (24px mulai 640px), atas 32px (40px); antar
+    // bagian .home-page berjarak 2rem.
+    final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
     return RefreshIndicator(
       onRefresh: () => _load(page: _page?.page ?? 1),
       child: ListView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: EdgeInsets.only(top: wide ? 40 : 32),
         children: [
-          // Urutan seperti templates/home/index.html: sapaan, hero, pencarian.
-          _greeting(page?.userName ?? ''),
-          const SizedBox(height: 20),
-          HeroCarousel(
-            onExplore: _scrollToCatalog,
-            onOffer: _offer,
-            onWardrobe: _openWardrobe,
-            onCreateOutfit: _createOutfit,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Urutan seperti templates/home/index.html: sapaan, hero, pencarian.
+                _greeting(page?.userName ?? ''),
+                const SizedBox(height: 32),
+                HeroCarousel(
+                  onExplore: _scrollToCatalog,
+                  onOffer: _offer,
+                  onWardrobe: _openWardrobe,
+                  onCreateOutfit: _createOutfit,
+                  onRequests: _openRequests,
+                ),
+                const SizedBox(height: 32),
+                _searchBar(),
+                const SizedBox(height: 12),
+                _filterPanel(page?.shoeError ?? ''),
+                const SizedBox(height: 32),
+                KeyedSubtree(key: _catalogKey, child: _results(page)),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
-          _searchBar(),
-          const SizedBox(height: 12),
-          _filterPanel(page?.shoeError ?? ''),
-          const SizedBox(height: 24),
-          KeyedSubtree(key: _catalogKey, child: _results(page)),
+          const SiteFooter(),
         ],
       ),
     );
   }
 
   Widget _greeting(String userName) {
+    // .home-greet: judul 24px (30px mulai 640px), nama pengguna tebal navy.
+    final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Temukan pakaian barumu.', style: WdText.pageTitle),
-        const SizedBox(height: 6),
         Text(
-          _guest
-              ? 'Jelajahi pakaian yang siap kamu ajak berpetualang lagi. '
-                    'Masuk untuk mengajukan swap dan menyukai item.'
-              : 'Hai, ${userName.isEmpty ? 'kamu' : userName}! Ada banyak '
-                    'pakaian yang siap kamu ajak berpetualang lagi.',
-          style: WdText.body,
+          'Temukan pakaian barumu.',
+          style: WdText.pageTitle.copyWith(
+            fontSize: wide ? 30 : 24,
+            height: wide ? 36 / 30 : 32 / 24,
+            fontWeight: FontWeight.w800,
+            letterSpacing: (wide ? 30 : 24) * -0.025,
+          ),
         ),
+        const SizedBox(height: 4),
+        if (_guest)
+          const Text(
+            'Jelajahi pakaian yang siap kamu ajak berpetualang lagi. '
+            'Masuk untuk mengajukan swap dan menyukai item.',
+            style: WdText.body,
+          )
+        else
+          Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'Hai, '),
+                TextSpan(
+                  text: userName.isEmpty ? 'kamu' : userName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: WdColors.navy,
+                  ),
+                ),
+                const TextSpan(
+                  text: '! Ada banyak pakaian yang siap kamu ajak berpetualang lagi.',
+                ),
+              ],
+            ),
+            style: WdText.body,
+          ),
       ],
     );
   }

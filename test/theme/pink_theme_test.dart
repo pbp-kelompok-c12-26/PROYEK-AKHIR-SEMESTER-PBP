@@ -68,8 +68,9 @@ void main() {
   group('buildTheme', () {
     test('tema standar sama seperti sebelumnya', () {
       final theme = SwapDrobeApp.buildTheme(pink: false);
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFFFFAFC));
-      expect(theme.appBarTheme.backgroundColor, const Color(0xFFFFFAFC));
+      // .sw-page: --sw-cream; .sw-header: putih.
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF7F5F0));
+      expect(theme.appBarTheme.backgroundColor, Colors.white);
       expect(theme.inputDecorationTheme.fillColor, Colors.white);
       expect(theme.extension<SwPalette>()!.isPink, isFalse);
     });

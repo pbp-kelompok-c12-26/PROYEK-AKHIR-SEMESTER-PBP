@@ -73,6 +73,7 @@ flutter:
   assets:
     - assets/images/burhan_onboarding.png
     - assets/images/swapdrobe_logo.svg
+    - assets/images/swapdrobe_logo_white.svg
     - assets/images/login-hero.png
 
   # Font Poppins (sama dengan website SwapDrobe), dipakai modul Digital Wardrobe.

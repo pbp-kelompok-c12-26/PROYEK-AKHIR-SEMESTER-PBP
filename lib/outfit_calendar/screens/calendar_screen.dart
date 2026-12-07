@@ -14,6 +14,7 @@ import '../widgets/calendar_hero.dart';
 import '../widgets/month_calendar.dart';
 import '../widgets/schedule_card.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/site_footer.dart';
 
 /// Halaman utama modul Outfit Calendar (tab "Kalender").
 ///
@@ -186,7 +187,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onRefresh: _reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 40),
+            padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 0),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -219,6 +220,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
               ),
+              const SiteFooter(sidePadding: false),
             ],
           ),
         );
