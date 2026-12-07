@@ -2,7 +2,7 @@
     <!-- Wajib untuk APK release: aplikasi mengakses backend Django (PWS) lewat internet -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="swapdrobe_mobile"
+        android:label="SwapDrobe"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
