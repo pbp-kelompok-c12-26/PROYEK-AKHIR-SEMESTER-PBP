@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../digital_wardrobe/data/wardrobe_api.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/common.dart';
+import '../../digital_wardrobe/widgets/form_parts.dart';
 import '../../digital_wardrobe/widgets/holo.dart';
 import '../../digital_wardrobe/widgets/wardrobe_image.dart';
 import '../data/swap_request_repository.dart';
@@ -325,8 +326,7 @@ class _SwapRequestFormScreenState extends State<SwapRequestFormScreen> {
     return _FormPanel(
       children: [
         Text('Pakaian yang kamu tawarkan', style: title),
-        AspectRatio(
-          aspectRatio: 4 / 3,
+        CappedAspectBox(
           child: CustomPaint(
             foregroundPainter: offered == null
                 ? _DashedBorderPainter(color: WdColors.navyAlpha(0.2))

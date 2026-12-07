@@ -341,8 +341,7 @@ class _ItemForSwapFormPageState extends State<ItemForSwapFormPage> {
           selected?.label ??
           'Tambahkan pakaian dari wardrobe-mu untuk melihat pratinjau';
     }
-    return AspectRatio(
-      aspectRatio: 4 / 3,
+    return CappedAspectBox(
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(

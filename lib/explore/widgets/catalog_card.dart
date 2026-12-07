@@ -166,17 +166,28 @@ class CatalogCard extends StatelessWidget {
                 ),
                 if (listing.meetingLocation.isNotEmpty) ...[
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 14,
-                    color: WdColors.slate,
-                  ),
-                  const SizedBox(width: 4),
+                  // Seperti website: lokasi rata kanan.
                   Flexible(
-                    child: Text(
-                      listing.meetingArea,
-                      overflow: TextOverflow.ellipsis,
-                      style: WdText.small,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: WdColors.slate,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              listing.meetingArea,
+                              overflow: TextOverflow.ellipsis,
+                              style: WdText.small,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

@@ -76,7 +76,7 @@ void main() {
 
     // Modul Jelajahi: hero carousel + katalog (tanpa server: gagal muat).
     expect(
-      find.text('Swap what you have. Refresh your wardrobe.'),
+      find.text('Swap what you have.\nRefresh your wardrobe.'),
       findsOneWidget,
     );
     expect(

@@ -103,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 48, 20, 32),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Form(
@@ -212,7 +212,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               // Tombol tema pink, sama dengan header website di halaman login.
-              const Positioned(top: 4, right: 12, child: ThemeToggle()),
+              const Positioned(top: 8, right: 16, child: ThemeToggle()),
             ],
           ),
         ),

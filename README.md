@@ -55,12 +55,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/screenshots/demo.gif" width="260" alt="Demo alur swap dari Jelajahi sampai selesai"><br>
-  <sub>Demo: menyukai item di Jelajahi, mengajukan swap, menerima request, lalu menyelesaikan pertukaran.</sub>
-</p>
-
-Screenshot diambil dari APK release yang terhubung ke backend PWS. Daftar nama file ada di [`docs/screenshots/README.md`](docs/screenshots/README.md).
+Screenshot diambil dari aplikasi pada ukuran layar HP (375×812) yang terhubung ke backend Django dengan data uji. Daftar nama file ada di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
 ## Anggota Kelompok
 

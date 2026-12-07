@@ -143,28 +143,18 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
           children: [
             _hero(page?.count ?? 0),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _search,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _submitSearch(),
-                    style: WdText.body.copyWith(color: WdColors.navy),
-                    decoration:
-                        wardrobeInputDecoration(
-                          hint: 'Cari pakaian yang kamu sukai...',
-                        ).copyWith(
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: WdColors.slate,
-                          ),
-                        ),
+            // .home-liked-search: hanya kolom cari, dikirim dengan Enter.
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _submitSearch(),
+              style: WdText.body.copyWith(color: WdColors.navy),
+              decoration:
+                  wardrobeInputDecoration(
+                    hint: 'Cari pakaian yang kamu sukai...',
+                  ).copyWith(
+                    prefixIcon: const Icon(Icons.search, color: WdColors.slate),
                   ),
-                ),
-                const SizedBox(width: 8),
-                HoloButton(label: 'Cari', onPressed: _submitSearch),
-              ],
             ),
             const SizedBox(height: 20),
             _body(page),
@@ -182,16 +172,18 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [WdColors.berry, Color(0xFFC65A86), WdColors.pink],
+          colors: [WdColors.berry, Color(0xFFC65A86), Color(0xFF8F86D6)],
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Koleksi pribadimu',
+            'KOLEKSI PRIBADIMU',
             style: WdText.eyebrow.copyWith(
-              color: WdColors.white.withValues(alpha: 0.85),
+              color: WdColors.white.withValues(alpha: 0.8),
+              fontSize: 12,
+              letterSpacing: 12 * 0.16,
             ),
           ),
           const SizedBox(height: 8),
@@ -209,26 +201,20 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
               color: WdColors.white.withValues(alpha: 0.9),
             ),
           ),
-          const SizedBox(height: 14),
-          InkWell(
-            onTap: _explore,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Sukai lebih banyak pakaian',
-                  style: WdText.body.copyWith(
-                    color: WdColors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.arrow_forward,
-                  size: 16,
-                  color: WdColors.white,
-                ),
-              ],
+          const SizedBox(height: 16),
+          // .home-liked-hero__link: tombol putih, ikon panah di depan.
+          FilledButton.icon(
+            onPressed: _explore,
+            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+            label: const Text('Sukai lebih banyak pakaian'),
+            style: FilledButton.styleFrom(
+              backgroundColor: WdColors.white,
+              foregroundColor: WdColors.navy,
+              shape: const StadiumBorder(),
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              elevation: 2,
+              textStyle: WdText.button,
             ),
           ),
         ],

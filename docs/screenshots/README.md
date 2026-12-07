@@ -1,12 +1,12 @@
 # Screenshot aplikasi
 
-Taruh screenshot APK di folder ini dengan nama berikut supaya langsung tampil di README utama.
-Disarankan rasio HP (mis. 1080×2400), format PNG, ukuran < 500 KB per file.
+Screenshot aplikasi di ukuran layar HP (375×812, piksel 750×1624) yang tampil di README utama.
+Kalau mengganti gambar, pakai nama file yang sama dan format PNG.
 
 | File | Halaman |
 | :--- | :--- |
 | `login.png` | Login |
-| `onboarding.png` | Onboarding (langkah profil/ukuran) |
+| `onboarding.png` | Onboarding (langkah Welcome) |
 | `jelajahi.png` | Jelajahi: hero carousel + katalog |
 | `jelajahi-filter.png` | Jelajahi: panel filter terbuka |
 | `disukai.png` | Pakaian yang kamu sukai |
@@ -23,4 +23,3 @@ Disarankan rasio HP (mis. 1080×2400), format PNG, ukuran < 500 KB per file.
 | `detail-swap-request.png` | Detail swap request |
 | `profil.png` | Profil Saya |
 | `edit-profil.png` | Edit Profil Kamu |
-| `demo.gif` | Demo alur (opsional, < 5 MB) |

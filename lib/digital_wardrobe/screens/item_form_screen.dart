@@ -321,8 +321,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           label: 'Pilih foto pakaian',
           child: GestureDetector(
             onTap: _submitting ? null : _pickImage,
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
+            child: CappedAspectBox(
               child: CustomPaint(
                 foregroundPainter: _DashedBorderPainter(
                   color: error != null

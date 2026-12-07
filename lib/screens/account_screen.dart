@@ -153,11 +153,13 @@ class _AccountScreenState extends State<AccountScreen> {
           if (profile != null)
             AccHeroButton(
               label: 'Lihat Profil Publik',
+              icon: Icons.visibility_outlined,
               ghost: true,
               onPressed: () => openPublicProfile(context, profile.username),
             ),
           AccHeroButton(
             label: 'Edit dan Atur Profil',
+            icon: Icons.manage_accounts_outlined,
             onPressed: _openSettings,
           ),
         ],
@@ -765,6 +767,7 @@ class AccHeroButton extends StatelessWidget {
   const AccHeroButton({
     required this.label,
     required this.onPressed,
+    this.icon,
     this.ghost = false,
     super.key,
   });
@@ -772,6 +775,9 @@ class AccHeroButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   final bool ghost;
+
+  /// Ikon di depan label, seperti tombol di website (mata / atur profil).
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -795,7 +801,13 @@ class AccHeroButton extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-      child: Text(label),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
+          Flexible(child: Text(label)),
+        ],
+      ),
     );
   }
 }

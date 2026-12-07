@@ -67,11 +67,16 @@ class _HeroCarouselState extends State<HeroCarousel> {
       _Slide(
         gradient: const [WdColors.berry, Color(0xFFC65A86), Color(0xFF8F86D6)],
         eyebrow: 'SWAPDROBE · TUKAR, BUKAN BELI',
-        title: 'Swap what you have. Refresh your wardrobe.',
+        title: 'Swap what you have.\nRefresh your wardrobe.',
         lead: 'Atur lemari, rencanakan outfit, dan tukar pakaian. Semua dalam satu tempat.',
         stickers: const ['Like New', 'EU 38', 'Unisex', 'Available'],
         actions: [
-          _HeroAction('Mulai jelajahi', widget.onExplore, primary: true),
+          _HeroAction(
+            'Mulai jelajahi',
+            widget.onExplore,
+            primary: true,
+            arrow: true,
+          ),
           _HeroAction('Tawarkan bajumu', widget.onOffer),
         ],
       ),
@@ -84,10 +89,15 @@ class _HeroCarouselState extends State<HeroCarousel> {
         dark: true,
         eyebrowColor: const Color(0xFF2F5D3A),
         eyebrow: 'PAKAI LAGI, BAGI CERITA BARU.',
-        title: 'Pakaian Lama, Cerita Baru.',
+        title: 'Pakaian Lama,\nCerita Baru.',
         lead: 'Simpan semua pakaianmu di lemari digital, lalu beri yang jarang dipakai kesempatan kedua.',
         actions: [
-          _HeroAction('Buka lemariku', widget.onWardrobe, primary: true),
+          _HeroAction(
+            'Buka lemariku',
+            widget.onWardrobe,
+            primary: true,
+            arrow: true,
+          ),
         ],
       ),
       _Slide(
@@ -98,7 +108,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
         ],
         dark: true,
         eyebrow: 'MIX & MATCH',
-        title: 'Padu-padankan jadi outfit favorit.',
+        title: 'Padu-padankan\njadi outfit favorit.',
         lead: 'Pilih sampai 5 pakaian dari lemarimu, simpan sebagai outfit, lalu jadwalkan di Kalender Outfit.',
         stickers: const ['Casual Kampus', '5 pakaian', '5/5 dipilih'],
         actions: [
@@ -117,12 +127,20 @@ class _HeroCarouselState extends State<HeroCarousel> {
       ),
     ];
 
+    // .home-slide: min-height 22rem dan tumbuh mengikuti isi. PageView butuh
+    // tinggi tetap, jadi di layar sempit (teks lebih banyak baris) dibuat lebih
+    // tinggi supaya isi slide tidak terpotong.
+    final width = MediaQuery.sizeOf(context).width;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final height =
+        (width < 400 ? 365.0 : (width < 640 ? 350.0 : 340.0)) *
+        textScale.clamp(1.0, 1.3);
     return Column(
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: SizedBox(
-            height: 340,
+            height: height,
             child: PageView(
               controller: _controller,
               onPageChanged: (index) {
@@ -165,11 +183,19 @@ class _HeroCarouselState extends State<HeroCarousel> {
 }
 
 class _HeroAction {
-  const _HeroAction(this.label, this.onTap, {this.primary = false});
+  const _HeroAction(
+    this.label,
+    this.onTap, {
+    this.primary = false,
+    this.arrow = false,
+  });
 
   final String label;
   final VoidCallback onTap;
   final bool primary;
+
+  /// Ikon panah di kanan label (website: Mulai jelajahi →, Buka lemariku →).
+  final bool arrow;
 }
 
 class _Slide extends StatelessWidget {
@@ -200,6 +226,9 @@ class _Slide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = dark ? WdColors.navy : WdColors.white;
+    // Stiker ada di ilustrasi .home-slide__art yang disembunyikan di bawah 768px.
+    final showStickers =
+        stickers.isNotEmpty && MediaQuery.sizeOf(context).width >= 768;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -281,7 +310,7 @@ class _Slide extends StatelessWidget {
                 ),
             ],
             const Spacer(),
-            if (stickers.isNotEmpty)
+            if (showStickers)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Wrap(
@@ -311,30 +340,59 @@ class _Slide extends StatelessWidget {
               ),
             if (actions.isNotEmpty)
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final action in actions)
-                    FilledButton(
-                      onPressed: action.onTap,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: action.primary
-                            ? (dark ? WdColors.btnNavy : WdColors.white)
-                            : WdColors.white.withValues(alpha: 0.18),
-                        foregroundColor: action.primary
-                            ? (dark ? WdColors.white : WdColors.navy)
-                            : WdColors.white,
-                        shape: const StadiumBorder(),
-                        minimumSize: const Size(0, 44),
-                        textStyle: WdText.button,
-                      ),
-                      child: Text(action.label),
-                    ),
-                ],
+                spacing: 12,
+                runSpacing: 12,
+                children: [for (final action in actions) _actionButton(action)],
               ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _actionButton(_HeroAction action) {
+    final child = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(action.label),
+        if (action.arrow) ...[
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward_rounded, size: 18),
+        ],
+      ],
+    );
+    const padding = EdgeInsets.symmetric(horizontal: 20);
+    if (!action.primary) {
+      // .home-slide__btn-outline: garis putih 2px, latar transparan.
+      return OutlinedButton(
+        onPressed: action.onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: WdColors.white,
+          side: BorderSide(
+            color: WdColors.white.withValues(alpha: 0.8),
+            width: 2,
+          ),
+          shape: const StadiumBorder(),
+          minimumSize: const Size(0, 44),
+          padding: padding,
+          textStyle: WdText.button,
+        ),
+        child: child,
+      );
+    }
+    // Slide terang: tombol navy (.sw-btn-holo). Slide gelap: putih, teks berry
+    // (.home-slide__btn-white).
+    return FilledButton(
+      onPressed: action.onTap,
+      style: FilledButton.styleFrom(
+        backgroundColor: dark ? WdColors.btnNavy : WdColors.white,
+        foregroundColor: dark ? WdColors.white : WdColors.berry,
+        shape: const StadiumBorder(),
+        minimumSize: const Size(0, 44),
+        padding: padding,
+        textStyle: WdText.button,
+      ),
+      child: child,
     );
   }
 }

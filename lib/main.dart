@@ -197,9 +197,18 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text(
-              'SwapDrobe',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            // Wordmark website: "swapdrobe" huruf kecil. Flexible + scaleDown
+            // supaya tidak terpotong di layar sempit (ada 3 tombol di kanan).
+            const Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'swapdrobe',
+                  semanticsLabel: 'SwapDrobe',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
             ),
           ],
         ),

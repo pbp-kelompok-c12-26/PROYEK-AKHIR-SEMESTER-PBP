@@ -240,15 +240,16 @@ class ExplorePageState extends State<ExplorePage> {
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
+          // Urutan seperti templates/home/index.html: sapaan, hero, pencarian.
+          _greeting(page?.userName ?? ''),
+          const SizedBox(height: 20),
           HeroCarousel(
             onExplore: _scrollToCatalog,
             onOffer: _offer,
             onWardrobe: _openWardrobe,
             onCreateOutfit: _createOutfit,
           ),
-          const SizedBox(height: 28),
-          _greeting(page?.userName ?? ''),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           _searchBar(),
           const SizedBox(height: 12),
           _filterPanel(page?.shoeError ?? ''),
@@ -278,24 +279,42 @@ class ExplorePageState extends State<ExplorePage> {
   }
 
   Widget _searchBar() {
+    final field = TextField(
+      controller: _search,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _submitSearch(),
+      style: WdText.body.copyWith(color: WdColors.navy),
+      decoration: wardrobeInputDecoration(
+        hint: 'Cari pakaian, kategori, atau pemilik...',
+      ).copyWith(prefixIcon: const Icon(Icons.search, color: WdColors.slate)),
+    );
+    // .home-search: kolom di bawah 640px (tombol selebar layar), baris di atasnya.
+    if (MediaQuery.sizeOf(context).width < WdBreakpoints.sm) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: 12),
+          HoloButton(
+            label: 'Cari pakaian',
+            icon: Icons.search,
+            expand: true,
+            height: 48,
+            onPressed: _submitSearch,
+          ),
+        ],
+      );
+    }
     return Row(
       children: [
-        Expanded(
-          child: TextField(
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _submitSearch(),
-            style: WdText.body.copyWith(color: WdColors.navy),
-            decoration:
-                wardrobeInputDecoration(
-                  hint: 'Cari pakaian, kategori, atau pemilik...',
-                ).copyWith(
-                  prefixIcon: const Icon(Icons.search, color: WdColors.slate),
-                ),
-          ),
-        ),
+        Expanded(child: field),
         const SizedBox(width: 8),
-        HoloButton(label: 'Cari pakaian', onPressed: _submitSearch),
+        HoloButton(
+          label: 'Cari pakaian',
+          icon: Icons.search,
+          height: 48,
+          onPressed: _submitSearch,
+        ),
       ],
     );
   }
@@ -534,26 +553,27 @@ class ExplorePageState extends State<ExplorePage> {
   }
 
   Widget _results(CatalogPage? page) {
-    final header = Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final narrow = MediaQuery.sizeOf(context).width < WdBreakpoints.sm;
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Pilihan yang cocok buat kamu', style: WdText.title),
-              const SizedBox(height: 4),
-              Text(
-                '${page?.count ?? 0} pakaian · Semua item di sini tersedia untuk ditukar.',
-                style: WdText.small,
-              ),
-            ],
-          ),
+        const Text('Pilihan yang cocok buat kamu', style: WdText.title),
+        const SizedBox(height: 4),
+        Text(
+          '${page?.count ?? 0} pakaian · Semua item di sini tersedia untuk ditukar.',
+          style: WdText.small,
         ),
-        const SizedBox(width: 12),
+      ],
+    );
+    // .home-sort: label "Urutkan" di samping pilihan.
+    final sort = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Urutkan', style: WdText.label.copyWith(fontSize: 12)),
+        const SizedBox(width: 8),
         SizedBox(
           width: 170,
-          child: LabeledField(
+          child: Semantics(
             label: 'Urutkan',
             child: FormSelect(
               value: _filters.sort,
@@ -565,6 +585,20 @@ class ExplorePageState extends State<ExplorePage> {
         ),
       ],
     );
+    // .home-results__head: kolom di bawah 640px, baris di atasnya.
+    final Widget header = narrow
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [title, const SizedBox(height: 12), sort],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: title),
+              const SizedBox(width: 12),
+              sort,
+            ],
+          );
 
     Widget body;
     if (_loading && page == null) {
