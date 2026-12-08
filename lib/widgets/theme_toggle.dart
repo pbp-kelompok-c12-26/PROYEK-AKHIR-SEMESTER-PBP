@@ -67,12 +67,14 @@ class ThemeToggle extends StatelessWidget {
                           ? PinkColors.focusBorder
                           : const Color(0xFFDED9E6),
                     ),
-                    color: pink ? null : const Color(0xFFF0EDF5),
-                    gradient: pink
-                        ? const LinearGradient(
-                            colors: [PinkColors.berry, PinkColors.mist],
-                          )
-                        : null,
+                    // Kedua kondisi memakai gradasi supaya warnanya bisa
+                    // dianimasikan mulus. Kalau satu warna polos dan satu
+                    // gradasi, pil sempat transparan di tengah animasi.
+                    gradient: LinearGradient(
+                      colors: pink
+                          ? const [PinkColors.berry, PinkColors.mist]
+                          : const [Color(0xFFF0EDF5), Color(0xFFF0EDF5)],
+                    ),
                   ),
                   child: Align(
                     alignment: Alignment.centerLeft,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../digital_wardrobe/wardrobe_theme.dart';
 import '../explore/screens/explore_page.dart';
+import '../theme/pink_theme.dart';
 
 /// Tab Jelajahi (beranda website).
 class ExploreScreen extends StatelessWidget {
@@ -9,8 +10,13 @@ class ExploreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const WardrobeTheme(
-      child: ColoredBox(color: WdColors.cream, child: ExplorePage()),
+    // Krem di tema standar; transparan di tema pink supaya gradasi halaman
+    // terlihat, sama seperti halaman lain (context.sw.page).
+    return WardrobeTheme(
+      child: ColoredBox(
+        color: context.sw.page(WdColors.cream),
+        child: const ExplorePage(),
+      ),
     );
   }
 }
