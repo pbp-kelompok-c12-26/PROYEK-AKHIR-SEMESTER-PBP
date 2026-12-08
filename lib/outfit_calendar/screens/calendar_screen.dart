@@ -127,7 +127,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: DefaultTextStyle.merge(
         style: _poppins,
         child: ColoredBox(
-          color: WdColors.cream,
+          // Transparan di tema pink supaya gradasi halaman terlihat.
+          color: context.sw.page(WdColors.cream),
           child: FutureBuilder<_CalendarData>(
             future: _future,
             builder: (context, snapshot) {
