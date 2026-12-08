@@ -16,6 +16,7 @@ import 'swap_requests/swap_request_routes.dart';
 import 'theme/pink_theme.dart';
 import 'widgets/app_nav.dart';
 import 'widgets/site_header.dart';
+import 'widgets/site_nav_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,12 +53,6 @@ class SwapDrobeApp extends StatelessWidget {
         shape: pink
             ? const Border(bottom: BorderSide(color: Color(0x29AF3F5F)))
             : null,
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: pink ? PinkColors.header : Colors.white,
-        indicatorColor: pink
-            ? PinkColors.navIndicator
-            : const Color(0xFFF2DCE5),
       ),
       // Isi input (.wd-input, .acc-* input, .sr-input...). Tema pink: #FFF0F2.
       inputDecorationTheme: InputDecorationTheme(
@@ -191,65 +186,18 @@ class _AppShellState extends State<AppShell> {
                   LoginRequiredView(feature: label),
               ],
       ),
-      bottomNavigationBar: NavigationBar(
+      // Navigasi modul seperti .sw-nav di website (label, ikon, warna sama).
+      bottomNavigationBar: SiteNavBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
+        onSelected: (index) {
           setState(() => _selectedIndex = index);
-          // Tab Request dibuka: muat ulang daftar & badge notifikasi.
+          // Tab Permintaan Swap dibuka: muat ulang daftar & badge notifikasi.
           if (index == 4) SwapRequestNav.requestReload();
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Jelajahi',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.checkroom_outlined),
-            selectedIcon: Icon(Icons.checkroom_rounded),
-            label: 'Lemari',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Kalender',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz_rounded),
-            label: 'Item Swap',
-          ),
-          NavigationDestination(
-            icon: _SwapBadge(child: Icon(Icons.markunread_mailbox_outlined)),
-            selectedIcon: _SwapBadge(
-              child: Icon(Icons.markunread_mailbox_rounded),
-            ),
-            label: 'Request',
-          ),
-        ],
+        // Badge merah di menu "Permintaan Swap".
+        badgeIndex: 4,
+        badgeCount: SwapUnreadCounter.instance,
       ),
-    );
-  }
-}
-
-/// Badge merah jumlah perubahan status Swap Request yang belum dilihat
-/// (sama dengan badge di menu "Permintaan Swap" pada navbar website).
-class _SwapBadge extends StatelessWidget {
-  const _SwapBadge({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: SwapUnreadCounter.instance,
-      builder: (context, count, child) => Badge(
-        isLabelVisible: count > 0,
-        backgroundColor: const Color(0xFFDC2626),
-        label: Text('$count'),
-        child: child,
-      ),
-      child: child,
     );
   }
 }
