@@ -114,6 +114,7 @@ class LocationInput extends StatefulWidget {
     this.loadError,
     this.onRetry,
     this.hasError = false,
+    this.decoration,
     super.key,
   });
 
@@ -128,6 +129,10 @@ class LocationInput extends StatefulWidget {
   final String? loadError;
   final VoidCallback? onRetry;
   final bool hasError;
+
+  /// Gaya input pengganti (mis. .sw-input di halaman Edit Profil).
+  /// Kosong = gaya input form wardrobe seperti biasa.
+  final InputDecoration? decoration;
 
   @override
   State<LocationInput> createState() => _LocationInputState();
@@ -205,21 +210,23 @@ class _LocationInputState extends State<LocationInput> {
           autocorrect: false,
           style: WdText.body.copyWith(color: WdColors.navy),
           decoration:
-              wardrobeInputDecoration(
-                hint: widget.placeholder,
-                hasError: widget.hasError,
-              ).copyWith(
-                suffixIcon: widget.loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : null,
-              ),
+              (widget.decoration ??
+                      wardrobeInputDecoration(
+                        hint: widget.placeholder,
+                        hasError: widget.hasError,
+                      ))
+                  .copyWith(
+                    suffixIcon: widget.loading
+                        ? const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : null,
+                  ),
         ),
         if (_results.isNotEmpty || noMatch)
           TextFieldTapRegion(
