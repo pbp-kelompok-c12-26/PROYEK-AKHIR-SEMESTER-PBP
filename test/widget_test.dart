@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/main.dart';
+import 'package:swapdrobe_mobile/widgets/site_nav_bar.dart';
 import 'package:swapdrobe_mobile/widgets/theme_toggle.dart';
 
 /// Cookie sesi tersimpan seperti yang ditulis pbp_django_auth setelah login.
@@ -92,19 +93,22 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Lemari'));
+    await tester.ensureVisible(find.byKey(const ValueKey('site-nav-1')));
+    await tester.tap(find.byKey(const ValueKey('site-nav-1')));
     await tester.pumpAndSettle();
     // Modul Digital Wardrobe: tanpa backend (HTTP di test selalu 400) halaman
     // tetap tampil dengan hero dan pesan gagal muat + tombol Coba lagi.
     expect(find.text('Lemari Digital Saya'), findsOneWidget);
     expect(find.text('Lemari belum bisa dimuat'), findsOneWidget);
 
-    await tester.tap(find.text('Kalender'));
+    await tester.ensureVisible(find.byKey(const ValueKey('site-nav-2')));
+    await tester.tap(find.byKey(const ValueKey('site-nav-2')));
     await tester.pumpAndSettle();
     // Modul Outfit Calendar: tanpa backend, tampil pesan gagal muat.
     expect(find.text('Kalender belum bisa dimuat'), findsOneWidget);
 
-    await tester.tap(find.text('Item Swap'));
+    await tester.ensureVisible(find.byKey(const ValueKey('site-nav-3')));
+    await tester.tap(find.byKey(const ValueKey('site-nav-3')));
     await tester.pumpAndSettle();
     // Modul Items for Swap: banner tetap tampil, data gagal dimuat.
     expect(find.text('Item untuk Swap'), findsOneWidget);
@@ -113,13 +117,20 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Request'));
+    await tester.ensureVisible(find.byKey(const ValueKey('site-nav-4')));
+    await tester.tap(find.byKey(const ValueKey('site-nav-4')));
     await tester.pumpAndSettle();
     // Modul Swap Request: banner tetap tampil, data gagal dimuat (tanpa server).
     expect(find.text('Kelola Pertukaranmu'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Permintaan swap belum bisa dimuat'),
       200,
+      // Gulir halaman (vertikal), bukan navbar yang bisa digeser ke samping.
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
     );
     expect(find.text('Permintaan swap belum bisa dimuat'), findsOneWidget);
 
@@ -145,10 +156,11 @@ void main() {
     await tester.ensureVisible(guest);
     await tester.tap(guest);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(SiteNavBar), findsOneWidget);
 
     // Modul yang butuh login tidak dimuat untuk tamu
-    await tester.tap(find.text('Lemari'));
+    await tester.ensureVisible(find.byKey(const ValueKey('site-nav-1')));
+    await tester.tap(find.byKey(const ValueKey('site-nav-1')));
     await tester.pumpAndSettle();
     expect(find.text('Masuk untuk membuka Lemari Saya'), findsOneWidget);
 
