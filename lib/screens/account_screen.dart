@@ -137,6 +137,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Widget _buildProfile() {
     final profile = _profile;
+    final wideScreen = MediaQuery.sizeOf(context).width >= 640;
     final children = <Widget>[
       ProfileHero(
         actions: [
@@ -158,9 +159,9 @@ class _AccountScreenState extends State<AccountScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ProfileIdentityCard(profile: profile),
-                  const SizedBox(height: 20),
-                  // .acc-stats: 1 kolom, 3 kolom mulai 640px (jarak 1rem).
-                  _StatsGrid(
+                  SizedBox(height: wideScreen ? 20 : 12),
+                  // .acc-stats: 3 kolom mulai 640px; di HP satu kartu ringkas.
+                  ProfileStats(
                     children: [
                       ProfileStatCard(
                         label: 'Pakaian tersedia untuk swap',
@@ -370,8 +371,9 @@ class ProfileHeroStatus extends StatelessWidget {
 }
 
 /// Kartu putih identitas + preferensi (.acc-identity), tanpa nomor HP.
-/// Susunan mengikuti website:
-/// - < 640px: avatar, teks, lalu badge preferensi bertumpuk ke bawah;
+/// Susunan:
+/// - < 640px: avatar kecil di samping teks (lebih ringkas, tidak perlu banyak
+///   scroll), badge preferensi mengalir di bawahnya;
 /// - >= 640px: avatar di samping teks;
 /// - >= 1024px: badge preferensi pindah ke kanan kartu.
 class ProfileIdentityCard extends StatelessWidget {
@@ -388,26 +390,24 @@ class ProfileIdentityCard extends StatelessWidget {
     final avatar = AccAvatar(
       name: profile.name,
       imageUrl: profile.profilePicture,
-      size: sm ? 112 : 96,
+      size: sm ? 112 : 72,
     );
     final text = _IdentityText(profile: profile, sm: sm);
-    // .acc-identity__main: kolom (jarak 1.25rem), baris mulai 640px (1.5rem).
-    final main = sm
-        ? Row(
-            children: [
-              avatar,
-              const SizedBox(width: 24),
-              Expanded(child: text),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [avatar, const SizedBox(height: 20), text],
-          );
-    final prefs = _PrefList(profile: profile, alignEnd: lg);
+    // Avatar di samping teks; di HP rata atas supaya bio panjang tetap rapi.
+    final main = Row(
+      crossAxisAlignment: sm
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        avatar,
+        SizedBox(width: sm ? 24 : 14),
+        Expanded(child: text),
+      ],
+    );
+    final prefs = _PrefList(profile: profile, alignEnd: lg, compact: !sm);
 
     return Container(
-      padding: EdgeInsets.all(sm ? 32 : 24),
+      padding: EdgeInsets.all(sm ? 32 : 18),
       decoration: BoxDecoration(
         color: context.sw.surface(AccColors.white),
         borderRadius: BorderRadius.circular(24),
@@ -424,7 +424,11 @@ class ProfileIdentityCard extends StatelessWidget {
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [main, const SizedBox(height: 24), prefs],
+              children: [
+                main,
+                SizedBox(height: sm ? 24 : 16),
+                prefs,
+              ],
             ),
     );
   }
@@ -458,12 +462,13 @@ class _IdentityText extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: sm ? 30 : 24,
+            fontSize: sm ? 30 : 20,
+            height: 1.25,
             fontWeight: FontWeight.w800,
             color: AccColors.navy,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: sm ? 6 : 2),
         Text(
           '@${profile.username}',
           style: TextStyle(
@@ -472,7 +477,7 @@ class _IdentityText extends StatelessWidget {
             color: AccColors.berry,
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: sm ? 8 : 6),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
@@ -505,13 +510,19 @@ class _IdentityText extends StatelessWidget {
               ],
             ),
             if (profile.joinedLabel != null) ...[
-              const Text(
-                '·',
-                style: TextStyle(fontSize: 12, color: AccColors.slate),
-              ),
-              Text(
-                'Bergabung ${profile.joinedLabel}',
-                style: const TextStyle(fontSize: 12, color: AccColors.slate),
+              // Di HP tanggal bergabung turun ke baris sendiri (tanpa titik)
+              // supaya titik pemisah tidak menggantung di ujung baris.
+              if (sm)
+                const Text(
+                  '·',
+                  style: TextStyle(fontSize: 12, color: AccColors.slate),
+                ),
+              SizedBox(
+                width: sm ? null : double.infinity,
+                child: Text(
+                  'Bergabung ${profile.joinedLabel}',
+                  style: const TextStyle(fontSize: 12, color: AccColors.slate),
+                ),
               ),
             ],
           ],
@@ -538,49 +549,70 @@ class _IdentityText extends StatelessWidget {
 
 /// Tiga badge preferensi (.acc-prefs, jarak .625rem).
 class _PrefList extends StatelessWidget {
-  const _PrefList({required this.profile, required this.alignEnd});
+  const _PrefList({
+    required this.profile,
+    required this.alignEnd,
+    this.compact = false,
+  });
 
   final UserProfile profile;
 
   /// Rata kanan saat badge berada di sisi kanan kartu (>= 1024px).
   final bool alignEnd;
 
+  /// Di HP: badge lebih kecil dan mengalir (badge pendek berbagi baris).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
+    final pills = _pills();
+    if (compact) {
+      return Wrap(spacing: 8, runSpacing: 8, children: pills);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: alignEnd
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
       children: [
-        _PrefPill(
-          label: 'Ukuran pakaian favorit',
-          labelColor: AccColors.berry,
-          background: AccColors.blush,
-          value: profile.clothingSizes.isEmpty
-              ? 'Belum diisi'
-              : profile.clothingSizes.join(', '),
-        ),
-        const SizedBox(height: 10),
-        _PrefPill(
-          label: 'Ukuran alas kaki favorit',
-          labelColor: AccColors.navy,
-          background: AccColors.lilac.withValues(alpha: 0.75),
-          value: profile.shoeSizes.isEmpty
-              ? 'Belum diisi'
-              : profile.shoeSizes.map((size) => 'EU $size').join(', '),
-        ),
-        const SizedBox(height: 10),
-        _PrefPill(
-          label: 'Gaya',
-          labelColor: AccColors.plum,
-          background: AccColors.prefStyle,
-          value: profile.styles.isEmpty
-              ? 'Belum dipilih'
-              : profile.styles.join(', '),
-        ),
+        for (var i = 0; i < pills.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          pills[i],
+        ],
       ],
     );
+  }
+
+  List<Widget> _pills() {
+    return [
+      _PrefPill(
+        compact: compact,
+        label: 'Ukuran pakaian favorit',
+        labelColor: AccColors.berry,
+        background: AccColors.blush,
+        value: profile.clothingSizes.isEmpty
+            ? 'Belum diisi'
+            : profile.clothingSizes.join(', '),
+      ),
+      _PrefPill(
+        compact: compact,
+        label: 'Ukuran alas kaki favorit',
+        labelColor: AccColors.navy,
+        background: AccColors.lilac.withValues(alpha: 0.75),
+        value: profile.shoeSizes.isEmpty
+            ? 'Belum diisi'
+            : profile.shoeSizes.map((size) => 'EU $size').join(', '),
+      ),
+      _PrefPill(
+        compact: compact,
+        label: 'Gaya',
+        labelColor: AccColors.plum,
+        background: AccColors.prefStyle,
+        value: profile.styles.isEmpty
+            ? 'Belum dipilih'
+            : profile.styles.join(', '),
+      ),
+    ];
   }
 }
 
@@ -591,17 +623,22 @@ class _PrefPill extends StatelessWidget {
     required this.labelColor,
     required this.background,
     required this.value,
+    this.compact = false,
   });
 
   final String label;
   final Color labelColor;
   final Color background;
   final String value;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 16,
+        vertical: compact ? 5 : 6,
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
@@ -623,7 +660,7 @@ class _PrefPill extends StatelessWidget {
             ),
           ],
         ),
-        style: const TextStyle(fontSize: 12, color: AccColors.navy),
+        style: TextStyle(fontSize: compact ? 11 : 12, color: AccColors.navy),
       ),
     );
   }
@@ -949,22 +986,41 @@ class AccHeroButton extends StatelessWidget {
 }
 
 /// Kartu statistik: bertumpuk di layar sempit, 3 kolom mulai 640px.
-class _StatsGrid extends StatelessWidget {
-  const _StatsGrid({required this.children});
+/// Tiga statistik profil.
+/// - >= 640px: tiga kartu berdampingan (.acc-stats, jarak 1rem);
+/// - < 640px: satu kartu putih dengan tiga kolom (angka di atas, label di
+///   bawah) supaya tidak memakan tinggi layar.
+class ProfileStats extends StatelessWidget {
+  const ProfileStats({required this.children, super.key});
 
-  final List<Widget> children;
+  final List<ProfileStatCard> children;
 
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.sizeOf(context).width < 640) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(height: 16),
-            children[i],
-          ],
-        ],
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: context.sw.surface(AccColors.white),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: _softShadow,
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: AccColors.navy.withValues(alpha: 0.08),
+                  ),
+                Expanded(child: _CompactStat(stat: children[i])),
+              ],
+            ],
+          ),
+        ),
       );
     }
     return IntrinsicHeight(
@@ -975,6 +1031,45 @@ class _StatsGrid extends StatelessWidget {
             if (i > 0) const SizedBox(width: 16),
             Expanded(child: children[i]),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Satu kolom statistik di kartu ringkas HP.
+class _CompactStat extends StatelessWidget {
+  const _CompactStat({required this.stat});
+
+  final ProfileStatCard stat;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        children: [
+          Text(
+            '${stat.value}',
+            style: const TextStyle(
+              fontSize: 22,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: AccColors.navy,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            stat.label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 11,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
+              color: AccColors.slate,
+            ),
+          ),
         ],
       ),
     );
