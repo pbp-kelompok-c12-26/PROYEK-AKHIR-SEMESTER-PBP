@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../digital_wardrobe/data/wardrobe_api.dart';
@@ -13,7 +12,7 @@ import 'login.dart';
 /// Tab "Lemari" di AppShell: modul Digital Wardrobe.
 ///
 /// Membuat [WardrobeProvider] sekali (state tetap ada saat pindah tab karena
-/// AppShell memakai IndexedStack) dan memakai [CookieRequest] yang sama dengan
+/// AppShell memakai IndexedStack) dan memakai [WardrobeApi] (token login) yang sama dengan
 /// login, sehingga semua request membawa sesi Django user yang sedang masuk.
 class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen({super.key});
@@ -23,11 +22,11 @@ class WardrobeScreen extends StatefulWidget {
 }
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
-  late final CookieRequest _request = context.read<CookieRequest>();
+  late final WardrobeApi _api = context.read<WardrobeApi>();
   late final WardrobeProvider _provider = WardrobeProvider(
-    repository: WardrobeRepository(WardrobeApi(_request)),
-    // Cache lemari dikaitkan dengan sesi login supaya tidak tertukar antarakun.
-    ownerKey: () => _request.cookies['sessionid']?.value ?? '',
+    repository: WardrobeRepository(_api),
+    // Cache lemari dikaitkan dengan akun yang login supaya tidak tertukar antarakun.
+    ownerKey: () => _api.auth.username ?? '',
   )..onSessionExpired = _onSessionExpired;
 
   bool _leaving = false;
@@ -59,11 +58,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (_leaving || !mounted) return;
     _leaving = true;
     final navigator = Navigator.of(context);
-    _request.loggedIn = false;
-    _request.jsonData = {};
-    _request.cookies = {};
-    _request.headers.remove('cookie');
-    await _request.persist('{}');
+    await _api.auth.clear();
     navigator.pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const LoginPage()),
       (route) => false,

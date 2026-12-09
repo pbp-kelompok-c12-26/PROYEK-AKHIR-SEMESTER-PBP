@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../account/models/user_profile.dart';
 import '../account/screens/account_settings_screen.dart';
-import '../config.dart';
 import '../explore/screens/liked_items_page.dart';
 import '../explore/widgets/auth_required_dialog.dart';
 import '../screens/account_screen.dart';
@@ -13,6 +11,8 @@ import '../screens/login.dart';
 import '../theme/pink_theme.dart';
 import 'app_nav.dart';
 import 'theme_toggle.dart';
+import '../services/auth_state.dart';
+import '../digital_wardrobe/data/wardrobe_api.dart';
 
 const _navy = Color(0xFF171F63); // --sw-navy
 const _berry = Color(0xFFAF3F5F); // --sw-berry
@@ -34,13 +34,13 @@ class CurrentUser {
 
   static final profile = ValueNotifier<UserProfile?>(null);
 
-  static Future<void> refresh(CookieRequest request) async {
-    if (!request.loggedIn) {
+  static Future<void> refresh(WardrobeApi api) async {
+    if (!api.auth.isLoggedIn) {
       profile.value = null;
       return;
     }
     try {
-      final response = await request.get(apiUrl('/auth/profile/'));
+      final response = await api.get('/auth/profile/');
       if (response is Map<String, dynamic> && response['status'] == true) {
         profile.value = UserProfile.fromJson(response);
       }
@@ -81,7 +81,7 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final request = context.read<CookieRequest>();
+    final auth = context.read<AuthState>();
     final sm = MediaQuery.sizeOf(context).width >= 640;
     final pink = context.sw.isPink;
     final canPop = Navigator.of(context).canPop();
@@ -157,7 +157,7 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
                   padding: EdgeInsets.zero,
                   color: _navy,
                   hoverColor: _blush,
-                  onPressed: () => request.loggedIn
+                  onPressed: () => auth.isLoggedIn
                       ? openLikedItems(context)
                       : showAuthRequiredDialog(context),
                   icon: const Icon(Icons.favorite_border_rounded, size: 22),
@@ -166,7 +166,7 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
               SizedBox(width: sm ? 16 : 8),
               const ThemeToggle(),
               SizedBox(width: sm ? 16 : 8),
-              if (request.loggedIn)
+              if (auth.isLoggedIn)
                 _AccountButton(
                   onOpenProfile: onOpenProfile ?? () => openProfile(context),
                 )
@@ -263,13 +263,13 @@ class _AccountButtonState extends State<_AccountButton> {
   void initState() {
     super.initState();
     if (CurrentUser.profile.value == null) {
-      CurrentUser.refresh(context.read<CookieRequest>());
+      CurrentUser.refresh(context.read<WardrobeApi>());
     }
   }
 
   Future<void> _openMenu() async {
     // Jumlah items for swap bisa berubah dari tab lain; muat ulang di latar.
-    CurrentUser.refresh(context.read<CookieRequest>());
+    CurrentUser.refresh(context.read<WardrobeApi>());
     final box = context.findRenderObject() as RenderBox?;
     final bottomRight = box == null
         ? Offset.zero
@@ -306,7 +306,7 @@ class _AccountButtonState extends State<_AccountButton> {
       case 'settings':
         final message = await openAccountSettings(context);
         if (!mounted) return;
-        CurrentUser.refresh(context.read<CookieRequest>());
+        CurrentUser.refresh(context.read<WardrobeApi>());
         if (message != null) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()

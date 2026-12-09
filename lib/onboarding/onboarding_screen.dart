@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../digital_wardrobe/data/wardrobe_api.dart';
@@ -27,7 +26,7 @@ import 'widgets/onboarding_steps.dart';
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({this.repository, super.key});
 
-  /// Diisi saat test; normalnya dibuat dari CookieRequest.
+  /// Diisi saat test; normalnya memakai WardrobeApi dari Provider.
   final OnboardingRepository? repository;
 
   @override
@@ -36,8 +35,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late final OnboardingRepository _repository =
-      widget.repository ??
-      OnboardingRepository(WardrobeApi(context.read<CookieRequest>()));
+      widget.repository ?? OnboardingRepository(context.read<WardrobeApi>());
 
   int _step = 1;
   bool _busy = false;

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../account/account_theme.dart';
 import '../account/widgets/auth_widgets.dart';
-import '../config.dart';
 import '../main.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'register.dart';
 import '../theme/pink_theme.dart';
 import '../widgets/theme_toggle.dart';
+import '../services/auth_state.dart';
 
 /// Masuk ke aplikasi tanpa akun (sama dengan tombol "Lanjutkan Tanpa Akun" di web).
 void continueAsGuest(BuildContext context) {
@@ -43,21 +42,23 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _login(CookieRequest request) async {
+  Future<void> _login() async {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
 
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final auth = context.read<AuthState>();
     try {
-      final response = await request.login(apiUrl('/auth/login/'), {
-        'username': _usernameController.text.trim(),
-        'password': _passwordController.text,
-      });
+      // Tukar username + password dengan token (Tutorial 10).
+      final response = await auth.login(
+        _usernameController.text.trim(),
+        _passwordController.text,
+      );
       if (!mounted) return;
 
-      if (request.loggedIn) {
+      if (auth.isLoggedIn) {
         final name = response['display_name'] ?? response['username'];
         // Login pertama -> onboarding (sama dengan accounts.views.login_user di website).
         final firstLogin = response['onboarding_completed'] == false;
@@ -92,8 +93,6 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final request = context.watch<CookieRequest>();
-
     return Theme(
       data: accountTheme(context),
       child: Scaffold(
@@ -176,8 +175,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           autofillHints: const [AutofillHints.password],
-                          onFieldSubmitted: (_) =>
-                              _loading ? null : _login(request),
+                          onFieldSubmitted: (_) => _loading ? null : _login(),
                           validator: (value) => (value == null || value.isEmpty)
                               ? 'Kata sandi wajib diisi.'
                               : null,
@@ -194,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
                       AccAuthActions(
                         submitLabel: 'Masuk',
                         loading: _loading,
-                        onSubmit: () => _login(request),
+                        onSubmit: _login,
                         onGuest: () => continueAsGuest(context),
                       ),
                       const SizedBox(height: 28),

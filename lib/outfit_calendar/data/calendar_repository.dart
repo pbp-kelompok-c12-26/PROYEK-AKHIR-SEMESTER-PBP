@@ -1,18 +1,12 @@
-import 'package:pbp_django_auth/pbp_django_auth.dart';
-
 import '../../digital_wardrobe/data/wardrobe_api.dart';
 import '../models/outfit_schedule.dart';
 
 /// Semua request modul Outfit Calendar ke API DRF.
 ///
 /// Memakai ulang [WardrobeApi] (modul Digital Wardrobe) karena kelas itu sudah
-/// mengurus cookie sesi login, token CSRF, serta method PATCH dan DELETE yang
-/// tidak tersedia di `CookieRequest`.
+/// mengurus token login, method PATCH dan DELETE, serta format error API.
 class CalendarRepository {
-  CalendarRepository(CookieRequest request) : _api = WardrobeApi(request);
-
-  /// Untuk test: pakai [WardrobeApi] yang sudah ada.
-  CalendarRepository.withApi(this._api);
+  CalendarRepository(this._api);
 
   final WardrobeApi _api;
 

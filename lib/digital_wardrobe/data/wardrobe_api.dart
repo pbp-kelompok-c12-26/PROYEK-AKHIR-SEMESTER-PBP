@@ -1,29 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 
 import '../../config.dart';
+import '../../services/auth_state.dart';
 
-/// Klien HTTP untuk endpoint DRF (/api/...) dengan sesi login yang sama
-/// dengan [CookieRequest] (pbp_django_auth).
+/// Klien HTTP untuk endpoint DRF (/api/... dan /auth/...) yang dipakai semua modul.
 ///
-/// Kenapa tidak memakai CookieRequest.post langsung?
-/// - API DRF memakai SessionAuthentication, sehingga request POST/PUT/PATCH/DELETE
-///   WAJIB membawa token CSRF (header X-CSRFToken). Di HTTPS, Django juga
-///   mengecek header Referer. CookieRequest tidak mengirim keduanya.
-/// - CookieRequest hanya punya GET/POST, sedangkan API memakai PATCH & DELETE
-///   serta multipart/form-data untuk upload foto.
-/// Cookie sesi tetap diambil dari dan disimpan ke CookieRequest, jadi login,
-/// logout, dan modul lain tetap memakai sesi yang sama.
+/// Autentikasi memakai token (Tutorial 10): setiap request membawa header
+/// `Authorization: Token <key>` dari [AuthState]. Token tidak butuh CSRF, jadi
+/// POST/PUT/PATCH/DELETE dan multipart (upload foto) bisa dikirim langsung.
+/// Error server diubah menjadi [ApiException], [NetworkException], atau
+/// [SessionExpiredException] supaya semua modul menanganinya dengan cara sama.
 class WardrobeApi {
-  WardrobeApi(this.request, {http.Client? client})
+  WardrobeApi(this.auth, {http.Client? client})
     : _client = client ?? http.Client();
 
-  final CookieRequest request;
+  final AuthState auth;
   final http.Client _client;
 
   static const _timeout = Duration(seconds: 25);
@@ -48,11 +43,8 @@ class WardrobeApi {
     Object? jsonBody,
     Map<String, String>? fields,
     UploadFile? file,
-    bool retried = false,
   }) async {
-    await request.init();
-    final unsafe = method != 'GET';
-    if (unsafe) await _ensureCsrfToken();
+    await auth.init();
 
     final http.BaseRequest httpRequest;
     final uri = Uri.parse(apiUrl(path));
@@ -78,11 +70,13 @@ class WardrobeApi {
       }
       httpRequest = plain;
     }
-    httpRequest.headers.addAll(_headers(unsafe: unsafe));
+    httpRequest.headers.addAll({
+      'Accept': 'application/json',
+      ...auth.authHeaders,
+    });
 
     final http.Response response;
     try {
-      _enableBrowserCredentials();
       final streamed = await _client.send(httpRequest).timeout(_timeout);
       response = await http.Response.fromStream(streamed).timeout(_timeout);
     } on TimeoutException {
@@ -90,106 +84,14 @@ class WardrobeApi {
     } on http.ClientException {
       throw const NetworkException();
     }
-    await _absorbCookies(response);
 
     final data = _decode(response);
     final status = response.statusCode;
     if (status >= 200 && status < 300) return data;
 
-    final detail = _detail(data);
-    if (status == 401 || (status == 403 && _isAuthError(detail))) {
-      throw const SessionExpiredException();
-    }
-    if (status == 403 && detail.contains('CSRF') && !retried) {
-      // Token CSRF basi (mis. setelah login ulang di perangkat lain): ambil baru, ulangi sekali.
-      request.cookies.remove('csrftoken');
-      return _send(
-        method,
-        path,
-        jsonBody: jsonBody,
-        fields: fields,
-        file: file,
-        retried: true,
-      );
-    }
+    // 401: token tidak ada, salah, atau sudah dicabut (logout di perangkat lain).
+    if (status == 401) throw const SessionExpiredException();
     throw ApiException.fromResponse(status, data);
-  }
-
-  Map<String, String> _headers({required bool unsafe}) {
-    final headers = <String, String>{
-      'Accept': 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-    };
-    final cookie = request.headers['cookie'];
-    if (cookie != null && cookie.isNotEmpty && !kIsWeb) {
-      headers['Cookie'] = cookie;
-    }
-    if (unsafe) {
-      final token = request.cookies['csrftoken']?.value;
-      if (token != null) headers['X-CSRFToken'] = token;
-      // Django memeriksa Referer untuk request HTTPS tanpa header Origin.
-      if (!kIsWeb) headers['Referer'] = '$baseUrl/';
-    }
-    return headers;
-  }
-
-  /// Token CSRF dikirim Django sebagai cookie `csrftoken` saat login.
-  /// Kalau belum ada (sesi lama), buka halaman Lemari website sekali supaya
-  /// Django mengirim cookie tersebut.
-  Future<void> _ensureCsrfToken() async {
-    if (request.cookies['csrftoken'] != null) return;
-    try {
-      _enableBrowserCredentials();
-      final response = await _client
-          .get(
-            Uri.parse(apiUrl('/digital-wardrobe/')),
-            headers: _headers(unsafe: false),
-          )
-          .timeout(_timeout);
-      await _absorbCookies(response);
-    } on TimeoutException {
-      throw const NetworkException();
-    } on http.ClientException {
-      throw const NetworkException();
-    }
-  }
-
-  /// Simpan cookie baru (sessionid/csrftoken) ke CookieRequest, dengan cara yang
-  /// sama seperti pbp_django_auth, supaya modul lain ikut memakai cookie terbaru.
-  Future<void> _absorbCookies(http.BaseResponse response) async {
-    var raw = response.headers['set-cookie'];
-    if (raw == null || raw.isEmpty) return;
-    raw = raw.replaceAll(RegExp(r'expires=.+?;', caseSensitive: false), '');
-    var changed = false;
-    for (final part in raw.split(',')) {
-      final pair = part.split(';').first.split('=');
-      if (pair.length != 2) continue;
-      final name = pair[0].trim();
-      if (name != 'csrftoken' && name != 'sessionid') continue;
-      final value = pair[1].trim();
-      if (value.isEmpty) {
-        request.cookies.remove(name);
-      } else {
-        request.cookies[name] = Cookie(name, value, null);
-      }
-      changed = true;
-    }
-    if (!changed) return;
-    request.headers['cookie'] = request.cookies.entries
-        .map((entry) => '${entry.key}=${entry.value.value}')
-        .join(';');
-    await request.persist(jsonEncode(request.cookies));
-  }
-
-  void _enableBrowserCredentials() {
-    if (!kIsWeb) return;
-    // Sama dengan pbp_django_auth: di Flutter Web cookie dikirim oleh browser.
-    final dynamic client = _client;
-    try {
-      client.withCredentials = true;
-    } catch (_) {
-      // Client bukan BrowserClient (mis. saat test): abaikan.
-    }
   }
 
   static dynamic _decode(http.Response response) {
@@ -200,12 +102,6 @@ class WardrobeApi {
       return null;
     }
   }
-
-  static String _detail(dynamic data) =>
-      data is Map && data['detail'] != null ? '${data['detail']}' : '';
-
-  static bool _isAuthError(String detail) =>
-      detail.contains('credentials') || detail.contains('Authentication');
 }
 
 /// File foto yang diunggah lewat multipart/form-data.
@@ -234,7 +130,7 @@ class NetworkException implements Exception {
   String toString() => message;
 }
 
-/// Sesi login sudah habis (DRF membalas 401/403 tanpa kredensial).
+/// Sesi login sudah habis (DRF membalas 401: token tidak ada atau tidak berlaku).
 class SessionExpiredException implements Exception {
   const SessionExpiredException();
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../digital_wardrobe/data/wardrobe_api.dart';
@@ -24,7 +23,7 @@ class ItemsForSwapNav {
 }
 
 ItemsForSwapRepository itemsForSwapRepositoryOf(BuildContext context) =>
-    ItemsForSwapRepository(WardrobeApi(context.read<CookieRequest>()));
+    ItemsForSwapRepository(context.read<WardrobeApi>());
 
 /// Halaman detail item swap (`/items-for-swap/<id>/`).
 Future<void> openListingDetail(BuildContext context, int listingId) {

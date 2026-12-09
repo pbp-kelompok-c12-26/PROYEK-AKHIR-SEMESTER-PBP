@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../account/account_repository.dart';
@@ -8,7 +7,6 @@ import '../account/account_theme.dart';
 import '../account/screens/account_settings_screen.dart';
 import '../account/models/user_profile.dart';
 import '../account/widgets/auth_widgets.dart';
-import '../config.dart';
 import '../digital_wardrobe/widgets/common.dart';
 import '../digital_wardrobe/widgets/holo.dart';
 import '../explore/widgets/catalog_card.dart';
@@ -19,33 +17,23 @@ import 'register.dart';
 import '../theme/pink_theme.dart';
 import '../widgets/site_footer.dart';
 import '../widgets/site_header.dart';
+import '../digital_wardrobe/data/wardrobe_api.dart';
+import '../services/auth_state.dart';
 
 /// Hasil pop halaman Akun: buka tab Item Swap (tombol "Atur pakaian swap kamu").
 const openItemsForSwapResult = 'open-items-for-swap';
 
-/// Log Out (menu akun header & halaman Profil): keluar dari server, hapus sesi
-/// tersimpan, lalu buka halaman Login.
+/// Log Out (menu akun header & halaman Profil): cabut token di server, hapus
+/// token tersimpan, lalu buka halaman Login.
 Future<void> logoutAndGoToLogin(BuildContext context) async {
-  final request = context.read<CookieRequest>();
+  final auth = context.read<AuthState>();
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
 
-  String message = 'Kamu sudah keluar.';
-  try {
-    final response = await request.logout(apiUrl('/auth/logout/'));
-    if (response['status'] == true) message = response['message'] ?? message;
-  } catch (_) {
-    // Server tidak terjangkau: tetap keluar di perangkat ini.
-  }
-
-  // pbp_django_auth belum menghapus cookie yang tersimpan saat logout;
-  // bersihkan supaya aplikasi tidak menganggap masih login saat dibuka lagi.
-  request.loggedIn = false;
-  request.jsonData = {};
-  request.cookies = {};
-  request.headers.remove('cookie');
-  await request.persist('{}');
+  // Token tetap dihapus dari perangkat walaupun server tidak terjangkau.
+  await auth.logout();
   CurrentUser.profile.value = null;
+  const message = 'Logout berhasil.';
 
   navigator.pushAndRemoveUntil(
     MaterialPageRoute<void>(builder: (_) => const LoginPage()),
@@ -73,19 +61,19 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   void initState() {
     super.initState();
-    if (context.read<CookieRequest>().loggedIn) {
+    if (context.read<AuthState>().isLoggedIn) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     }
   }
 
   Future<void> _load() async {
-    final request = context.read<CookieRequest>();
+    final api = context.read<WardrobeApi>();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final response = await request.get(apiUrl('/auth/profile/'));
+      final response = await api.get('/auth/profile/');
       if (!mounted) return;
       if (response is Map<String, dynamic> && response['status'] == true) {
         setState(() => _profile = UserProfile.fromJson(response));
@@ -128,7 +116,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loggedIn = context.read<CookieRequest>().loggedIn;
+    final loggedIn = context.read<AuthState>().isLoggedIn;
 
     return Theme(
       data: accountTheme(context),

@@ -6,13 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/main.dart';
 import 'package:swapdrobe_mobile/widgets/site_nav_bar.dart';
 import 'package:swapdrobe_mobile/widgets/theme_toggle.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
-/// Cookie sesi tersimpan seperti yang ditulis pbp_django_auth setelah login.
+/// Token login tersimpan seperti yang ditulis AuthState setelah login.
 void mockSavedSession() {
   SharedPreferences.setMockInitialValues({
-    'cookies': jsonEncode({
-      'sessionid': {'name': 'abc', 'value': 'abc', 'expireTimestamp': null},
-    }),
+    AuthState.storageKey: jsonEncode({'token': 'abc', 'username': 'alice'}),
   });
 }
 

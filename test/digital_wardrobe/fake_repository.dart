@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_repository.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/models/clothing_item.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/models/wardrobe_context.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 /// Repository palsu: data di memori, request hapus bisa ditahan dengan Completer.
 class FakeRepository extends WardrobeRepository {
@@ -12,7 +12,7 @@ class FakeRepository extends WardrobeRepository {
     required this.itemsData,
     this.outfitsData = const [],
     this.contextData = const WardrobeContext(),
-  }) : super(WardrobeApi(CookieRequest()));
+  }) : super(WardrobeApi(AuthState()));
 
   List<ClothingItem> itemsData;
   List<Outfit> outfitsData;

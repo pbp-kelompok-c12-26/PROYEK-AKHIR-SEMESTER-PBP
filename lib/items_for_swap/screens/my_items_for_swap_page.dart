@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
@@ -20,9 +20,8 @@ import '../../widgets/site_footer.dart';
 /// Halaman "Item Swap Saya" (templates/items_for_swap/index.html, views.index):
 /// tab aktif / selesai, cari nama pakaian, urutkan terbaru / terlama.
 class MyItemsForSwapPage extends StatefulWidget {
-  const MyItemsForSwapPage({required this.request, this.repository, super.key});
+  const MyItemsForSwapPage({this.repository, super.key});
 
-  final CookieRequest request;
   final ItemsForSwapRepository? repository;
 
   @override
@@ -31,7 +30,7 @@ class MyItemsForSwapPage extends StatefulWidget {
 
 class _MyItemsForSwapPageState extends State<MyItemsForSwapPage> {
   late final ItemsForSwapRepository _repository =
-      widget.repository ?? ItemsForSwapRepository(WardrobeApi(widget.request));
+      widget.repository ?? ItemsForSwapRepository(context.read<WardrobeApi>());
   final _search = TextEditingController();
 
   List<ItemForSwap> _listings = const [];

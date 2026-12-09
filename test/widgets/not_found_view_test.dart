@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/items_for_swap/models/item_for_swap.dart';
 import 'package:swapdrobe_mobile/items_for_swap/repositories/items_for_swap_repository.dart';
 import 'package:swapdrobe_mobile/items_for_swap/screens/item_for_swap_detail_page.dart';
 import 'package:swapdrobe_mobile/widgets/app_nav.dart';
 import 'package:swapdrobe_mobile/widgets/not_found_view.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 /// Repository palsu: detail item swap selalu gagal dengan [error].
 class _FailingRepository extends ItemsForSwapRepository {
-  _FailingRepository(this.error) : super(WardrobeApi(CookieRequest()));
+  _FailingRepository(this.error) : super(WardrobeApi(AuthState()));
 
   final Object error;
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../account/account_routes.dart';
@@ -36,11 +35,11 @@ class ExplorePage extends StatefulWidget {
 }
 
 class ExplorePageState extends State<ExplorePage> {
-  late final CookieRequest _request = context.read<CookieRequest>();
+  late final WardrobeApi _api = context.read<WardrobeApi>();
   late final ExploreRepository _repo =
-      widget.repository ?? ExploreRepository(WardrobeApi(_request));
+      widget.repository ?? ExploreRepository(_api);
   late final ItemsForSwapRepository _listings =
-      widget.listings ?? ItemsForSwapRepository(WardrobeApi(_request));
+      widget.listings ?? ItemsForSwapRepository(_api);
 
   final _scroll = ScrollController();
   final _catalogKey = GlobalKey();
@@ -63,7 +62,7 @@ class ExplorePageState extends State<ExplorePage> {
   bool _loadingLocations = false;
   String? _locationsError;
 
-  bool get _guest => !_request.loggedIn;
+  bool get _guest => !_api.auth.isLoggedIn;
 
   @override
   void initState() {

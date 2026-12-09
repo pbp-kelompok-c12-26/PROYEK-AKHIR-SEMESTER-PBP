@@ -8,7 +8,7 @@ import '../models/wardrobe_context.dart';
 /// Salinan terakhir isi lemari di perangkat (SharedPreferences), supaya
 /// lemari langsung tampil saat aplikasi dibuka dan tetap bisa dilihat saat offline.
 ///
-/// Cache diberi pemilik ([owner] = cookie sesi). Setelah logout/login akun lain,
+/// Cache diberi pemilik ([owner] = username yang login). Setelah logout/login akun lain,
 /// cache lama tidak dipakai, jadi data user lain tidak pernah tampil.
 class WardrobeCache {
   static const _key = 'digital_wardrobe_cache_v1';

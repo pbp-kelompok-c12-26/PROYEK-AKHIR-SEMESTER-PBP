@@ -35,11 +35,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   provider: ^6.1.5+1
-  pbp_django_auth: ^0.4.0
-  # Digital Wardrobe: request multipart/PUT/PATCH/DELETE ke API DRF (pbp_django_auth hanya GET/POST)
+  # Request ke API DRF dengan header token (Tutorial 10), termasuk multipart/PATCH/DELETE
   http: ^1.6.0
   http_parser: ^4.1.2
-  # Digital Wardrobe: cache data lemari untuk mode offline (sebelumnya hanya dev dependency)
+  # Simpan token login dan cache data lemari untuk mode offline
   shared_preferences: ^2.5.6
   # Digital Wardrobe: ambil foto pakaian dari galeri/kamera
   image_picker: ^1.2.4

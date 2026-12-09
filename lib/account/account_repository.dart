@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../digital_wardrobe/data/wardrobe_api.dart';
@@ -103,7 +102,7 @@ class AccountRepository {
   AccountRepository(this.api);
 
   factory AccountRepository.of(BuildContext context) =>
-      AccountRepository(WardrobeApi(context.read<CookieRequest>()));
+      AccountRepository(context.read<WardrobeApi>());
 
   final WardrobeApi api;
 

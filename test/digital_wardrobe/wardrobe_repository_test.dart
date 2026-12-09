@@ -3,30 +3,18 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/config.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_repository.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 import 'fixtures.dart';
 
-/// Sesi login tersimpan seperti hasil CookieRequest.login (sessionid + csrftoken).
-void mockSession({bool withCsrf = true}) {
+/// Token login tersimpan seperti hasil AuthState.login.
+void mockSession() {
   SharedPreferences.setMockInitialValues({
-    'cookies': jsonEncode({
-      'sessionid': {
-        'name': 'sessionid',
-        'value': 'sess123',
-        'expireTimestamp': null,
-      },
-      if (withCsrf)
-        'csrftoken': {
-          'name': 'csrftoken',
-          'value': 'tok456',
-          'expireTimestamp': null,
-        },
-    }),
+    AuthState.storageKey: jsonEncode({'token': 'tok123', 'username': 'alice'}),
   });
 }
 
@@ -43,10 +31,10 @@ void main() {
       sent.add(request);
       return handler(request);
     });
-    return WardrobeRepository(WardrobeApi(CookieRequest(), client: client));
+    return WardrobeRepository(WardrobeApi(AuthState(), client: client));
   }
 
-  test('GET membawa cookie sesi dan membaca daftar pakaian', () async {
+  test('GET membawa header token dan membaca daftar pakaian', () async {
     mockSession();
     final repository = repo(
       (_) async => jsonResponse([itemJson(id: 1), itemJson(id: 2)]),
@@ -56,11 +44,10 @@ void main() {
     expect(items.map((i) => i.id), [1, 2]);
     expect(sent.single.method, 'GET');
     expect(sent.single.url.toString(), apiUrl('/api/digital-wardrobe/items/'));
-    expect(sent.single.headers['Cookie'], contains('sessionid=sess123'));
-    expect(sent.single.headers.containsKey('X-CSRFToken'), isFalse);
+    expect(sent.single.headers['Authorization'], 'Token tok123');
   });
 
-  test('DELETE mengirim X-CSRFToken dan Referer (wajib untuk SessionAuthentication)', () async {
+  test('DELETE cukup membawa token (tanpa CSRF/cookie)', () async {
     mockSession();
     final repository = repo((_) async => jsonResponse(null, 204));
     await repository.deleteItem(7);
@@ -68,34 +55,18 @@ void main() {
     final request = sent.single;
     expect(request.method, 'DELETE');
     expect(request.url.path, '/api/digital-wardrobe/items/7/');
-    expect(request.headers['X-CSRFToken'], 'tok456');
-    expect(request.headers['Referer'], '$baseUrl/');
+    expect(request.headers['Authorization'], 'Token tok123');
+    expect(request.headers.containsKey('X-CSRFToken'), isFalse);
+    expect(request.headers.containsKey('Cookie'), isFalse);
   });
 
   test(
-    'tanpa cookie csrftoken: token diambil dulu dari halaman Lemari',
+    'tanpa token tersimpan: request dikirim tanpa header Authorization',
     () async {
-      mockSession(withCsrf: false);
-      final repository = repo((request) async {
-        if (request.url.path == '/digital-wardrobe/') {
-          return http.Response(
-            '<html></html>',
-            200,
-            headers: {
-              'set-cookie':
-                  'csrftoken=baru789; Max-Age=31449600; Path=/; SameSite=Lax',
-            },
-          );
-        }
-        return jsonResponse(null, 204);
-      });
-      await repository.deleteOutfit(3);
-
-      expect(sent.map((r) => r.url.path), [
-        '/digital-wardrobe/',
-        '/api/digital-wardrobe/outfits/3/',
-      ]);
-      expect(sent.last.headers['X-CSRFToken'], 'baru789');
+      SharedPreferences.setMockInitialValues({});
+      final repository = repo((_) async => jsonResponse([]));
+      await repository.fetchItems();
+      expect(sent.single.headers.containsKey('Authorization'), isFalse);
     },
   );
 
@@ -185,12 +156,10 @@ void main() {
     );
   });
 
-  test('403 tanpa kredensial = sesi habis', () async {
+  test('401 (token salah/dicabut) = sesi habis', () async {
     mockSession();
     final repository = repo(
-      (_) async => jsonResponse({
-        'detail': 'Authentication credentials were not provided.',
-      }, 403),
+      (_) async => jsonResponse({'detail': 'Invalid token.'}, 401),
     );
     expect(repository.fetchItems(), throwsA(isA<SessionExpiredException>()));
   });

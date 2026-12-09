@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
@@ -41,7 +40,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   final _scroll = ScrollController();
 
   late final CalendarRepository _repo =
-      widget.repository ?? CalendarRepository(context.read<CookieRequest>());
+      widget.repository ?? CalendarRepository(context.read<WardrobeApi>());
   List<OutfitOption> _outfits = const [];
   bool _loadingOutfits = true;
   String? _loadError;

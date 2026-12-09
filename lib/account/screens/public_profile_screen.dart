@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
@@ -16,6 +15,7 @@ import '../account_theme.dart';
 import '../../theme/pink_theme.dart';
 import '../../widgets/site_footer.dart';
 import '../../widgets/site_header.dart';
+import '../../services/auth_state.dart';
 
 /// Profil publik (templates/accounts/public_profile.html). Nomor HP tidak
 /// pernah ditampilkan.
@@ -40,7 +40,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   bool _loading = true;
   String? _error;
 
-  bool get _guest => !context.read<CookieRequest>().loggedIn;
+  bool get _guest => !context.read<AuthState>().isLoggedIn;
 
   @override
   void initState() {

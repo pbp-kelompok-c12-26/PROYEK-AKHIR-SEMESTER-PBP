@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../account/account_routes.dart';
@@ -44,8 +43,7 @@ class LikedItemsPage extends StatefulWidget {
 
 class _LikedItemsPageState extends State<LikedItemsPage> {
   late final ExploreRepository _repo =
-      widget.repository ??
-      ExploreRepository(WardrobeApi(context.read<CookieRequest>()));
+      widget.repository ?? ExploreRepository(context.read<WardrobeApi>());
   late final ItemsForSwapRepository _listings =
       widget.listings ?? itemsForSwapRepositoryOf(context);
 

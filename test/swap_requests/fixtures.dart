@@ -1,7 +1,7 @@
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/swap_requests/data/swap_request_repository.dart';
 import 'package:swapdrobe_mobile/swap_requests/models/swap_request.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 /// JSON satu swap request seperti yang dikirim SwapRequestSerializer.
 Map<String, dynamic> swapJson({
@@ -90,7 +90,7 @@ SwapRequest swap({
 
 /// Repository palsu: data di memori, tanpa server.
 class FakeSwapRepository extends SwapRequestRepository {
-  FakeSwapRepository(this.data) : super(WardrobeApi(CookieRequest()));
+  FakeSwapRepository(this.data) : super(WardrobeApi(AuthState()));
 
   List<SwapRequest> data;
   List<int>? deletedIds;
