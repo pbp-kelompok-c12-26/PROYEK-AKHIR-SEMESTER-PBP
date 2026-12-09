@@ -18,6 +18,7 @@ import '../theme/pink_theme.dart';
 import '../widgets/site_footer.dart';
 import '../widgets/site_header.dart';
 import '../digital_wardrobe/data/wardrobe_api.dart';
+import '../outfit_calendar/session.dart';
 import '../services/auth_state.dart';
 
 /// Hasil pop halaman Akun: buka tab Item Swap (tombol "Atur pakaian swap kamu").
@@ -85,13 +86,18 @@ class _AccountScreenState extends State<AccountScreen> {
               'Sesi kamu sudah berakhir. Silakan keluar lalu masuk lagi.',
         );
       }
-    } catch (_) {
+    } on SessionExpiredException {
+      // Token sudah tidak berlaku: kembali ke Login, sama seperti modul lain.
+      if (mounted) await goToLoginAfterSessionExpired(context);
+    } on NetworkException {
       if (mounted) {
         setState(
           () =>
               _error = 'Profil belum bisa dimuat. Periksa koneksi internetmu.',
         );
       }
+    } catch (error) {
+      if (mounted) setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
