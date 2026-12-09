@@ -19,7 +19,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
   - APK release dibuat otomatis oleh GitHub Actions setiap ada push ke `main`, setelah format, analisis, dan test lulus.
   - Tautan mengarah ke halaman Actions, bukan langsung ke file APK, karena setiap build menghasilkan artefak dengan tautan baru dan artefak lama kedaluwarsa setelah 90 hari.
   - Cara mengunduh: buka run teratas yang berstatus hijau ✅ → bagian **Artifacts** → unduh **`app-release-apk`** (berisi `app-release.apk`; perlu login GitHub).
-- **Video Promosi**: https://drive.google.com/file/d/1hF4qbj7xhmGqLoLt3cPgyAg5a2KJOVAI/view?usp=drive_link
+- **Video Promosi**: https://drive.google.com/file/d/1nOl8wSJatB1o_SRR83vW-90Imbft46ok/view?usp=drive_link
 
 ## Tampilan Aplikasi
 
