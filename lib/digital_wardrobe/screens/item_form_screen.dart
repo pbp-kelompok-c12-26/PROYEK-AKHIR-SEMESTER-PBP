@@ -177,7 +177,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       gender: _gender,
       condition: _condition,
       color: _color,
-      hasExistingImage: _editing && (widget.item!.imageUrl.isNotEmpty),
+      // Saat edit, foto lama selalu tersimpan di server (foto wajib saat tambah)
+      // dan PATCH tidak mengubahnya kalau tidak ada foto baru. Jadi foto baru
+      // tidak wajib, walaupun URL foto lama kosong atau gagal dimuat.
+      hasExistingImage: _editing,
       imageName: _imageName,
       imageBytes: _imageBytes?.length,
       imageMimeType: _imageMime,
