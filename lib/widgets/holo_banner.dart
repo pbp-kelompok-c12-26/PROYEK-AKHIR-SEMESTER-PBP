@@ -34,17 +34,17 @@ class HoloBanner extends StatelessWidget {
         Text(
           title,
           style: WdText.heroTitle.copyWith(
-            fontSize: sm ? 36 : 24,
-            height: sm ? 40 / 36 : 32 / 24,
+            fontSize: sm ? 36 : 22,
+            height: sm ? 40 / 36 : 28 / 22,
           ),
         ),
         if (subtitle.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: sm ? 8 : 6),
           Text(
             subtitle,
             style: WdText.heroTagline.copyWith(
-              fontSize: sm ? 16 : 14,
-              height: sm ? 24 / 16 : 20 / 14,
+              fontSize: sm ? 16 : 13,
+              height: sm ? 24 / 16 : 18 / 13,
               color: Colors.white.withValues(alpha: 0.9),
             ),
           ),
@@ -59,8 +59,9 @@ class HoloBanner extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: context.sw.surface(WdColors.white),
               foregroundColor: WdColors.navy,
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              minimumSize: Size(0, sm ? 44 : 40),
+              padding: EdgeInsets.symmetric(horizontal: sm ? 20 : 18),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: const StadiumBorder(),
               textStyle: const TextStyle(
                 fontFamily: 'Poppins',
@@ -83,8 +84,8 @@ class HoloBanner extends StatelessWidget {
           const Positioned.fill(child: HoloBackground()),
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: sm ? 32 : 24,
-              vertical: sm ? 32 : 28,
+              horizontal: sm ? 32 : 20,
+              vertical: sm ? 32 : 20,
             ),
             child: sm && button != null
                 ? Row(
@@ -99,7 +100,7 @@ class HoloBanner extends StatelessWidget {
                     children: [
                       text,
                       if (button != null) ...[
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 14),
                         button,
                       ],
                     ],

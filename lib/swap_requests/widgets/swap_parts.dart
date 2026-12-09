@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../account/account_routes.dart';
 import '../../digital_wardrobe/wardrobe_theme.dart';
 import '../../digital_wardrobe/widgets/wardrobe_image.dart';
 import '../models/swap_request.dart';
@@ -204,6 +205,7 @@ enum AvatarSize {
 }
 
 /// Avatar foto profil, fallback huruf pertama username (partials/avatar.html).
+/// Diketuk: membuka profil publik orang tersebut.
 class SwapAvatar extends StatelessWidget {
   const SwapAvatar({required this.party, this.size = AvatarSize.md, super.key});
 
@@ -215,32 +217,49 @@ class SwapAvatar extends StatelessWidget {
     final picture = party.profilePicture;
     return Tooltip(
       message: 'Profil @${party.username}',
-      child: Container(
-        width: size.side,
-        height: size.side,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: SrColors.avatar,
-          border: Border.all(color: WdColors.white, width: 2),
+      child: Semantics(
+        button: true,
+        label: 'Buka profil ${party.displayName}',
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => openPublicProfile(context, party.username),
+            child: _circle(picture),
+          ),
         ),
-        child: picture.isNotEmpty
-            ? WardrobeImage(
-                url: picture,
-                semanticLabel: 'Foto profil ${party.displayName}',
-              )
-            : Center(
-                child: Text(
-                  party.initial,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: size.fontSize,
-                    fontWeight: FontWeight.w700,
-                    color: WdColors.white,
-                  ),
+      ),
+    );
+  }
+
+  Widget _circle(String picture) {
+    return Container(
+      width: size.side,
+      height: size.side,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: SrColors.avatar,
+        border: Border.all(color: WdColors.white, width: 2),
+      ),
+      child: picture.isNotEmpty
+          ? WardrobeImage(
+              url: picture,
+              semanticLabel: 'Foto profil ${party.displayName}',
+            )
+          : Center(
+              child: Text(
+                party.initial,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: size.fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: WdColors.white,
                 ),
               ),
-      ),
+            ),
     );
   }
 }

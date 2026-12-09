@@ -469,6 +469,7 @@ class _WardrobeHero extends StatelessWidget {
     final sm = width >= WdBreakpoints.sm;
     final stats = [
       _StatCard(
+        compact: !sm,
         label: 'Koleksi pakaian kamu',
         value: totalItems,
         action: HoloButton(
@@ -478,6 +479,7 @@ class _WardrobeHero extends StatelessWidget {
         ),
       ),
       _StatCard(
+        compact: !sm,
         label: 'Koleksi outfit kamu',
         value: totalOutfits,
         action: HoloButton(
@@ -487,6 +489,7 @@ class _WardrobeHero extends StatelessWidget {
         ),
       ),
       _StatCard(
+        compact: !sm,
         label: 'Tersedia untuk swap',
         value: totalForSwap,
         action: HoloButton(
@@ -520,16 +523,21 @@ class _WardrobeHero extends StatelessWidget {
                 Text(
                   'Lemari Digital Saya',
                   style: WdText.heroTitle.copyWith(
-                    fontSize: sm ? 36 : 24,
-                    height: sm ? 40 / 36 : 32 / 24,
+                    fontSize: sm ? 36 : 22,
+                    height: sm ? 40 / 36 : 28 / 22,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Simpan, padu-padankan, dan pilih mana yang siap ditukar.',
-                  style: WdText.heroTagline,
+                  style: sm
+                      ? WdText.heroTagline
+                      : WdText.heroTagline.copyWith(
+                          fontSize: 13,
+                          height: 18 / 13,
+                        ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: sm ? 20 : 14),
                 if (width >= WdBreakpoints.md)
                   IntrinsicHeight(
                     child: Row(
@@ -544,7 +552,7 @@ class _WardrobeHero extends StatelessWidget {
                   )
                 else
                   for (var i = 0; i < stats.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 16),
+                    if (i > 0) SizedBox(height: sm ? 16 : 10),
                     stats[i],
                   ],
               ],
@@ -561,17 +569,37 @@ class _StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.action,
+    this.compact = false,
   });
 
   final String label;
   final int value;
   final Widget action;
 
+  /// HP: kartu lebih pendek, angka dan tombol sebaris (tombol tetap di kanan).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
+    // Angka berganti dengan animasi hitung naik/turun.
+    final number = TweenAnimationBuilder<double>(
+      tween: Tween(end: value.toDouble()),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      builder: (context, animated, _) => Text(
+        '${animated.round()}',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: compact ? 28 : 36,
+          height: compact ? 32 / 28 : 40 / 36,
+          fontWeight: FontWeight.w800,
+          color: WdColors.navy,
+        ),
+      ),
+    );
     return Container(
-      constraints: const BoxConstraints(minHeight: 144),
-      padding: const EdgeInsets.all(20),
+      constraints: BoxConstraints(minHeight: compact ? 0 : 144),
+      padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(16),
@@ -592,25 +620,22 @@ class _StatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: WdText.body),
-          const SizedBox(height: 12),
-          // Angka berganti dengan animasi hitung naik/turun.
-          TweenAnimationBuilder<double>(
-            tween: Tween(end: value.toDouble()),
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.easeOutCubic,
-            builder: (context, animated, _) => Text(
-              '${animated.round()}',
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 36,
-                height: 40 / 36,
-                fontWeight: FontWeight.w800,
-                color: WdColors.navy,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Align(alignment: Alignment.centerRight, child: action),
+          SizedBox(height: compact ? 6 : 12),
+          if (compact)
+            Row(
+              children: [
+                number,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Align(alignment: Alignment.centerRight, child: action),
+                ),
+              ],
+            )
+          else ...[
+            number,
+            const SizedBox(height: 12),
+            Align(alignment: Alignment.centerRight, child: action),
+          ],
         ],
       ),
     );
