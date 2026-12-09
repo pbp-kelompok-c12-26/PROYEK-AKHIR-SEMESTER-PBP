@@ -345,6 +345,7 @@ String validateImageFile({
   required int bytes,
   String? mimeType,
 }) {
+  if (bytes <= 0) return 'File foto kosong atau rusak. Pilih foto lain.';
   if (bytes > WardrobeChoices.maxImageBytes) {
     return 'Ukuran foto maksimal 5 MB.';
   }

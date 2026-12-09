@@ -175,6 +175,13 @@ void main() {
       );
     });
 
+    test('foto 0 byte ditolak', () {
+      expect(
+        validateItemForm(input(imageName: 'a.jpg', imageBytes: 0))['image'],
+        'File foto kosong atau rusak. Pilih foto lain.',
+      );
+    });
+
     test('nama & pilihan wajib diisi', () {
       final errors = validateItemForm(input(name: '  ', category: ''));
       expect(errors['name'], 'Wajib diisi.');

@@ -57,6 +57,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   bool get _editing => widget.item != null;
 
+  /// Sisi terpanjang foto setelah dikompres (cukup tajam untuk kartu & detail).
+  static const double _maxPhotoSide = 1600;
+  static const int _photoQuality = 85;
+
   @override
   void initState() {
     super.initState();
@@ -127,7 +131,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     }
     if (source == null) return;
     try {
-      final file = await _picker.pickImage(source: source);
+      // Foto kamera HP modern sering > 5 MB, dan galeri iPhone memakai HEIC.
+      // Dengan batas resolusi + kualitas, image_picker mengompres ulang foto
+      // menjadi JPEG yang jauh di bawah 5 MB (HEIC ikut dikonversi ke JPEG).
+      final file = await _picker.pickImage(
+        source: source,
+        maxWidth: _maxPhotoSide,
+        maxHeight: _maxPhotoSide,
+        imageQuality: _photoQuality,
+      );
       if (file != null) await _useFile(file);
     } on PlatformException {
       if (mounted) {
@@ -229,6 +241,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         fields: fields,
         image: image,
       );
+      if (!mounted) return;
       navigator.pop(message);
     } on ApiException catch (error) {
       _showServerError(error.message, error.fieldErrors);
@@ -239,6 +252,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       );
     } on SessionExpiredException catch (error) {
       _showServerError(error.message, const {});
+    } catch (_) {
+      // Balasan server tidak terduga (mis. bukan JSON): jangan diam saja.
+      _showServerError('Terjadi kesalahan. Coba lagi.', const {});
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

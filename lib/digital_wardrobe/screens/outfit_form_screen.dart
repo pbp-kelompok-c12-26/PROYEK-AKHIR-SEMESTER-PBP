@@ -61,8 +61,16 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
     super.dispose();
   }
 
-  void _toggle(int id) {
+  /// Jumlah pilihan yang masih ada di daftar. Pakaian yang hilang dari lemari
+  /// saat form terbuka (mis. ditawarkan di Items for Swap dari perangkat lain)
+  /// tidak ikut dihitung, supaya angka di form sama dengan yang dikirim.
+  int _selectedCount(List<OutfitItem> options) =>
+      options.where((item) => _selected.contains(item.id)).length;
+
+  void _toggle(int id, List<OutfitItem> options) {
     setState(() {
+      // Bersihkan pilihan yang sudah tidak ada di daftar.
+      _selected.retainAll(options.map((item) => item.id));
       if (!_selected.remove(id)) {
         if (_selected.length >= WardrobeChoices.maxOutfitItems) return;
         _selected.add(id);
@@ -75,7 +83,7 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
     FocusScope.of(context).unfocus();
     final errors = validateOutfitForm(
       name: _name.text,
-      selectedCount: _selected.length,
+      selectedCount: _selectedCount(options),
     );
     if (errors.isNotEmpty) {
       setState(() {
@@ -103,6 +111,7 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
         description: _description.text.trim(),
         itemIds: itemIds,
       );
+      if (!mounted) return;
       navigator.pop(message);
     } on ApiException catch (error) {
       _showServerError(error.message, error.fieldErrors);
@@ -113,6 +122,9 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
       );
     } on SessionExpiredException catch (error) {
       _showServerError(error.message, const {});
+    } catch (_) {
+      // Balasan server tidak terduga (mis. bukan JSON): jangan diam saja.
+      _showServerError('Terjadi kesalahan. Coba lagi.', const {});
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -190,7 +202,7 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
     final pickPanel = WdPanel(
       title: 'Pilih pakaian',
       titleRequired: true,
-      trailing: _Counter(count: _selected.length),
+      trailing: _Counter(count: _selectedCount(options)),
       children: [
         Transform.translate(
           offset: const Offset(0, -8),
@@ -245,8 +257,8 @@ class _OutfitFormScreenState extends State<OutfitFormScreen> {
                   selected: _selected.contains(item.id),
                   disabled:
                       !_selected.contains(item.id) &&
-                      _selected.length >= WardrobeChoices.maxOutfitItems,
-                  onTap: () => _toggle(item.id),
+                      _selectedCount(options) >= WardrobeChoices.maxOutfitItems,
+                  onTap: () => _toggle(item.id, options),
                 ),
             ],
           ),
