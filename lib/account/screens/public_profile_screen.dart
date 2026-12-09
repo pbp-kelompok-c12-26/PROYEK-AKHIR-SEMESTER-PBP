@@ -80,7 +80,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     if (!await _requireAccount() || !mounted) return;
     try {
       final result = await itemsForSwapRepositoryOf(context)
-          .toggleLike(listing.id);
+          .setLike(listing.id, like: !listing.isLiked);
       if (!mounted) return;
       final data = _data!;
       setState(() {

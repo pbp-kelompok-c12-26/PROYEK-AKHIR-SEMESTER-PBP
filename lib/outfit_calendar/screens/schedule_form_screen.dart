@@ -54,6 +54,11 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
 
   bool get _isEdit => widget.existing != null;
 
+  /// Edit jadwal yang outfit-nya sudah dihapus, tanpa memilih outfit baru:
+  /// tanggal dan catatan tetap bisa diubah, riwayat pakaiannya tetap.
+  bool get _keepsDeletedOutfit =>
+      (widget.existing?.outfitDeleted ?? false) && _outfitId == null;
+
   @override
   void initState() {
     super.initState();
@@ -106,7 +111,8 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   }
 
   Future<void> _submit() async {
-    final outfitValid = _outfits.any((outfit) => outfit.id == _outfitId);
+    final outfitValid =
+        _keepsDeletedOutfit || _outfits.any((outfit) => outfit.id == _outfitId);
     final errors = <String, String>{
       if (_date == null) 'date': _required,
       if (!outfitValid) 'outfit_id': _required,
@@ -131,7 +137,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
           ? await _repo.update(
               widget.existing!.id,
               date: _date!,
-              outfitId: _outfitId!,
+              outfitId: _outfitId,
               note: note,
             )
           : await _repo.create(date: _date!, outfitId: _outfitId!, note: note);
@@ -200,13 +206,15 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
                 const SizedBox(height: 16),
                 LabeledField(
                   label: 'Outfit',
-                  required: true,
+                  required: !_keepsDeletedOutfit,
                   error: _errors['outfit_id'] ?? _loadError,
                   child: _loadingOutfits
                       ? const LinearProgressIndicator(minHeight: 2)
                       : FormSelect(
                           value: _outfitId?.toString() ?? '',
-                          placeholder: 'Pilih outfit',
+                          placeholder: _keepsDeletedOutfit
+                              ? '${widget.existing!.displayName} (outfit sudah dihapus)'
+                              : 'Pilih outfit',
                           hasError: _errors.containsKey('outfit_id'),
                           options: {
                             for (final outfit in _outfits)

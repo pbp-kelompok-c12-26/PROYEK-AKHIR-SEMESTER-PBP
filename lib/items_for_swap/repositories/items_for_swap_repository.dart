@@ -70,11 +70,18 @@ class ItemsForSwapRepository {
   }
 
   /// `POST /api/home/items-for-swap/<id>/like/` -> (liked, like_count).
-  Future<({bool liked, int likeCount})> toggleLike(int listingId) async {
+  ///
+  /// [like] adalah status yang diinginkan (bukan toggle), jadi klik ganda atau
+  /// tampilan yang belum diperbarui (mis. sudah disukai dari website) tidak
+  /// membalik status like.
+  Future<({bool liked, int likeCount})> setLike(
+    int listingId, {
+    required bool like,
+  }) async {
     final data = await api.sendJson(
       'POST',
       '/api/home/items-for-swap/$listingId/like/',
-      const {},
+      {'liked': like},
     );
     final map = data is Map ? data : const {};
     return (

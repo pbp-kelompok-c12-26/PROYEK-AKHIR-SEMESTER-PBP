@@ -75,7 +75,10 @@ class _ItemForSwapDetailPageState extends State<ItemForSwapDetailPage> {
 
   Future<void> _toggleLike(ItemForSwap listing) async {
     try {
-      final result = await _repository.toggleLike(listing.id);
+      final result = await _repository.setLike(
+        listing.id,
+        like: !listing.isLiked,
+      );
       if (!mounted || _detail == null) return;
       final detail = _detail!;
       ItemForSwap update(ItemForSwap l) => l.id == listing.id
