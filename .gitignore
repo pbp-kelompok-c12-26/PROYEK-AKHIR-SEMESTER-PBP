@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Kredensial signing APK release (jangan pernah di-commit)
+**/android/key.properties
+**/*.jks
