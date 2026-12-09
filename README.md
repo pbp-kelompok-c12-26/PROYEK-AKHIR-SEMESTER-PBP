@@ -170,7 +170,7 @@ Perubahan data dari website maupun aplikasi mobile tersimpan pada backend yang s
 ```
 lib/
 ├── main.dart              # SwapDrobeApp, AuthGate, AppShell (5 tab + Disukai + Akun)
-├── config.dart            # BASE_URL backend (bisa diganti dengan --dart-define)
+├── config.dart            # API_URL backend (bisa diganti dengan --dart-define)
 ├── digital_wardrobe/      # Lemari + fondasi bersama: WardrobeApi, tema, komponen form
 ├── outfit_calendar/       # Kalender Outfit
 ├── items_for_swap/        # Item Swap Saya, form & detail listing
@@ -198,7 +198,7 @@ Prasyarat: Flutter 3.47.9 (sama dengan CI) dan Android SDK atau emulator.
 ```bash
 flutter pub get
 flutter run                       # memakai backend PWS
-flutter run --dart-define=BASE_URL=http://10.0.2.2:8000   # backend Django lokal (emulator Android)
+flutter run --dart-define=API_URL=http://10.0.2.2:8000   # backend Django lokal (emulator Android)
 ```
 
 Pemeriksaan kode dan test (dijalankan juga oleh GitHub Actions di setiap pull request):

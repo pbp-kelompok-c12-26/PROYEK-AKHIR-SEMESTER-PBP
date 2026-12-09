@@ -23,47 +23,4 @@ jobs:
       min_coverage: 0
       timeout_minutes: 15
 
-  # CD: build APK release setelah `build` berhasil, lalu unggah sebagai artefak
-  # (dipakai juga oleh job `release`).
-  # Tanpa --dart-define: BASE_URL di lib/config.dart sudah default ke backend PWS.
-  build_apk:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.47.9
-          cache: true
-      # Cache Gradle: komponen Android/Kotlin yang sudah pernah diunduh disimpan,
-      # jadi build berikutnya tidak mengunduh ulang dari Maven Central. Ini mencegah
-      # build gagal karena "429 Too Many Requests" dari server Maven.
-      - uses: gradle/actions/setup-gradle@v4
-      - run: flutter pub get
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-
-  # Rilis: setiap push ke main menerbitkan APK di GitHub Releases. Release terbaru
-  # selalu bisa diunduh dari:
-  # https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest
-  release:
-    needs: build_apk
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write   # izin membuat tag dan release
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: app-release-apk
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: SwapDrobe build ${{ github.run_number }}
-          body: APK release otomatis dari commit ${{ github.sha }}.
-          files: app-release.apk
-          make_latest: true
+  # CD (build APK + GitHub Release) ada di release-apk-on-merge.yml.
