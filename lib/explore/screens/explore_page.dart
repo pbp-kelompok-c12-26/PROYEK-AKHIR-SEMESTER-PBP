@@ -173,7 +173,10 @@ class ExplorePageState extends State<ExplorePage> {
   Future<void> _toggleLike(ItemForSwap listing) async {
     if (!await _requireAccount()) return;
     try {
-      final result = await _listings.toggleLike(listing.id);
+      final result = await _listings.setLike(
+        listing.id,
+        like: !listing.isLiked,
+      );
       if (!mounted) return;
       _replace(
         listing.copyWith(isLiked: result.liked, likeCount: result.likeCount),

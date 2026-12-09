@@ -96,7 +96,7 @@ class _LikedItemsPageState extends State<LikedItemsPage> {
   /// Batal suka: kartu hilang dari koleksi (liked_items.js).
   Future<void> _unlike(ItemForSwap listing) async {
     try {
-      final result = await _listings.toggleLike(listing.id);
+      final result = await _listings.setLike(listing.id, like: false);
       if (!mounted || result.liked) return;
       final page = _page!;
       final remaining = [
