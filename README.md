@@ -19,7 +19,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
   - Setiap push ke `main`, GitHub Actions menjalankan cek format, analisis, dan test. Kalau semuanya lulus, APK release di-build lalu diterbitkan sebagai GitHub Release baru (`build-<nomor>`).
   - Tautan di atas selalu mengarah ke release terbaru, jadi tidak perlu diganti setiap ada build baru. Release lama tetap tersimpan di halaman Releases.
   - File APK bisa diunduh tanpa login GitHub.
-- **Video Promosi**: https://drive.google.com/file/d/1hF4qbj7xhmGqLoLt3cPgyAg5a2KJOVAI/view?usp=drive_link
+- **Video Promosi**: https://drive.google.com/file/d/1nOl8wSJatB1o_SRR83vW-90Imbft46ok/view?usp=drive_link
 
 ## Tampilan Aplikasi
 
