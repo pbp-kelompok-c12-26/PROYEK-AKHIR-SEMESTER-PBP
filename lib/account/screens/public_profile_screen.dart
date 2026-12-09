@@ -106,6 +106,23 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final data = _data;
+    final wide = MediaQuery.sizeOf(context).width >= 640;
+    final stats = data == null
+        ? const <ProfileStatCard>[]
+        : [
+            ProfileStatCard(
+              label: 'Pakaian tersedia untuk swap',
+              value: data.profile.swapCount,
+            ),
+            ProfileStatCard(
+              label: 'Swap selesai',
+              value: data.profile.completedSwapCount,
+            ),
+            ProfileStatCard(
+              label: 'Like didapatkan',
+              value: data.profile.likesReceivedCount,
+            ),
+          ];
     return Theme(
       data: accountTheme(context),
       child: Scaffold(
@@ -140,21 +157,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ProfileIdentityCard(profile: data.profile),
-                          const SizedBox(height: 20),
-                          ProfileStatCard(
-                            label: 'Pakaian tersedia untuk swap',
-                            value: data.profile.swapCount,
-                          ),
-                          const SizedBox(height: 12),
-                          ProfileStatCard(
-                            label: 'Swap selesai',
-                            value: data.profile.completedSwapCount,
-                          ),
-                          const SizedBox(height: 12),
-                          ProfileStatCard(
-                            label: 'Like didapatkan',
-                            value: data.profile.likesReceivedCount,
-                          ),
+                          SizedBox(height: wide ? 20 : 12),
+                          // Di HP: satu kartu ringkas tiga kolom.
+                          if (!wide)
+                            ProfileStats(children: stats)
+                          else
+                            for (var i = 0; i < stats.length; i++) ...[
+                              if (i > 0) const SizedBox(height: 12),
+                              stats[i],
+                            ],
                         ],
                       ),
               ),
