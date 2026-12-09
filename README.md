@@ -16,7 +16,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
 - **Dokumentasi API (Swagger)**: [/api/docs/](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/docs/) · [ReDoc](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/redoc/) · [skema OpenAPI](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/schema/)
 - **Desain Figma SwapDrobe**: [Prototype Mobile SwapDrobe di Figma](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1)
 - **APK**: [Unduh APK terbaru (`app-release.apk`)](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest/download/app-release.apk) · [halaman GitHub Releases](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest)
-  - Setiap push ke `main`, GitHub Actions menjalankan cek format, analisis, dan test. Kalau semuanya lulus, APK release di-build lalu diterbitkan sebagai GitHub Release baru (`build-<nomor>`).
+  - Setiap push ke `main`, GitHub Actions menjalankan cek format, analisis, dan test. Kalau semuanya lulus, APK release di-build lalu diterbitkan sebagai GitHub Release baru (`Release v1.0.<nomor>`, lihat `.github/workflows/release-apk-on-merge.yml`).
   - Tautan di atas selalu mengarah ke release terbaru, jadi tidak perlu diganti setiap ada build baru. Release lama tetap tersimpan di halaman Releases.
   - File APK bisa diunduh tanpa login GitHub.
 - **Video Promosi**: https://drive.google.com/file/d/1nOl8wSJatB1o_SRR83vW-90Imbft46ok/view?usp=drive_link
@@ -73,10 +73,10 @@ Screenshot diambil dari aplikasi pada ukuran layar HP (375×812) yang terhubung 
 | Modul | Penanggung jawab | Cakupan utama |
 | :--- | :--- | :--- |
 | Manajemen Akun & Autentikasi | Iqbal Virdiansyah | Registrasi, login/logout, profil dan edit profil, preferensi gaya/ukuran, serta pengelolaan akun. |
-| Wardrobe Digital, Jelajahi & Onboarding | Stephanie Revalina Tamus | Koleksi pakaian dan *outfit* pribadi, onboarding, serta halaman Jelajahi. |
+| Wardrobe Digital & Jelajahi | Stephanie Revalina Tamus | Koleksi pakaian dan *outfit* pribadi serta halaman Jelajahi. |
 | Outfit Calendar | Nafisa Naila Andian | Menjadwalkan *outfit*, melihat kalender, dan mencatat riwayat pemakaian. |
 | Items for Swap | Sultoni Rico Sabillilah | Menawarkan pakaian untuk ditukar, melihat daftar item, dan mengelola penawaran. |
-| Swap Request | Muhammad Zahran Affan | Mengajukan dan mengelola permintaan tukar, perubahan status, serta konfirmasi pertukaran. |
+| Swap Request & Onboarding | Muhammad Zahran Affan | Mengajukan dan mengelola permintaan tukar, perubahan status, konfirmasi pertukaran, serta onboarding setelah login pertama. |
 | Jelajahi & Disukai (kolaborasi) | Stephanie Revalina Tamus & Muhammad Zahran Affan | Katalog item swap pengguna lain, pencarian/filter, dan daftar item yang disukai. |
 
 ## Fitur Teknis per Modul
@@ -97,7 +97,7 @@ Fitur berikut merangkum aturan bisnis dan perilaku teknis SwapDrobe yang berasal
 - Foto profil JPG/PNG maksimal 5 MB divalidasi berdasarkan isi file.
 - Profil mendukung perubahan data, preferensi gaya dan ukuran, penggantian password, penghapusan akun, serta profil publik.
 - Preferensi banyak pilihan disimpan sebagai `JSONField`.
-- Onboarding setelah registrasi mencakup pengenalan aplikasi, pengaturan profil, serta preferensi gaya dan ukuran; alur onboarding dikerjakan bersama halaman Home oleh Stephanie.
+- Onboarding setelah registrasi mencakup pengenalan aplikasi, pengaturan profil, serta preferensi gaya dan ukuran; alur onboarding di aplikasi mobile dikerjakan oleh Muhammad Zahran Affan.
 
 ### Outfit Calendar (Nafisa)
 
@@ -129,7 +129,7 @@ Fitur berikut merangkum aturan bisnis dan perilaku teknis SwapDrobe yang berasal
 ## Aktor Pengguna
 
 - **User**: Mengelola profil, pakaian, *outfit*, jadwal, penawaran swap, dan permintaan pertukaran melalui aplikasi mobile.
-- **Admin**: Mengelola data dan akun melalui Django Admin pada proyek website PWS. Admin bukan alur utama pengguna aplikasi mobile.
+- **Tamu**: Membuka aplikasi lewat *Lanjutkan Tanpa Akun*. Tamu hanya bisa melihat katalog Jelajahi; aksi lain (like, ajukan swap, Lemari, Kalender, Item Swap, Permintaan Swap) meminta login.
 
 ## Integrasi Aplikasi Mobile dengan Website PWS
 
@@ -221,7 +221,7 @@ Setelah itu, dokumentasi API bisa dibuka di `http://localhost:8000/api/docs/`.
 
 ## Alur Kerja Git
 
-- **Branch per modul**: `digital-wardrobe`, `outfit-calendar`, `items-for-swap`, `swap-request`, `account-auth`, `account-ui`, `home-onboarding`, dan `ci-cd`. Tidak ada yang commit langsung ke `main`.
+- **Branch per modul**: `digital-wardrobe`, `outfit-calendar`, `items-for-swap`, `swap-request`, `account-auth`, `account-ui`, `home-onboarding`, dan `ci-cd`, ditambah `fix-edge-cases` untuk perbaikan lintas modul dan `promo-video` untuk materi promosi. Pekerjaan modul masuk ke `main` lewat pull request; ada beberapa perbaikan kecil yang sempat di-commit langsung ke `main` (misalnya scaffold awal, tautan Figma, dan perbaikan *autocomplete* lokasi).
 - **Commit** memakai format *conventional commits* dengan scope modul, misalnya `feat(wardrobe): ...`, `fix(items-for-swap): ...`, `test(account): ...`, `docs: ...`, `ci: ...`.
 - **Pull request** ke `main` harus lulus CI (format, analyze, test) dan ditinjau anggota lain sebelum di-merge. Setelah merge, GitHub Actions membangun APK release.
 
@@ -233,13 +233,13 @@ Modul Lemari di aplikasi mobile adalah versi Flutter dari halaman Digital Wardro
 
 - **Lemari Digital Saya**: statistik jumlah pakaian, outfit, dan pakaian yang tersedia untuk swap; tab Koleksi Pakaian dan Koleksi Outfit.
 - **Koleksi Pakaian**: filter *Semua pakaian* / *Jarang dipakai* (lebih dari 90 hari tidak dipakai), pencarian nama atau deskripsi dengan *debounce* 350 ms, filter kategori, urutan Terbaru / Terlama / Nama A–Z, dan tombol *Muat lebih banyak* (12 kartu per halaman).
-- **Tambah dan edit pakaian**: foto dari kamera atau galeri (JPG/PNG, maksimal 5 MB), ukuran XS–XXL atau ukuran sepatu EU 20–50, gender, kondisi, warna, dan deskripsi. Pesan validasi sama dengan form Django.
+- **Tambah dan edit pakaian**: foto dari kamera atau galeri (JPG/PNG, maksimal 5 MB; foto dikompres ke sisi terpanjang 1600 px sebelum diunggah, sehingga foto kamera dan HEIC iPhone tetap diterima), ukuran XS–XXL atau ukuran sepatu EU 20–50, gender, kondisi, warna, dan deskripsi. Pesan validasi sama dengan form Django.
 - **Hapus pakaian**: pakaian yang pernah dipakai di outfit atau Kalender Outfit diarsipkan (*soft delete*) dan tetap tampil di sana dengan status *Sudah dihapus dari lemari*; pakaian lain dihapus permanen.
 - **Hapus banyak**: tekan lama kartu atau tombol *Pilih*, lalu *Pilih semua* / *Hapus terpilih* (maksimal 50).
 - **Pakaian terkunci**: pakaian yang dipakai swap request Pending/Awaiting tidak bisa diedit, dihapus, atau dipilih.
 - **Koleksi Outfit**: kolase 1–5 foto, label status pakaian (*Sedang ditawarkan*, *Sudah dihapus dari lemari*, *Pakaian tidak tersedia*), tambah/edit outfit berisi 1–5 pakaian, dan tombol *Pakai untuk Outfit* dari detail pakaian.
 - **Hapus outfit**: peringatan jumlah jadwal mendatang di Kalender Outfit yang ikut terhapus dan riwayat yang tetap tersimpan.
-- **Pengalaman mobile**: *pull-to-refresh*, geser kiri/kanan untuk pindah tab, cubit untuk memperbesar foto, cache offline (isi lemari dan foto tetap tampil tanpa internet), dan *optimistic UI* (kartu langsung memudar saat dihapus sebelum server menjawab).
+- **Pengalaman mobile**: *pull-to-refresh*, geser kiri/kanan untuk pindah tab, cubit untuk memperbesar foto, cache offline (isi lemari dan foto tetap tampil tanpa internet), dan *optimistic UI* (kartu pakaian/outfit langsung hilang saat dihapus sebelum server menjawab, lalu dikembalikan ke posisi semula kalau server menolak atau koneksi gagal).
 - **Responsif**: grid 1 kolom di HP kecil, 2 kolom mulai lebar 480 px, dan 4 kolom mulai 1024 px, sama dengan breakpoint website.
 
 ### Struktur kode
@@ -275,6 +275,8 @@ Alur data: widget → `WardrobeProvider` → `WardrobeRepository` → `WardrobeA
 
 - **Autentikasi token**: `WardrobeApi` mengirim header `Authorization: Token <key>` dari `AuthState`, jadi request `POST`, `PATCH`, `DELETE`, dan multipart (upload foto) tidak memerlukan cookie atau token CSRF. Kalau server membalas `401`, token dihapus dari perangkat dan pengguna diarahkan ke halaman Login.
 - **Data lintas modul**: serializer Digital Wardrobe tidak memuat status terkunci, ditawarkan, sudah di-swap, dan jumlah jadwal yang dihitung `views.py` di website. Aplikasi menyusunnya dari endpoint baca modul lain. Kalau swap request sudah disembunyikan oleh user, pakaian yang sudah di-swap bisa tampil sebagai *Sudah dihapus dari lemari*.
+- **Data lintas modul gagal dimuat**: kalau salah satu endpoint modul lain gagal, lemari tetap bisa dipakai dan muncul banner bahwa sebagian status (kunci swap request, item swap, jadwal) belum termuat. Server tetap menolak aksi pada pakaian yang terkunci.
+- **Form saat menyimpan**: tombol Batal, area gelap, dan tombol back Android dikunci selama request berjalan, supaya form tidak tertutup di tengah proses dan halaman di bawahnya tidak ikut tertutup.
 - **Tanggal**: ditampilkan dalam UTC karena `TIME_ZONE` server adalah UTC, sehingga sama dengan website.
 - **Platform**: dibuat dan diuji untuk APK Android.
 
@@ -454,6 +456,14 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
 - **Hasil pemeriksaan manual pertama**: `flutter test` menemukan 1 test gagal (*null check* pada test refresh yang basi) karena kesalahan di kode test buatan AI; `flutter analyze` menemukan 5 info gaya penulisan (tanda `<id>` di komentar dokumentasi dan sintaks *null-aware element*). Semuanya diperbaiki sebelum di-commit.
 - **Asumsi yang perlu diperhatikan**: status *Pakaian tidak tersedia* disimpulkan dari daftar swap request yang masih terlihat oleh user, karena API tidak menyediakan status ini secara langsung (lihat Catatan teknis).
 - **Keputusan manusia**: filter default `color`/`gender` yang ada di `views.py` lokal (sisa latihan, belum di-commit) sengaja tidak diikuti; font Poppins diterapkan ke seluruh aplikasi mengikuti website.
+- **Catatan**: pemeriksaan CSRF di atas berlaku untuk versi awal yang memakai sesi cookie. Sejak 9 Desember aplikasi memakai autentikasi token, sehingga CSRF tidak lagi diperlukan.
+
+### Sesi perbaikan edge case (9 Desember)
+
+- **Alat dan tujuan**: Claude (Anthropic), dipakai untuk meninjau modul terhadap rubrik penilaian, mencari bug dan *edge case*, lalu memperbaikinya di branch `fix-edge-cases`.
+- **Strategi prompt**: AI diminta memeriksa logika dan *edge case* modul secara menyeluruh dan mencocokkannya dengan rubrik. Daftar temuan dibahas dulu dengan penanggung jawab, lalu setiap perbaikan dibuat sebagai commit terpisah beserta test-nya.
+- **Yang diperbaiki**: tombol back Android yang bisa menutup halaman yang salah saat form sedang menyimpan; foto kamera yang sering melebihi 5 MB dan foto HEIC iPhone; hapus *optimistic* yang sebelumnya hanya memudar, kini langsung hilang dan bisa di-*rollback*; detail pakaian yang bisa *loading* tanpa akhir saat offline; detail outfit yang sempat menampilkan "tidak ditemukan" saat lemari belum dimuat; status lintas modul yang gagal dimuat tanpa pemberitahuan; jumlah pilihan di form outfit yang bisa berbeda dengan yang dikirim; serta pesan error untuk balasan server yang tidak terduga.
+- **Keterbatasan**: AI tidak bisa menjalankan Flutter di lingkungannya, jadi `dart format`, `flutter analyze`, `flutter test`, dan uji di HP dijalankan manual oleh penanggung jawab sebelum push.
 
 ## Deklarasi Penggunaan AI — Modul Outfit Calendar (Mobile)
 
@@ -532,4 +542,71 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
 
   Keduanya ditemukan lewat `flutter test` yang dijalankan penanggung jawab, lalu diperbaiki.
 - **Tidak diuji di perangkat oleh AI**: AI hanya menjalankan analyzer, unit test, dan widget test. Uji alur lengkap dengan akun sungguhan di aplikasi dilakukan manual oleh penanggung jawab.
-- **Keputusan manusia**: *(isi sendiri, misalnya bagian yang kamu putuskan berbeda dari saran AI, atau yang kamu cek ulang di aplikasi)*
+- **Keputusan manusia**: setelah mencoba aplikasi, penanggung jawab menambahkan badge notifikasi dan muat ulang daftar setiap tab Permintaan Swap dibuka, menampilkan halaman *item tidak tersedia* untuk pakaian atau listing yang sudah dihapus, serta merapikan tampilan di layar HP.
+
+## Deklarasi Penggunaan AI — Modul Items for Swap (Mobile)
+
+### Alat dan tujuan
+
+- **Penanggung jawab**: Sultoni Rico Sabillilah.
+- **Alat**: Claude (Anthropic), dipakai sebagai asisten pemrograman.
+- **Tujuan**: membuat versi Flutter modul Items for Swap yang memakai API DRF backend: model listing, repository `/api/items-for-swap/`, halaman Item Swap Saya, form tawarkan dan edit, serta halaman detail item swap.
+
+### Strategi prompt
+
+- AI diberi kontrak data dari serializer dan endpoint Items for Swap di backend, lalu diminta menyusun model, repository, dan halaman per bagian (daftar, form tambah, form edit, detail).
+- AI diminta memakai klien HTTP bersama (`WardrobeApi`) supaya request membawa autentikasi yang sama dengan modul lain.
+- Hasil AI ditinjau dan dijalankan sendiri oleh penanggung jawab sebelum di-commit dan dibuat pull request.
+
+### Keterbatasan AI dan perbaikan manual
+
+- AI tidak menguji alur di perangkat. Uji tawarkan pakaian, edit, dan kembalikan ke lemari dengan akun sungguhan dilakukan manual di aplikasi.
+- **Perbaikan setelah implementasi awal** (dari riwayat commit):
+  - pemilihan saran *autocomplete* lokasi yang tidak tersimpan diperbaiki sendiri oleh penanggung jawab;
+  - peringatan `unnecessary_underscores` dari `flutter analyze` dan *overflow* pada tampilan gagal muat diperbaiki;
+  - tampilan Item Swap Saya, form, dan detail disamakan dengan website (lihat bagian *Penyamaan Semua Modul dengan Website*).
+
+## Deklarasi Penggunaan AI — Modul Manajemen Akun & Autentikasi (Mobile)
+
+### Alat dan tujuan
+
+- **Penanggung jawab**: Iqbal Virdiansyah.
+- **Alat**: Claude (Anthropic), dipakai sebagai asisten pemrograman.
+- **Tujuan**: menyiapkan koneksi aplikasi ke backend Django, membuat halaman Login dan Register yang sama dengan website, `AuthGate`, halaman Profil Saya dari `/auth/profile/`, dan mode tamu *Lanjutkan Tanpa Akun*, beserta widget test-nya.
+
+### Strategi prompt
+
+- AI diminta menyamakan halaman Login dan Register dengan template dan validasi form di website (nomor HP, domisili, aturan password).
+- Pekerjaan dipecah per bagian: koneksi backend, halaman Login/Register, token tema dan widget bersama modul Akun, Profil Saya, lalu mode tamu.
+- AI diminta menulis widget test untuk alur Login, Register, navigasi tab, dan mode tamu. Penanggung jawab menjalankan test, meninjau hasil, dan melakukan commit sendiri.
+
+### Keterbatasan AI dan perbaikan manual
+
+- Versi awal memakai sesi cookie (`CookieRequest` dari pbp_django_auth). Autentikasi kemudian diganti menjadi token: `AuthState` menyimpan token di perangkat dan setiap request mengirim header `Authorization: Token <key>`.
+- Widget test Login, Register, dan mode tamu perlu diperbarui setelah tampilan disamakan dengan website, karena teks halaman berubah.
+- Tampilan Edit Profil dan Keamanan Akun disamakan dengan website pada tahap penyamaan, lalu dirapikan lagi untuk layar HP.
+
+## Deklarasi Penggunaan AI — Onboarding, CI/CD, dan Perbaikan Lintas Modul (Mobile)
+
+### Alat dan tujuan
+
+- **Penanggung jawab**: Muhammad Zahran Affan.
+- **Alat**: Claude (Anthropic) di Claude Code, dipakai sebagai asisten pemrograman (alat yang sama dengan modul Swap Request).
+- **Tujuan**:
+  - onboarding setelah login pertama: model dan repository onboarding, gaya dan widget bersama, langkah sambutan, profil, dan ukuran, beserta test;
+  - CI/CD GitHub Actions: cek format, `flutter analyze`, dan test di setiap pull request, lalu build APK bertanda tangan dan terbit di GitHub Releases setiap merge ke `main`;
+  - perbaikan lintas modul di branch `fix-edge-cases`, misalnya penggantian autentikasi sesi menjadi token, halaman item yang sudah dihapus, splash screen, dan tampilan HP.
+
+### Strategi prompt
+
+- Untuk onboarding, AI diminta mengikuti alur onboarding website dan endpoint `/api/home/onboarding/`, lalu membangunnya bertahap: data dan repository, gaya dan widget, langkah-langkah, menampilkannya setelah login pertama, kemudian test.
+- Untuk CI/CD, AI diminta menjelaskan cara kerja GitHub Actions dan menyesuaikan workflow dengan panduan asdos (keystore dari repository secrets, `API_URL`, dan GitHub Release).
+- Untuk penggantian autentikasi, AI diminta mengganti sesi `pbp_django_auth` dengan token di semua modul tanpa mengubah perilaku halaman, lalu menyesuaikan test.
+- AI tidak melakukan commit, push, atau merge. Semuanya dilakukan penanggung jawab setelah meninjau perubahan.
+
+### Keterbatasan AI dan perbaikan manual
+
+- `flutter analyze` di CI sempat berbeda dengan di laptop karena versi Flutter berbeda, jadi versi Flutter di workflow dikunci ke 3.47.9.
+- Build APK sempat gagal karena *rate limit* (429) dari Maven, lalu diperbaiki dengan cache Gradle.
+- Alur rilis APK disesuaikan ulang agar sama dengan panduan asdos.
+- Format kode dirapikan dengan `dart format` dan `dart fix` agar lolos cek format di CI.
