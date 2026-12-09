@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_cache.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/models/wardrobe_context.dart';
+import 'package:swapdrobe_mobile/digital_wardrobe/screens/outfit_detail_screen.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/screens/wardrobe_home_screen.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/state/wardrobe_provider.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/wardrobe_theme.dart';
@@ -189,5 +190,42 @@ void main() {
     await pumpWardrobe(tester, sample(), size: const Size(390, 844));
     expect(find.text('Kaos putih'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Banner muncul kalau status modul lain gagal dimuat', (
+    tester,
+  ) async {
+    final repository = sample()
+      ..contextData = const WardrobeContext(complete: false);
+    await pumpWardrobe(tester, repository);
+    expect(find.textContaining('belum termuat'), findsOneWidget);
+  });
+
+  testWidgets('Detail outfit menunggu lemari dimuat, bukan "tidak ditemukan"', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final provider = WardrobeProvider(
+      repository: sample(),
+      cache: WardrobeCache(),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChangeNotifierProvider<WardrobeProvider>.value(
+          value: provider,
+          child: const WardrobeTheme(child: OutfitDetailScreen(outfitId: 9)),
+        ),
+      ),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Outfit tidak ditemukan'), findsNothing);
+
+    await provider.load();
+    await tester.pump();
+    expect(find.text('Casual Kampus'), findsWidgets);
+    expect(find.text('Outfit tidak ditemukan'), findsNothing);
   });
 }

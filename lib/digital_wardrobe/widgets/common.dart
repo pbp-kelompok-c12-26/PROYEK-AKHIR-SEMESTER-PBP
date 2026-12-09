@@ -367,12 +367,29 @@ class WdPanel extends StatelessWidget {
   }
 }
 
-/// Pesan kecil saat data yang tampil berasal dari cache (offline).
+/// Pesan kecil saat data yang tampil berasal dari cache (offline), atau
+/// (dengan [message] & [icon] lain) saat sebagian data belum termuat.
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({required this.onRetry, this.loading = false, super.key});
+  const OfflineBanner({
+    required this.onRetry,
+    this.loading = false,
+    this.message = offlineMessage,
+    this.icon = Icons.cloud_off_rounded,
+    super.key,
+  });
+
+  static const offlineMessage =
+      'Kamu sedang offline. Menampilkan isi lemari yang terakhir tersimpan.';
+
+  /// Endpoint modul lain (Swap Request, Items for Swap, Kalender) gagal dimuat.
+  static const partialMessage =
+      'Sebagian status pakaian (swap request, item swap, jadwal) belum '
+      'termuat. Tanda kunci dan label bisa belum lengkap.';
 
   final VoidCallback onRetry;
   final bool loading;
+  final String message;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -385,15 +402,11 @@ class OfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.cloud_off_rounded,
-            size: 18,
-            color: Color(0xFF9A5A24),
-          ),
+          Icon(icon, size: 18, color: const Color(0xFF9A5A24)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Kamu sedang offline. Menampilkan isi lemari yang terakhir tersimpan.',
+              message,
               style: WdText.small.copyWith(color: WdColors.navy),
             ),
           ),

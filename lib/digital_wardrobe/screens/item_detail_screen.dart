@@ -28,6 +28,16 @@ class ItemDetailScreen extends StatefulWidget {
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
   bool _closing = false;
 
+  /// Sedang memuat dari server (untuk membedakan "masih memuat" dan "gagal").
+  bool _loading = true;
+
+  /// Pesan kalau pakaian belum ada di perangkat dan gagal dimuat (offline).
+  String? _loadError;
+
+  /// Data terakhir yang tampil. Dipakai selama hapus optimistic berjalan
+  /// (pakaian sudah hilang dari daftar, tetapi halaman ini belum ditutup).
+  ClothingItem? _lastItem;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +51,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final provider = context.read<WardrobeProvider>();
     final messenger = ScaffoldMessenger.maybeOf(context);
     final cached = provider.itemById(widget.itemId);
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+      });
+    }
     try {
       final item = await provider.reloadItem(widget.itemId);
       if (item == null && mounted) {
@@ -55,12 +71,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               : '"$name" sudah dihapus dari lemarimu.',
         );
       }
-    } on NetworkException {
-      // Offline: tetap tampilkan data cache.
+    } on NetworkException catch (error) {
+      // Offline: tetap tampilkan data cache. Kalau tidak ada cache, tampilkan
+      // pesan + tombol Coba lagi (bukan spinner tanpa akhir).
+      if (cached == null) _loadError = error.message;
     } on SessionExpiredException {
       // Diurus provider (kembali ke Login).
     } on ApiException catch (error) {
+      if (cached == null) _loadError = error.message;
       showWardrobeToastOn(messenger, error.message);
+    } catch (_) {
+      if (cached == null) _loadError = 'Gagal memuat pakaian. Coba lagi.';
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -120,13 +143,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WardrobeProvider>();
-    final item = provider.itemById(widget.itemId);
+    final current = provider.itemById(widget.itemId);
+    if (current != null) _lastItem = current;
+    // Saat hapus optimistic berjalan, pakaian sudah hilang dari daftar:
+    // tetap tampilkan data terakhir sampai halaman ini ditutup.
+    final deleting = _closing || provider.isRemoving('item-${widget.itemId}');
+    final item = current ?? (deleting ? _lastItem : null);
 
     return Scaffold(
       backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: item == null
-            ? const Center(child: CircularProgressIndicator())
+            ? _buildMissing()
             : RefreshIndicator(
                 color: WdColors.berry,
                 onRefresh: _reload,
@@ -135,6 +163,28 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       _buildBody(provider, item, constraints.maxWidth),
                 ),
               ),
+      ),
+    );
+  }
+
+  /// Pakaian belum ada di perangkat: loading, atau pesan + Coba lagi.
+  Widget _buildMissing() {
+    final error = _loadError;
+    if (error == null || _loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: EmptyState(
+          title: 'Pakaian belum bisa dimuat',
+          text: error,
+          action: HoloButton(
+            label: 'Coba lagi',
+            icon: Icons.refresh_rounded,
+            onPressed: _reload,
+          ),
+        ),
       ),
     );
   }
