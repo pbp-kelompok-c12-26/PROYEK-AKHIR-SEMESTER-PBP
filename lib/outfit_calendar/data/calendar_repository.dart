@@ -56,15 +56,18 @@ class CalendarRepository {
   }
 
   /// PATCH jadwal yang sudah ada.
+  ///
+  /// [outfitId] `null` = outfit jadwal ini sudah dihapus dan tidak diganti:
+  /// `outfit_id` tidak dikirim, jadi riwayat pakaiannya tetap.
   Future<OutfitSchedule> update(
     int id, {
     required DateTime date,
-    required int outfitId,
+    required int? outfitId,
     required String note,
   }) async {
     final data = await _api.sendJson('PATCH', '$_schedulesPath$id/', {
       'date': toApiDate(date),
-      'outfit_id': outfitId,
+      'outfit_id': ?outfitId, // `?`: tidak dikirim kalau null
       'note': note,
     });
     return OutfitSchedule.fromJson(data as Map<String, dynamic>);
