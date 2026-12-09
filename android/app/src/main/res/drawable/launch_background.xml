@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modify this file to customize your launch splash screen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
+    <!-- Krem halaman SwapDrobe (#F7F5F0), sama dengan latar splash Flutter,
+         supaya tidak ada kedipan putih saat aplikasi dibuka. -->
+    <item>
+        <color android:color="#F7F5F0" />
+    </item>
 
     <!-- You can insert your own image assets here -->
     <!-- <item>

@@ -18,6 +18,7 @@ import 'theme/pink_theme.dart';
 import 'widgets/app_nav.dart';
 import 'widgets/site_header.dart';
 import 'widgets/site_nav_bar.dart';
+import 'widgets/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -96,24 +97,52 @@ class SwapDrobeApp extends StatelessWidget {
   }
 }
 
-/// Halaman awal: AppShell kalau token login tersimpan, selain itu halaman Login.
-class AuthGate extends StatelessWidget {
+/// Halaman awal: splash beranimasi, lalu AppShell kalau token login tersimpan,
+/// selain itu halaman Login.
+///
+/// Token dimuat bersamaan dengan animasi splash. Halaman berikutnya dibuka
+/// setelah keduanya selesai (kalau token belum termuat, splash tetap tampil).
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _restored = false;
+  bool _splashDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<AuthState>().init().whenComplete(() {
+      if (mounted) setState(() => _restored = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final auth = context.read<AuthState>();
-    return FutureBuilder<void>(
-      future: auth.init(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return Scaffold(
-            backgroundColor: context.sw.page(_pageColor),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
-        return auth.isLoggedIn ? const AppShell() : const LoginPage();
-      },
+    final Widget page;
+    if (!_restored || !_splashDone) {
+      page = Scaffold(
+        key: const ValueKey('splash'),
+        backgroundColor: context.sw.page(_pageColor),
+        body: SwapDrobeSplash(
+          onFinished: () => setState(() => _splashDone = true),
+        ),
+      );
+    } else if (context.read<AuthState>().isLoggedIn) {
+      page = const AppShell();
+    } else {
+      page = const LoginPage();
+    }
+    // Pindah dari splash ke halaman berikutnya dengan fade halus.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: page,
     );
   }
 }
