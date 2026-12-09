@@ -94,7 +94,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
         trailingIcon: Icons.arrow_forward_rounded,
         fontWeight: FontWeight.w700,
         round: true,
-        height: 44,
+        height: wide ? 44 : 36,
         onPressed: widget.onWardrobe,
       ),
     ),
@@ -116,7 +116,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
         label: '+ Buat outfit',
         fontWeight: FontWeight.w700,
         round: true,
-        height: 44,
+        height: wide ? 44 : 36,
         onPressed: widget.onCreateOutfit,
       ),
     ),
@@ -126,10 +126,11 @@ class _HeroCarouselState extends State<HeroCarousel> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
-    // .home-slide: min-height 22rem (20rem mulai 640px). Semua slide di track
-    // website setinggi slide tertinggi, jadi tingginya diukur dari salinan
+    // Semua slide setinggi slide tertinggi, jadi tingginya diukur dari salinan
     // tak terlihat semua slide yang ditumpuk; PageView mengisi tinggi itu.
-    final minHeight = wide ? 320.0 : 352.0;
+    // Mulai 640px min-height 20rem seperti website; di HP tanpa tinggi minimum
+    // supaya banner melebar (tidak memanjang ke bawah).
+    final minHeight = wide ? 320.0 : 0.0;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -217,6 +218,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
               child: Row(
                 children: [
                   _ArrowButton(
+                    size: wide ? 40 : 34,
                     icon: Icons.chevron_left_rounded,
                     label: 'Slide sebelumnya',
                     onTap: () {
@@ -226,6 +228,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                   ),
                   const SizedBox(width: 8),
                   _ArrowButton(
+                    size: wide ? 40 : 34,
                     icon: Icons.chevron_right_rounded,
                     label: 'Slide berikutnya',
                     onTap: () {
@@ -243,14 +246,16 @@ class _HeroCarouselState extends State<HeroCarousel> {
   }
 }
 
-/// .home-hero__arrow: lingkaran putih 40px, ikon navy.
+/// .home-hero__arrow: lingkaran putih (40px, 34px di HP), ikon navy.
 class _ArrowButton extends StatelessWidget {
   const _ArrowButton({
+    required this.size,
     required this.icon,
     required this.label,
     required this.onTap,
   });
 
+  final double size;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -269,9 +274,9 @@ class _ArrowButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(icon, size: 22, color: WdColors.navy),
+            width: size,
+            height: size,
+            child: Icon(icon, size: size * 0.55, color: WdColors.navy),
           ),
         ),
       ),
@@ -283,30 +288,41 @@ class _ArrowButton extends StatelessWidget {
 class _HeroText {
   static TextStyle eyebrow(bool wide, Color color) => TextStyle(
     fontFamily: 'Poppins',
-    fontSize: wide ? 12 : 11,
+    fontSize: wide ? 12 : 10,
     height: wide ? 16 / 12 : null,
     fontWeight: FontWeight.w600,
-    letterSpacing: (wide ? 12 : 11) * 0.28,
+    letterSpacing: (wide ? 12 : 10) * (wide ? 0.28 : 0.2),
     color: color,
   );
 
   /// .home-slide__title / .home-steps__title.
   static TextStyle title(bool wide, Color color) => TextStyle(
     fontFamily: 'Poppins',
-    fontSize: wide ? 36 : 30,
-    height: wide ? 40 / 36 : 1.05,
+    fontSize: wide ? 36 : 22,
+    height: wide ? 40 / 36 : 1.15,
     fontWeight: FontWeight.w800,
-    letterSpacing: (wide ? 36 : 30) * -0.025,
+    letterSpacing: (wide ? 36 : 22) * -0.025,
     color: color,
   );
 
   /// .home-slide__lead.
   static TextStyle lead(bool wide, Color color) => TextStyle(
     fontFamily: 'Poppins',
-    fontSize: wide ? 16 : 14,
-    height: wide ? 24 / 16 : 20 / 14,
+    fontSize: wide ? 16 : 13,
+    height: wide ? 24 / 16 : 18 / 13,
     color: color,
   );
+
+  /// Teks tombol slide (lebih kecil di HP supaya dua tombol muat sebaris).
+  static TextStyle button(bool wide) => TextStyle(
+    fontFamily: 'Poppins',
+    fontSize: wide ? 14 : 12,
+    height: wide ? 20 / 14 : 16 / 12,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// Jarak antarbagian slide: [big] di desktop, versi rapat di HP.
+  static double gap(bool wide, double big) => wide ? big : big * 0.6;
 }
 
 /// Latar slide: gradasi + cahaya buram (.home-slide__glow-*).
@@ -378,8 +394,15 @@ class _Glow {
 }
 
 /// Padding .home-slide__grid / .home-steps, isi di tengah secara vertikal.
-EdgeInsets _slidePadding(bool wide) =>
-    EdgeInsets.symmetric(horizontal: wide ? 40 : 24, vertical: 32);
+/// Di HP lebih rapat, dengan ruang bawah untuk titik & tombol panah.
+EdgeInsets _slidePadding(bool wide) => wide
+    ? const EdgeInsets.symmetric(horizontal: 40, vertical: 32)
+    : const EdgeInsets.fromLTRB(20, 20, 20, 58);
+
+/// Ukuran tombol slide: 44px (36px di HP).
+Size _buttonSize(bool wide) => Size(0, wide ? 44 : 36);
+EdgeInsets _buttonPadding(bool wide) =>
+    EdgeInsets.symmetric(horizontal: wide ? 20 : 12);
 
 /// Slide 1: SWAP WHAT YOU HAVE (.home-slide--swap).
 class _SwapSlide extends StatelessWidget {
@@ -395,12 +418,7 @@ class _SwapSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const buttonText = TextStyle(
-      fontFamily: 'Poppins',
-      fontSize: 14,
-      height: 20 / 14,
-      fontWeight: FontWeight.w700,
-    );
+    final buttonText = _HeroText.button(wide);
     return _SlideBackground(
       gradient: const [WdColors.berry, Color(0xFFC65A86), Color(0xFF8F86D6)],
       glows: const [
@@ -419,12 +437,12 @@ class _SwapSlide extends StatelessWidget {
                 'SWAPDROBE · TUKAR, BUKAN BELI',
                 style: _HeroText.eyebrow(wide, const Color(0xCCFFFFFF)),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: _HeroText.gap(wide, 16)),
               Text(
                 'Swap what you have.\nRefresh your wardrobe.',
                 style: _HeroText.title(wide, WdColors.white),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: _HeroText.gap(wide, 16)),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 448),
                 child: Text(
@@ -433,10 +451,10 @@ class _SwapSlide extends StatelessWidget {
                   style: _HeroText.lead(wide, const Color(0xE6FFFFFF)),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: _HeroText.gap(wide, 20)),
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: wide ? 12 : 8,
+                runSpacing: wide ? 12 : 8,
                 children: [
                   // .home-slide__btn-white
                   FilledButton(
@@ -445,17 +463,18 @@ class _SwapSlide extends StatelessWidget {
                       backgroundColor: WdColors.white,
                       foregroundColor: WdColors.berry,
                       shape: const StadiumBorder(),
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      minimumSize: _buttonSize(wide),
+                      padding: _buttonPadding(wide),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       textStyle: buttonText,
                       elevation: 1,
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Mulai jelajahi'),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_forward_rounded, size: 16),
+                        const Text('Mulai jelajahi'),
+                        SizedBox(width: wide ? 8 : 6),
+                        Icon(Icons.arrow_forward_rounded, size: wide ? 16 : 14),
                       ],
                     ),
                   ),
@@ -469,8 +488,9 @@ class _SwapSlide extends StatelessWidget {
                         width: 2,
                       ),
                       shape: const StadiumBorder(),
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      minimumSize: _buttonSize(wide),
+                      padding: _buttonPadding(wide),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       textStyle: buttonText,
                     ),
                     child: const Text('Tawarkan bajumu'),
@@ -526,7 +546,7 @@ class _LightSlide extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(eyebrow, style: _HeroText.eyebrow(wide, accent)),
-              const SizedBox(height: 12),
+              SizedBox(height: _HeroText.gap(wide, 12)),
               Text.rich(
                 TextSpan(
                   children: [
@@ -539,7 +559,7 @@ class _LightSlide extends StatelessWidget {
                 ),
                 style: title,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: _HeroText.gap(wide, 12)),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 448),
                 child: Text(
@@ -547,7 +567,7 @@ class _LightSlide extends StatelessWidget {
                   style: _HeroText.lead(wide, const Color(0xCC171F63)),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: _HeroText.gap(wide, 20)),
               button,
             ],
           ),
@@ -577,9 +597,72 @@ class _StepsSlide extends StatelessWidget {
     (_HeroColors.mint, _HeroColors.forest),
   ];
 
-  Widget _step(int i) {
+  /// Nomor langkah berwarna (.home-step__num).
+  Widget _number(int i, double size) {
     return Container(
-      padding: EdgeInsets.all(wide ? 16 : 12),
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _numColors[i].$1,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Text(
+        '${i + 1}',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: size * 0.4,
+          fontWeight: FontWeight.w800,
+          color: _numColors[i].$2,
+        ),
+      ),
+    );
+  }
+
+  /// Versi HP: kartu kecil (nomor di atas teks) supaya 3 langkah muat
+  /// sebaris dan banner tidak memanjang ke bawah.
+  Widget _compactStep(int i) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: WdColors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: WdColors.white.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _number(i, 26),
+          const SizedBox(height: 6),
+          Text(
+            _steps[i].$1,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 12,
+              height: 16 / 12,
+              fontWeight: FontWeight.w700,
+              color: WdColors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _steps[i].$2,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              height: 14 / 10,
+              color: Color(0xBFFFFFFF),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _step(int i) {
+    if (!wide) return _compactStep(i);
+    return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: WdColors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
@@ -587,24 +670,7 @@ class _StepsSlide extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _numColors[i].$1,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${i + 1}',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: _numColors[i].$2,
-              ),
-            ),
-          ),
+          _number(i, 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -653,37 +719,28 @@ class _StepsSlide extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('CARA KERJA', style: _HeroText.eyebrow(wide, WdColors.pink)),
-              const SizedBox(height: 8),
+              SizedBox(height: _HeroText.gap(wide, 8)),
               Text(
                 '3 langkah, lemari makin hidup.',
                 style: _HeroText.title(wide, WdColors.white),
               ),
-              const SizedBox(height: 20),
-              // .home-steps__list: 1 kolom, 3 kolom mulai 640px.
+              SizedBox(height: _HeroText.gap(wide, 20)),
+              // .home-steps__list: 3 kolom (di HP berupa kartu kecil).
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 896),
-                child: wide
-                    ? IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < _steps.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 12),
-                              Expanded(child: _step(i)),
-                            ],
-                          ],
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (var i = 0; i < _steps.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 12),
-                            _step(i),
-                          ],
-                        ],
-                      ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < _steps.length; i++) ...[
+                        if (i > 0) SizedBox(width: wide ? 12 : 8),
+                        Expanded(child: _step(i)),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: _HeroText.gap(wide, 20)),
               // .home-slide__btn-pink
               FilledButton(
                 onPressed: onRequests,
@@ -691,21 +748,17 @@ class _StepsSlide extends StatelessWidget {
                   backgroundColor: WdColors.pink,
                   foregroundColor: WdColors.navy,
                   shape: const StadiumBorder(),
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  textStyle: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    height: 20 / 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  minimumSize: _buttonSize(wide),
+                  padding: _buttonPadding(wide),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: _HeroText.button(wide),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Lihat permintaan swap'),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, size: 16),
+                    const Text('Lihat permintaan swap'),
+                    SizedBox(width: wide ? 8 : 6),
+                    Icon(Icons.arrow_forward_rounded, size: wide ? 16 : 14),
                   ],
                 ),
               ),

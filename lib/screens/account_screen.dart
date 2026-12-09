@@ -252,9 +252,10 @@ class ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final sm = width >= 640;
-    // padding .acc-hero: 1.25rem, 1.75rem (>=640px), 2rem (>=1024px).
-    final padding = width >= 1024 ? 32.0 : (sm ? 28.0 : 20.0);
-    final radius = BorderRadius.circular(32);
+    // padding .acc-hero: 2rem (>=1024px), 1.75rem (>=640px); di HP lebih
+    // rapat (1rem) supaya kartu pink tidak terlalu besar.
+    final padding = width >= 1024 ? 32.0 : (sm ? 28.0 : 16.0);
+    final radius = BorderRadius.circular(sm ? 32 : 24);
 
     // .acc-hero__head: judul di kiri, tombol di kanan; turun ke bawah
     // kalau tidak muat (flex-wrap, jarak .75rem).
@@ -281,9 +282,9 @@ class ProfileHero extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                fontSize: sm ? 30 : 24,
+                fontSize: sm ? 30 : 22,
                 fontWeight: FontWeight.w800,
-                letterSpacing: (sm ? 30 : 24) * -0.025,
+                letterSpacing: (sm ? 30 : 22) * -0.025,
                 color: AccColors.white,
               ),
             ),
@@ -319,7 +320,7 @@ class ProfileHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(width: double.infinity, child: head),
-                  const SizedBox(height: 20),
+                  SizedBox(height: sm ? 20 : 14),
                   child,
                 ],
               ),
@@ -891,7 +892,7 @@ class AccHeroButton extends StatelessWidget {
     // .acc-hero__btn-ghost: putih 20% + garis putih 35%, padding 1rem.
     // .acc-hero__btn: putih + bayangan navy, padding 1.25rem, ikon berry.
     return Container(
-      height: 40,
+      height: sm ? 40 : 36,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
         boxShadow: ghost
@@ -908,12 +909,14 @@ class AccHeroButton extends StatelessWidget {
       child: TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          minimumSize: const Size(0, 40),
+          minimumSize: Size(0, sm ? 40 : 36),
           backgroundColor: ghost
               ? AccColors.white.withValues(alpha: 0.2)
               : AccColors.white,
           foregroundColor: ghost ? AccColors.white : AccColors.navy,
-          padding: EdgeInsets.symmetric(horizontal: ghost ? 16 : 20),
+          padding: EdgeInsets.symmetric(
+            horizontal: ghost ? (sm ? 16 : 14) : (sm ? 20 : 16),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
             side: ghost

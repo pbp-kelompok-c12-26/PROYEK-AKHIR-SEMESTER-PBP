@@ -26,8 +26,8 @@ class ThemeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = controller ?? ThemeController.instance;
-    // max-width 360px: toggle sedikit lebih kecil.
-    final small = MediaQuery.sizeOf(context).width <= 360;
+    // Layar HP (lebar <= 400px): toggle sedikit lebih kecil supaya header lega.
+    final small = MediaQuery.sizeOf(context).width <= 400;
     final width = small ? 48.0 : 52.0;
     final height = small ? 28.0 : 30.0;
     final thumb = small ? 22.0 : 24.0;

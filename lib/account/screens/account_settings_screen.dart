@@ -254,8 +254,9 @@ class _SettingsHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final padding = width >= 1024 ? 32.0 : (width >= 640 ? 28.0 : 20.0);
-    final radius = BorderRadius.circular(32);
+    // Sama dengan ProfileHero: lebih rapat di HP.
+    final padding = width >= 1024 ? 32.0 : (width >= 640 ? 28.0 : 16.0);
+    final radius = BorderRadius.circular(width >= 640 ? 32 : 24);
     return Container(
       decoration: BoxDecoration(
         gradient: AccGradients.profileHero,
@@ -280,7 +281,7 @@ class _SettingsHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 20),
+                    if (i > 0) SizedBox(height: width >= 640 ? 20 : 14),
                     children[i],
                   ],
                 ],

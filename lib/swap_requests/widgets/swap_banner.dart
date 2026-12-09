@@ -20,6 +20,7 @@ class SwapHoloBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sm = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -32,27 +33,41 @@ class SwapHoloBanner extends StatelessWidget {
         children: [
           const Positioned.fill(child: HoloBackground()),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            // Lebih rapat di HP supaya banner tidak memanjang.
+            padding: EdgeInsets.symmetric(
+              horizontal: sm ? 24 : 20,
+              vertical: sm ? 28 : 20,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('PERMINTAAN SWAP', style: WdText.eyebrow),
                 const SizedBox(height: 4),
-                const Text('Kelola Pertukaranmu', style: WdText.heroTitle),
-                const SizedBox(height: 8),
+                Text(
+                  'Kelola Pertukaranmu',
+                  style: sm
+                      ? WdText.heroTitle
+                      : WdText.heroTitle.copyWith(
+                          fontSize: 22,
+                          height: 28 / 22,
+                        ),
+                ),
+                SizedBox(height: sm ? 8 : 6),
                 Text(
                   'Pantau permintaan swap masuk dan pengajuanmu di satu tempat.',
                   style: WdText.heroTagline.copyWith(
+                    fontSize: sm ? null : 13,
+                    height: sm ? null : 18 / 13,
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: sm ? 16 : 12),
                 Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
+                  spacing: sm ? 12 : 8,
+                  runSpacing: sm ? 12 : 8,
                   children: [for (final row in summary) _SummaryChip(row)],
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: sm ? 20 : 14),
                 _WhiteButton(label: '→ Jelajahi pakaian', onTap: onExplore),
               ],
             ),

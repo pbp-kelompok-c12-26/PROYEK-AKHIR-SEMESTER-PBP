@@ -125,7 +125,7 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
                         fit: BoxFit.scaleDown,
                         child: SvgPicture.asset(
                           'assets/images/swapdrobe_logo.svg',
-                          height: sm ? 36 : 32,
+                          height: sm ? 36 : 28,
                         ),
                       ),
                     ),
@@ -150,8 +150,8 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
                 const SizedBox(width: 16),
               ],
               SizedBox(
-                width: 40,
-                height: 40,
+                width: sm ? 40 : 36,
+                height: sm ? 40 : 36,
                 child: IconButton(
                   tooltip: 'Pakaian yang kamu sukai',
                   padding: EdgeInsets.zero,
@@ -160,19 +160,19 @@ class SiteHeader extends StatelessWidget implements PreferredSizeWidget {
                   onPressed: () => auth.isLoggedIn
                       ? openLikedItems(context)
                       : showAuthRequiredDialog(context),
-                  icon: const Icon(Icons.favorite_border_rounded, size: 22),
+                  icon: Icon(Icons.favorite_border_rounded, size: sm ? 22 : 20),
                 ),
               ),
-              SizedBox(width: sm ? 16 : 8),
+              SizedBox(width: sm ? 16 : 10),
               const ThemeToggle(),
-              SizedBox(width: sm ? 16 : 8),
+              SizedBox(width: sm ? 16 : 10),
               if (auth.isLoggedIn)
                 _AccountButton(
                   onOpenProfile: onOpenProfile ?? () => openProfile(context),
                 )
               else
                 _SignInButton(),
-              SizedBox(width: sm ? 24 : 16),
+              SizedBox(width: sm ? 24 : 12),
             ],
           ),
         ),
@@ -319,6 +319,8 @@ class _AccountButtonState extends State<_AccountButton> {
 
   @override
   Widget build(BuildContext context) {
+    // Sedikit lebih kecil di HP supaya header tidak berdempetan.
+    final sm = MediaQuery.sizeOf(context).width >= 640;
     return ValueListenableBuilder<UserProfile?>(
       valueListenable: CurrentUser.profile,
       builder: (context, profile, _) => Tooltip(
@@ -332,14 +334,14 @@ class _AccountButtonState extends State<_AccountButton> {
             customBorder: const StadiumBorder(),
             onTap: _openMenu,
             child: SizedBox(
-              height: 44,
+              height: sm ? 44 : 40,
               child: Padding(
-                padding: const EdgeInsets.only(left: 12, right: 4),
+                padding: EdgeInsets.only(left: sm ? 12 : 10, right: 4),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.menu_rounded, size: 20, color: _navy),
-                    const SizedBox(width: 8),
+                    Icon(Icons.menu_rounded, size: sm ? 20 : 18, color: _navy),
+                    SizedBox(width: sm ? 8 : 6),
                     DecoratedBox(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
@@ -347,7 +349,7 @@ class _AccountButtonState extends State<_AccountButton> {
                           BoxShadow(color: Colors.white, spreadRadius: 2),
                         ],
                       ),
-                      child: SiteAvatar(profile: profile, size: 36),
+                      child: SiteAvatar(profile: profile, size: sm ? 36 : 32),
                     ),
                   ],
                 ),

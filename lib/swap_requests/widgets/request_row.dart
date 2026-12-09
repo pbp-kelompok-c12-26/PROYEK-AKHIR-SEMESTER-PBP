@@ -206,8 +206,13 @@ class SwapRequestRow extends StatelessWidget {
         children: [
           main,
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Wrap: kalau badge panjang, tombol turun ke baris bawah
+          // (tidak keluar dari kartu di layar HP yang sempit).
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               SwapStatusBadge(status: swap.status),
               DetailButton(onTap: onDetail),
@@ -343,8 +348,13 @@ class IncomingGroupRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Wrap: badge panjang (mis. "Dikembalikan ke lemari") membuat
+          // tombol turun ke baris bawah, tidak keluar dari kartu.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               SwapStatusBadge(
                 status: group.topStatus,
