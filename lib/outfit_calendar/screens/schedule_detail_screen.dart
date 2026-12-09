@@ -14,6 +14,7 @@ import '../data/calendar_repository.dart';
 import '../models/outfit_schedule.dart';
 import '../session.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/not_found_view.dart';
 
 /// Detail satu jadwal (templates/outfit_calendar/schedule_detail.html).
 class ScheduleDetailScreen extends StatefulWidget {
@@ -36,6 +37,9 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
 
   OutfitSchedule? _schedule;
   String? _error;
+
+  /// Server menjawab 404: jadwal sudah dihapus / tidak ada.
+  bool _notFound = false;
   bool _deleting = false;
 
   @override
@@ -51,11 +55,16 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
       setState(() {
         _schedule = schedule;
         _error = null;
+        _notFound = false;
       });
     } on SessionExpiredException {
       if (mounted) await goToLoginAfterSessionExpired(context);
     } catch (error) {
-      if (mounted) setState(() => _error = friendlyError(error));
+      if (!mounted) return;
+      setState(() {
+        _error = friendlyError(error);
+        _notFound = isNotFoundError(error);
+      });
     }
   }
 
@@ -119,6 +128,14 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
                         const Padding(
                           padding: EdgeInsets.all(48),
                           child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (schedule == null && _notFound)
+                        const NotFoundView(
+                          title: 'Jadwal ini sudah tidak tersedia',
+                          text:
+                              'Jadwal outfit ini mungkin sudah dihapus atau '
+                              'tautannya salah. Cek Kalender Outfit untuk '
+                              'jadwal yang masih ada.',
                         )
                       else if (schedule == null)
                         EmptyState(

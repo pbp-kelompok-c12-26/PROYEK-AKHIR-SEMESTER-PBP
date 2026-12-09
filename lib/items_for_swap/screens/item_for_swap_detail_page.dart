@@ -15,6 +15,7 @@ import '../repositories/items_for_swap_repository.dart';
 import '../widgets/ifs_parts.dart';
 import '../widgets/swap_dialogs.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/not_found_view.dart';
 
 /// Detail item swap (templates/items_for_swap/detail.html).
 class ItemForSwapDetailPage extends StatefulWidget {
@@ -37,6 +38,9 @@ class _ItemForSwapDetailPageState extends State<ItemForSwapDetailPage> {
 
   ItemForSwapDetail? _detail;
   String? _error;
+
+  /// Server menjawab 404: item swap sudah dihapus / tidak ada.
+  bool _notFound = false;
   bool _busy = false;
 
   @override
@@ -52,11 +56,16 @@ class _ItemForSwapDetailPageState extends State<ItemForSwapDetailPage> {
       setState(() {
         _detail = detail;
         _error = null;
+        _notFound = false;
       });
     } on SessionExpiredException {
       if (mounted) await goToLoginAfterSessionExpired(context);
     } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _notFound = isNotFoundError(error);
+      });
     } on NetworkException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -141,15 +150,18 @@ class _ItemForSwapDetailPageState extends State<ItemForSwapDetailPage> {
                       children: [
                         const _Back(),
                         const SizedBox(height: 24),
-                        EmptyState(
-                          title: 'Item swap belum bisa dimuat',
-                          text: _error!,
-                          action: HoloButton(
-                            label: 'Coba lagi',
-                            icon: Icons.refresh_rounded,
-                            onPressed: _load,
+                        if (_notFound)
+                          const NotFoundView()
+                        else
+                          EmptyState(
+                            title: 'Item swap belum bisa dimuat',
+                            text: _error!,
+                            action: HoloButton(
+                              label: 'Coba lagi',
+                              icon: Icons.refresh_rounded,
+                              onPressed: _load,
+                            ),
                           ),
-                        ),
                       ],
                     ))
             : RefreshIndicator(
