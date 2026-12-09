@@ -33,7 +33,7 @@ void main() {
     expect(provider.error, isNull);
   });
 
-  test('hapus pakaian: kartu langsung memudar, lalu hilang setelah server berhasil', () async {
+  test('hapus pakaian: kartu hilang sebelum server menjawab', () async {
     final repository = FakeRepository(
       itemsData: [
         item(id: 1, name: 'Kaos'),
@@ -45,12 +45,10 @@ void main() {
 
     repository.deleteGate = Completer<void>();
     final pending = provider.deleteItem(provider.itemById(1)!);
-    expect(provider.isRemoving('item-1'), isTrue, reason: 'optimistic UI');
-    expect(
-      provider.items.length,
+    expect(provider.isRemoving('item-1'), isTrue);
+    expect(provider.items.map((i) => i.id), [
       2,
-      reason: 'belum dihapus sebelum server menjawab',
-    );
+    ], reason: 'optimistic UI: hilang sebelum server menjawab');
 
     repository.deleteGate!.complete();
     expect(await pending, '"Kaos" sudah dihapus dari lemarimu.');
@@ -73,6 +71,46 @@ void main() {
     );
     expect(provider.isRemoving('item-1'), isFalse);
     expect(provider.itemById(1), isNotNull);
+  });
+
+  test('hapus gagal: pakaian kembali ke posisi semula (rollback)', () async {
+    final repository = FakeRepository(
+      itemsData: [item(id: 1), item(id: 2), item(id: 3)],
+    );
+    final provider = build(repository);
+    await provider.load();
+
+    repository.deleteGate = Completer<void>();
+    repository.deleteError = const NetworkException();
+    final pending = provider.deleteItem(provider.itemById(2)!);
+    expect(provider.items.map((i) => i.id), [1, 3]);
+
+    repository.deleteGate!.complete();
+    await expectLater(pending, throwsA(isA<NetworkException>()));
+    expect(provider.items.map((i) => i.id), [1, 2, 3]);
+  });
+
+  test('hapus outfit: langsung hilang, kembali kalau server menolak', () async {
+    final repository = FakeRepository(
+      itemsData: [item(id: 1)],
+      outfitsData: [
+        outfit(id: 5, name: 'Casual', itemIds: [1]),
+        outfit(id: 6, name: 'Formal', itemIds: [1]),
+      ],
+    );
+    final provider = build(repository);
+    await provider.load();
+
+    repository.deleteGate = Completer<void>();
+    repository.deleteError = const ApiException(500, 'Server bermasalah.');
+    final pending = provider.deleteOutfit(provider.outfitById(5)!);
+    expect(provider.outfitById(5), isNull, reason: 'optimistic UI');
+    expect(provider.isRemoving('outfit-5'), isTrue);
+
+    repository.deleteGate!.complete();
+    await expectLater(pending, throwsA(isA<ApiException>()));
+    expect(provider.outfits.map((o) => o.id), [5, 6]);
+    expect(provider.isRemoving('outfit-5'), isFalse);
   });
 
   test('pakaian di outfit -> pesan arsip', () async {

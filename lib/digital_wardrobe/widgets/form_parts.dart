@@ -39,6 +39,20 @@ class WardrobeFormShell extends StatelessWidget {
     // (+ 32px atas/bawah di layar lebar), sudut membulat di semua sisi, dan
     // tinggi menyesuaikan isi. Ketuk area gelap di luar panel untuk menutup.
     final wide = MediaQuery.sizeOf(context).width >= WdBreakpoints.sm;
+    // Selama menyimpan, tombol back sistem (Android) juga dikunci, sama seperti
+    // tombol Batal dan area gelap. Kalau tidak, form tertutup duluan lalu
+    // `pop(pesan)` setelah request selesai ikut menutup halaman di bawahnya.
+    return PopScope(
+      canPop: !submitting,
+      child: _buildScaffold(context, wide: wide, close: close),
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context, {
+    required bool wide,
+    required VoidCallback close,
+  }) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,

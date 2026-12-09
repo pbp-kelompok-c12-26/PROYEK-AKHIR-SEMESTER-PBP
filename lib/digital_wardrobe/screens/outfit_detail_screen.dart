@@ -16,10 +16,22 @@ import 'item_detail_screen.dart' show NoteBox;
 
 /// Detail outfit (templates/digital_wardrobe/outfit_detail.html): daftar pakaian
 /// beserta statusnya dan jumlah jadwal di Kalender Outfit.
-class OutfitDetailScreen extends StatelessWidget {
+class OutfitDetailScreen extends StatefulWidget {
   const OutfitDetailScreen({required this.outfitId, super.key});
 
   final int outfitId;
+
+  @override
+  State<OutfitDetailScreen> createState() => _OutfitDetailScreenState();
+}
+
+class _OutfitDetailScreenState extends State<OutfitDetailScreen> {
+  /// Data terakhir yang tampil, dipakai selama hapus optimistic berjalan
+  /// (outfit sudah hilang dari daftar, tetapi halaman ini belum ditutup).
+  Outfit? _lastOutfit;
+  bool _closing = false;
+
+  int get outfitId => widget.outfitId;
 
   Future<void> _delete(
     BuildContext context,
@@ -40,6 +52,7 @@ class OutfitDetailScreen extends StatelessWidget {
       () => provider.deleteOutfit(outfit),
     );
     if (success) {
+      _closing = true;
       provider.setTab(1); // website kembali ke ?tab=outfit
       navigator.maybePop();
     }
@@ -57,13 +70,16 @@ class OutfitDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WardrobeProvider>();
-    final outfit = provider.outfitById(outfitId);
+    final current = provider.outfitById(outfitId);
+    if (current != null) _lastOutfit = current;
+    final deleting = _closing || provider.isRemoving('outfit-$outfitId');
+    final outfit = current ?? (deleting ? _lastOutfit : null);
 
     return Scaffold(
       backgroundColor: context.sw.page(WdColors.cream),
       body: SafeArea(
         child: outfit == null
-            ? _NotFound(onBack: () => Navigator.of(context).maybePop())
+            ? _buildMissing(provider)
             : RefreshIndicator(
                 color: WdColors.berry,
                 onRefresh: provider.refresh,
@@ -78,6 +94,16 @@ class OutfitDetailScreen extends StatelessWidget {
               ),
       ),
     );
+  }
+
+  /// Outfit tidak ada di daftar. Kalau lemari masih dimuat pertama kali
+  /// (mis. dibuka dari Kalender Outfit), tampilkan loading dulu, bukan
+  /// "Outfit tidak ditemukan".
+  Widget _buildMissing(WardrobeProvider provider) {
+    if (!provider.hasData && provider.error == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return _NotFound(onBack: () => Navigator.of(context).maybePop());
   }
 
   Widget _buildBody(

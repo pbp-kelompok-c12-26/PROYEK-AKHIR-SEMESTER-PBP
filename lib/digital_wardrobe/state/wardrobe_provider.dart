@@ -57,6 +57,9 @@ class WardrobeProvider extends ChangeNotifier {
   bool get isRefreshing => _loading && _hasData;
   bool get hasData => _hasData;
 
+  /// Data tampil, tetapi status dari modul lain gagal dimuat sebagian.
+  bool get hasPartialData => _hasData && !_loading && !_context.complete;
+
   /// Data yang tampil berasal dari cache karena server tidak terjangkau.
   bool get isOffline => _offline;
   String? get error => _error;
@@ -81,8 +84,10 @@ class WardrobeProvider extends ChangeNotifier {
   Set<int> get selected => Set.unmodifiable(_selected);
 
   // ---------------- Optimistic UI ----------------
-  /// Kartu yang sedang dihapus: langsung memudar sebelum server menjawab
-  /// (sama dengan class `is-removing` di website). Kunci: `item-<id>` / `outfit-<id>`.
+  /// Data yang sedang dihapus dan menunggu jawaban server. Kartunya sudah
+  /// langsung hilang dari daftar (optimistic UI); kalau server menolak, data
+  /// dikembalikan ke posisi semula (rollback).
+  /// Kunci: `item-<id>` / `outfit-<id>`.
   final Set<String> _removing = {};
   bool isRemoving(String key) => _removing.contains(key);
 
@@ -288,19 +293,38 @@ class WardrobeProvider extends ChangeNotifier {
     final invalid = validateBulkSelection(ids.length);
     if (invalid.isNotEmpty) throw ApiException(400, invalid);
 
+    // Optimistic: semua kartu terpilih langsung hilang dari grid.
+    final idSet = ids.toSet();
+    final taken = <(int, ClothingItem)>[
+      for (var i = 0; i < _items.length; i++)
+        if (idSet.contains(_items[i].id)) (i, _items[i]),
+    ];
+    _mutationVersion++;
+    _items = _items.where((item) => !idSet.contains(item.id)).toList();
     _removing.addAll(ids.map((id) => 'item-$id'));
     _notify();
     try {
       final result = await repository.bulkDelete(ids);
       final removed = result.removed.toSet();
       _mutationVersion++;
-      _items = _items.where((item) => !removed.contains(item.id)).toList();
+      // Yang dilewati server (mis. terkunci swap request) dikembalikan.
+      final skipped = [
+        for (final entry in taken)
+          if (!removed.contains(entry.$2.id)) entry,
+      ];
+      _items = _restore(_items, skipped, (item) => item.id);
       _selected.removeAll(removed);
       if (_selected.isEmpty) _exitSelectMode();
       unawaited(refresh());
       return result.message;
-    } on SessionExpiredException {
-      _handleSessionExpired();
+    } catch (error) {
+      _mutationVersion++;
+      _items = _restore(_items, taken, (item) => item.id);
+      if (error is SessionExpiredException) {
+        _handleSessionExpired();
+      } else {
+        unawaited(refresh());
+      }
       rethrow;
     } finally {
       _removing.removeAll(ids.map((id) => 'item-$id'));
@@ -358,17 +382,30 @@ class WardrobeProvider extends ChangeNotifier {
         outfitsUsingItem(item.id, _outfits).isNotEmpty ||
         _context.scheduledItemIds.contains(item.id);
     final key = 'item-${item.id}';
+    // Optimistic: kartu langsung hilang sebelum server menjawab.
+    final index = _items.indexWhere((other) => other.id == item.id);
+    final taken = index < 0
+        ? <(int, ClothingItem)>[]
+        : <(int, ClothingItem)>[(index, _items[index])];
+    _mutationVersion++;
+    _items = _items.where((other) => other.id != item.id).toList();
+    _selected.remove(item.id);
     _removing.add(key);
     _notify();
     try {
       await repository.deleteItem(item.id);
       _mutationVersion++;
-      _items = _items.where((other) => other.id != item.id).toList();
-      _selected.remove(item.id);
       unawaited(refresh());
       return itemDeletedMessage(item.name, archived: archived);
-    } on SessionExpiredException {
-      _handleSessionExpired();
+    } catch (error) {
+      // Rollback: server menolak / offline, pakaian kembali ke posisinya.
+      _mutationVersion++;
+      _items = _restore(_items, taken, (other) => other.id);
+      if (error is SessionExpiredException) {
+        _handleSessionExpired();
+      } else {
+        unawaited(refresh());
+      }
       rethrow;
     } finally {
       _removing.remove(key);
@@ -415,16 +452,29 @@ class WardrobeProvider extends ChangeNotifier {
   Future<String> deleteOutfit(Outfit outfit) async {
     final upcoming = _context.scheduleOf(outfit.id).upcoming;
     final key = 'outfit-${outfit.id}';
+    // Optimistic: kartu outfit langsung hilang sebelum server menjawab.
+    final index = _outfits.indexWhere((other) => other.id == outfit.id);
+    final taken = index < 0
+        ? <(int, Outfit)>[]
+        : <(int, Outfit)>[(index, _outfits[index])];
+    _mutationVersion++;
+    _outfits = _outfits.where((other) => other.id != outfit.id).toList();
     _removing.add(key);
     _notify();
     try {
       await repository.deleteOutfit(outfit.id);
       _mutationVersion++;
-      _outfits = _outfits.where((other) => other.id != outfit.id).toList();
       unawaited(refresh());
       return outfitDeletedMessage(outfit.name, upcomingRemoved: upcoming);
-    } on SessionExpiredException {
-      _handleSessionExpired();
+    } catch (error) {
+      // Rollback: outfit kembali ke posisinya kalau server menolak / offline.
+      _mutationVersion++;
+      _outfits = _restore(_outfits, taken, (other) => other.id);
+      if (error is SessionExpiredException) {
+        _handleSessionExpired();
+      } else {
+        unawaited(refresh());
+      }
       rethrow;
     } finally {
       _removing.remove(key);
@@ -457,10 +507,30 @@ class WardrobeProvider extends ChangeNotifier {
       itemStatusLabel(itemId, wardrobeIds: wardrobeIds, context: _context);
 
   void _replaceItem(ClothingItem updated) {
-    _items = [
-      for (final item in _items) item.id == updated.id ? updated : item,
-    ];
+    if (_items.any((item) => item.id == updated.id)) {
+      _items = [
+        for (final item in _items) item.id == updated.id ? updated : item,
+      ];
+    } else {
+      // Detail dibuka sebelum lemari selesai dimuat: tambahkan supaya tampil.
+      _items = [updated, ..._items];
+    }
     _notify();
+  }
+
+  /// Kembalikan data yang gagal dihapus ke posisi semula (rollback).
+  /// [removed] berisi (index lama, data), urut dari index terkecil.
+  static List<T> _restore<T>(
+    List<T> current,
+    List<(int, T)> removed,
+    int Function(T) idOf,
+  ) {
+    final result = [...current];
+    for (final (index, value) in removed) {
+      if (result.any((other) => idOf(other) == idOf(value))) continue;
+      result.insert(index.clamp(0, result.length), value);
+    }
+    return result;
   }
 
   void _handleSessionExpired() {

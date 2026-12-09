@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +29,23 @@ class _SavingRepository extends FakeRepository {
   }) async {
     sentFields = fields;
     sentImage = image;
+    return itemsData.first;
+  }
+}
+
+/// Repository palsu yang menahan simpan sampai [gate] diselesaikan.
+class _SlowSavingRepository extends FakeRepository {
+  _SlowSavingRepository(ClothingItem item) : super(itemsData: [item]);
+
+  final gate = Completer<void>();
+
+  @override
+  Future<ClothingItem> saveItem({
+    int? id,
+    required Map<String, String> fields,
+    UploadFile? image,
+  }) async {
+    await gate.future;
     return itemsData.first;
   }
 }
@@ -88,5 +107,48 @@ void main() {
     expect(find.text('Foto pakaian wajib diunggah.'), findsNothing);
     expect(repository.sentFields, isNotNull);
     expect(repository.sentImage, isNull);
+  });
+
+  testWidgets('tombol back dikunci selama menyimpan', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final data = item(id: 1);
+    final repository = _SlowSavingRepository(data);
+    final provider = WardrobeProvider(
+      repository: repository,
+      cache: WardrobeCache(),
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Text('Halaman bawah'))),
+    );
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<String>(
+          builder: (_) => ChangeNotifierProvider<WardrobeProvider>.value(
+            value: provider,
+            child: WardrobeTheme(child: ItemFormScreen(item: data)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await _tapSave(tester);
+    // Back sistem (Android) saat request masih berjalan: form tidak tertutup.
+    await navigator.maybePop();
+    await tester.pump();
+    expect(find.byType(ItemFormScreen), findsOneWidget);
+
+    // Setelah server menjawab, hanya form yang tertutup.
+    repository.gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(ItemFormScreen), findsNothing);
+    expect(find.text('Halaman bawah'), findsOneWidget);
   });
 }

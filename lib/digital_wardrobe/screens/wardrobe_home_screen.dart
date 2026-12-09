@@ -223,6 +223,15 @@ class _WardrobeHomeScreenState extends State<WardrobeHomeScreen> {
             loading: provider.isRefreshing,
           ),
           const SizedBox(height: 16),
+        ] else if (provider.hasPartialData) ...[
+          // fetchContext gagal sebagian: status kunci/label bisa kurang.
+          OfflineBanner(
+            onRetry: provider.refresh,
+            loading: provider.isRefreshing,
+            message: OfflineBanner.partialMessage,
+            icon: Icons.info_outline_rounded,
+          ),
+          const SizedBox(height: 16),
         ],
         _WardrobeHero(
           totalItems: provider.items.length,
