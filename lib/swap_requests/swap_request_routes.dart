@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../digital_wardrobe/data/wardrobe_api.dart';
@@ -73,9 +72,9 @@ class SwapRequestNav {
   static void requestReload() => reloadSignal.value++;
 }
 
-/// Repository Swap Request dengan sesi login yang sama (CookieRequest).
+/// Repository Swap Request dengan klien API (dan token login) yang sama.
 SwapRequestRepository swapRepositoryOf(BuildContext context) =>
-    SwapRequestRepository(WardrobeApi(context.read<CookieRequest>()));
+    SwapRequestRepository(context.read<WardrobeApi>());
 
 /// Perbarui badge notifikasi di tab Request.
 void refreshSwapBadge(BuildContext context) {

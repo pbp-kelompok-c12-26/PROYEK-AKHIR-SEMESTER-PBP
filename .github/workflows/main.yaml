@@ -23,7 +23,8 @@ jobs:
       min_coverage: 0
       timeout_minutes: 15
 
-  # CD: build APK release setelah `build` berhasil, lalu unggah sebagai artefak.
+  # CD: build APK release setelah `build` berhasil, lalu unggah sebagai artefak
+  # (dipakai juga oleh job `release`).
   # Tanpa --dart-define: BASE_URL di lib/config.dart sudah default ke backend PWS.
   build_apk:
     needs: build
@@ -45,3 +46,24 @@ jobs:
         with:
           name: app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  # Rilis: setiap push ke main menerbitkan APK di GitHub Releases. Release terbaru
+  # selalu bisa diunduh dari:
+  # https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest
+  release:
+    needs: build_apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # izin membuat tag dan release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-release-apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: SwapDrobe build ${{ github.run_number }}
+          body: APK release otomatis dari commit ${{ github.sha }}.
+          files: app-release.apk
+          make_latest: true

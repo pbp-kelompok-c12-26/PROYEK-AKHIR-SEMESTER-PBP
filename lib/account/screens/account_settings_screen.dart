@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
@@ -19,6 +18,7 @@ import '../account_theme.dart';
 import '../../theme/pink_theme.dart';
 import '../../widgets/site_footer.dart';
 import '../../widgets/site_header.dart';
+import '../../services/auth_state.dart';
 
 /// Tab pengaturan akun (.acc-settings-tab).
 enum AccountSettingsTab { profile, security }
@@ -824,7 +824,7 @@ class _ProfileFormState extends State<_ProfileForm> {
     });
     try {
       final locations = await ItemsForSwapRepository(
-        WardrobeApi(context.read<CookieRequest>()),
+        context.read<WardrobeApi>(),
       ).fetchLocations();
       if (mounted) setState(() => _locations = locations);
     } catch (_) {
@@ -1410,16 +1410,12 @@ class _SecurityFormState extends State<_SecurityForm> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _deleting = true);
-    final request = context.read<CookieRequest>();
+    final auth = context.read<AuthState>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final message = await widget.repo.deleteAccount();
-      request.loggedIn = false;
-      request.jsonData = {};
-      request.cookies = {};
-      request.headers.remove('cookie');
-      await request.persist('{}');
+      await auth.clear(); // token ikut terhapus di server bersama akunnya
       navigator.pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const LoginPage()),
         (route) => false,

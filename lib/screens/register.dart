@@ -1,15 +1,13 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../account/account_theme.dart';
 import '../account/widgets/auth_widgets.dart';
-import '../config.dart';
 import 'login.dart';
 import '../theme/pink_theme.dart';
 import '../widgets/theme_toggle.dart';
+import '../digital_wardrobe/data/wardrobe_api.dart';
+import '../services/auth_state.dart';
 
 /// Satu kabupaten/kota dari endpoint /lokasi/ (data API Wilayah Indonesia di backend).
 class Location {
@@ -62,13 +60,13 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _loadLocations() async {
-    final request = context.read<CookieRequest>();
+    final api = context.read<WardrobeApi>();
     setState(() {
       _locationsLoading = true;
       _locationsError = null;
     });
     try {
-      final response = await request.get(apiUrl('/lokasi/'));
+      final response = await api.get('/lokasi/');
       final items = (response['locations'] as List<dynamic>? ?? const [])
           .map((item) => Location.fromJson(item as Map<String, dynamic>))
           .toList();
@@ -92,7 +90,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  Future<void> _register(CookieRequest request) async {
+  Future<void> _register() async {
     setState(() => _serverErrors = const {});
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
@@ -100,16 +98,13 @@ class _RegisterPageState extends State<RegisterPage> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      final response = await request.postJson(
-        apiUrl('/auth/register/'),
-        jsonEncode({
-          'username': _usernameController.text.trim(),
-          'phone_number': _phoneController.text.trim(),
-          'domicile_code': _domicile?.code ?? '',
-          'password1': _password1Controller.text,
-          'password2': _password2Controller.text,
-        }),
-      );
+      final response = await context.read<AuthState>().register({
+        'username': _usernameController.text.trim(),
+        'phone_number': _phoneController.text.trim(),
+        'domicile_code': _domicile?.code ?? '',
+        'password1': _password1Controller.text,
+        'password2': _password2Controller.text,
+      });
       if (!mounted) return;
 
       if (response['status'] == true) {
@@ -172,8 +167,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    final request = context.watch<CookieRequest>();
-
     return Theme(
       data: accountTheme(context),
       child: Scaffold(
@@ -346,7 +339,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       AccAuthActions(
                         submitLabel: 'Buat Akun',
                         loading: _loading,
-                        onSubmit: () => _register(request),
+                        onSubmit: _register,
                         onGuest: () => continueAsGuest(context),
                       ),
                       const SizedBox(height: 28),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
@@ -49,7 +48,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void initState() {
     super.initState();
-    _repo = CalendarRepository(context.read<CookieRequest>());
+    _repo = CalendarRepository(context.read<WardrobeApi>());
     final today = DateTime.now();
     _month = DateTime(today.year, today.month);
     // Future dibuat sekali di initState, bukan di build(), supaya API tidak

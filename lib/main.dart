@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'account/widgets/login_required_view.dart';
+import 'digital_wardrobe/data/wardrobe_api.dart';
 import 'items_for_swap/items_for_swap_routes.dart';
 import 'screens/account_screen.dart';
 import 'screens/explore_screen.dart';
@@ -11,6 +11,7 @@ import 'screens/login.dart';
 import 'screens/outfit_calendar_screen.dart';
 import 'screens/swap_requests_screen.dart';
 import 'screens/wardrobe_screen.dart';
+import 'services/auth_state.dart';
 import 'swap_requests/state/swap_unread_counter.dart';
 import 'swap_requests/swap_request_routes.dart';
 import 'theme/pink_theme.dart';
@@ -73,10 +74,13 @@ class SwapDrobeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Satu CookieRequest untuk seluruh aplikasi (pola Tutorial 8):
-    // menyimpan cookie sesi Django supaya semua modul memakai login yang sama.
-    return Provider(
-      create: (_) => CookieRequest(),
+    // State login (token) dan klien API dipakai bersama seluruh aplikasi
+    // (pola MultiProvider Tutorial 10).
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthState()),
+        Provider(create: (context) => WardrobeApi(context.read<AuthState>())),
+      ],
       child: ValueListenableBuilder<bool>(
         valueListenable: themeController ?? ThemeController.instance,
         builder: (context, pink, _) => MaterialApp(
@@ -92,15 +96,15 @@ class SwapDrobeApp extends StatelessWidget {
   }
 }
 
-/// Halaman awal: AppShell kalau sesi login tersimpan, selain itu halaman Login.
+/// Halaman awal: AppShell kalau token login tersimpan, selain itu halaman Login.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final request = context.read<CookieRequest>();
+    final auth = context.read<AuthState>();
     return FutureBuilder<void>(
-      future: request.init(),
+      future: auth.init(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Scaffold(
@@ -108,7 +112,7 @@ class AuthGate extends StatelessWidget {
             body: const Center(child: CircularProgressIndicator()),
           );
         }
-        return request.loggedIn ? const AppShell() : const LoginPage();
+        return auth.isLoggedIn ? const AppShell() : const LoginPage();
       },
     );
   }
@@ -178,7 +182,7 @@ class _AppShellState extends State<AppShell> {
         index: _selectedIndex,
         // Tamu ("Lanjutkan Tanpa Akun") hanya bisa membuka Jelajahi; modul lain
         // butuh login, sama seperti website yang mengarahkan ke halaman Login.
-        children: context.read<CookieRequest>().loggedIn
+        children: context.read<AuthState>().isLoggedIn
             ? _screens
             : [
                 _screens.first,

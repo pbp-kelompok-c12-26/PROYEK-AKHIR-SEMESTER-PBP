@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../../digital_wardrobe/data/wardrobe_api.dart';
@@ -33,7 +32,7 @@ class ScheduleDetailScreen extends StatefulWidget {
 
 class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
   late final CalendarRepository _repo =
-      widget.repository ?? CalendarRepository(context.read<CookieRequest>());
+      widget.repository ?? CalendarRepository(context.read<WardrobeApi>());
 
   OutfitSchedule? _schedule;
   String? _error;

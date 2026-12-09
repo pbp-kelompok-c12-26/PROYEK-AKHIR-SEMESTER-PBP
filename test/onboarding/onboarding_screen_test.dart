@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/onboarding/onboarding_screen.dart';
 
 import 'fake_onboarding_repository.dart';
+
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 Future<void> _open(
   WidgetTester tester,
@@ -24,8 +25,11 @@ Future<void> _open(
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
   await tester.pumpWidget(
-    Provider(
-      create: (_) => CookieRequest(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthState()),
+        Provider(create: (context) => WardrobeApi(context.read<AuthState>())),
+      ],
       child: MaterialApp(home: OnboardingScreen(repository: repository)),
     ),
   );

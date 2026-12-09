@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../explore/screens/liked_items_page.dart';
 import '../explore/widgets/auth_required_dialog.dart';
 import 'app_nav.dart';
+import '../services/auth_state.dart';
 
 const _navy = Color(0xFF171F63); // --sw-navy
 const _lavender = Color(0xFFC1C7D6); // --sw-lavender
@@ -44,7 +44,7 @@ class SiteFooter extends StatelessWidget {
   /// Buka tab AppShell (kembali ke halaman utama dulu kalau sedang di halaman
   /// lain). Selain Jelajahi butuh login, seperti data-auth-required di website.
   static void _openTab(BuildContext context, int index) {
-    if (index != 0 && !context.read<CookieRequest>().loggedIn) {
+    if (index != 0 && !context.read<AuthState>().isLoggedIn) {
       showAuthRequiredDialog(context);
       return;
     }
@@ -53,7 +53,7 @@ class SiteFooter extends StatelessWidget {
   }
 
   static void _openLiked(BuildContext context) {
-    if (!context.read<CookieRequest>().loggedIn) {
+    if (!context.read<AuthState>().isLoggedIn) {
       showAuthRequiredDialog(context);
       return;
     }

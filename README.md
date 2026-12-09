@@ -15,10 +15,10 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
 - **Repositori backend Django**: [PROYEK-TENGAH-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-TENGAH-SEMESTER-PBP)
 - **Dokumentasi API (Swagger)**: [/api/docs/](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/docs/) · [ReDoc](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/redoc/) · [skema OpenAPI](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/schema/)
 - **Desain Figma SwapDrobe**: [Figma Mobile Design SwapDrobe](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
-- **APK**: [GitHub Actions — workflow CI](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/actions/workflows/main.yaml)
-  - APK release dibuat otomatis oleh GitHub Actions setiap ada push ke `main`, setelah format, analisis, dan test lulus.
-  - Tautan mengarah ke halaman Actions, bukan langsung ke file APK, karena setiap build menghasilkan artefak dengan tautan baru dan artefak lama kedaluwarsa setelah 90 hari.
-  - Cara mengunduh: buka run teratas yang berstatus hijau ✅ → bagian **Artifacts** → unduh **`app-release-apk`** (berisi `app-release.apk`; perlu login GitHub).
+- **APK**: [Unduh APK terbaru (`app-release.apk`)](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest/download/app-release.apk) · [halaman GitHub Releases](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest)
+  - Setiap push ke `main`, GitHub Actions menjalankan cek format, analisis, dan test. Kalau semuanya lulus, APK release di-build lalu diterbitkan sebagai GitHub Release baru (`build-<nomor>`).
+  - Tautan di atas selalu mengarah ke release terbaru, jadi tidak perlu diganti setiap ada build baru. Release lama tetap tersimpan di halaman Releases.
+  - File APK bisa diunduh tanpa login GitHub.
 - **Video Promosi**: https://drive.google.com/file/d/1nOl8wSJatB1o_SRR83vW-90Imbft46ok/view?usp=drive_link
 
 ## Tampilan Aplikasi

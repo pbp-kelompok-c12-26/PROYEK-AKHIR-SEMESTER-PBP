@@ -3,8 +3,8 @@ import '../models/swap_request.dart';
 
 /// Akses endpoint DRF Swap Request (swap_requests/api_urls.py).
 ///
-/// Memakai [WardrobeApi] supaya sesi login, token CSRF, dan penanganan error
-/// sama dengan modul lain (pbp_django_auth hanya mendukung GET/POST tanpa CSRF).
+/// Memakai [WardrobeApi] supaya token login, method PATCH/DELETE, dan
+/// penanganan error sama dengan modul lain.
 class SwapRequestRepository {
   SwapRequestRepository(this.api);
 

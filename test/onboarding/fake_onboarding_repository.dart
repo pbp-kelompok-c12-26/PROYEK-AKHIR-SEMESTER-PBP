@@ -1,7 +1,7 @@
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/onboarding/onboarding_data.dart';
 import 'package:swapdrobe_mobile/onboarding/onboarding_repository.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 /// Repository palsu: menyimpan data di memori, tanpa server.
 class FakeOnboardingRepository extends OnboardingRepository {
@@ -10,7 +10,7 @@ class FakeOnboardingRepository extends OnboardingRepository {
       username: 'fanny',
       displayName: 'fanny',
     ),
-  }) : super(WardrobeApi(CookieRequest()));
+  }) : super(WardrobeApi(AuthState()));
 
   OnboardingProfile profile;
   ApiException? profileError;

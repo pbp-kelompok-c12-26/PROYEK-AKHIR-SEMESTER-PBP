@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:swapdrobe_mobile/digital_wardrobe/data/wardrobe_api.dart';
 import 'package:swapdrobe_mobile/items_for_swap/models/item_for_swap.dart';
 import 'package:swapdrobe_mobile/items_for_swap/repositories/items_for_swap_repository.dart';
 import 'package:swapdrobe_mobile/items_for_swap/screens/my_items_for_swap_page.dart';
 import 'package:swapdrobe_mobile/widgets/location_input.dart';
+import 'package:swapdrobe_mobile/services/auth_state.dart';
 
 Map<String, dynamic> listingJson({
   required int id,
@@ -52,7 +52,7 @@ Map<String, dynamic> listingJson({
 };
 
 class _FakeRepository extends ItemsForSwapRepository {
-  _FakeRepository(this.data) : super(WardrobeApi(CookieRequest()));
+  _FakeRepository(this.data) : super(WardrobeApi(AuthState()));
 
   List<ItemForSwap> data;
 
@@ -61,9 +61,7 @@ class _FakeRepository extends ItemsForSwapRepository {
 }
 
 Widget _app(_FakeRepository repository) => MaterialApp(
-  home: Scaffold(
-    body: MyItemsForSwapPage(request: CookieRequest(), repository: repository),
-  ),
+  home: Scaffold(body: MyItemsForSwapPage(repository: repository)),
 );
 
 void main() {
