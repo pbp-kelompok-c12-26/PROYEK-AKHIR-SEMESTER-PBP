@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swapdrobe_mobile/main.dart';
 import 'package:swapdrobe_mobile/widgets/site_nav_bar.dart';
+import 'package:swapdrobe_mobile/widgets/splash_screen.dart';
 import 'package:swapdrobe_mobile/widgets/theme_toggle.dart';
 import 'package:swapdrobe_mobile/services/auth_state.dart';
 
@@ -16,6 +17,43 @@ void mockSavedSession() {
 }
 
 void main() {
+  testWidgets('Splash tampil sekitar 2 detik, lalu membuka halaman Login', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SwapDrobeApp());
+    await tester.pump();
+
+    // Logo + nama aplikasi tampil, tanpa tagline.
+    expect(find.text('SwapDrobe'), findsOneWidget);
+    expect(find.byType(SwapDrobeSplash), findsOneWidget);
+
+    // Masih splash di tengah animasi.
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.byType(SwapDrobeSplash), findsOneWidget);
+    expect(find.text('Selamat datang kembali!'), findsNothing);
+
+    // Animasi selesai + fade ke halaman berikutnya.
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapDrobeSplash), findsNothing);
+    expect(find.text('Selamat datang kembali!'), findsOneWidget);
+  });
+
+  testWidgets('Splash membuka beranda kalau sesi login tersimpan', (
+    tester,
+  ) async {
+    mockSavedSession();
+    await tester.pumpWidget(const SwapDrobeApp());
+    await tester.pump();
+    expect(find.byType(SwapDrobeSplash), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapDrobeSplash), findsNothing);
+    expect(find.byType(SiteNavBar), findsOneWidget);
+    expect(find.text('Selamat datang kembali!'), findsNothing);
+  });
+
   testWidgets('Tanpa sesi tersimpan, aplikasi membuka halaman Login', (
     tester,
   ) async {
