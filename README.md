@@ -14,7 +14,7 @@ Aplikasi mobile dibuat dengan Flutter dan memakai web service Django REST Framew
 - **Website PWS / layanan backend**: [stephanie-revalina-swapdrobe.pws.cs.ui.ac.id](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
 - **Repositori backend Django**: [PROYEK-TENGAH-SEMESTER-PBP](https://github.com/pbp-kelompok-c12-26/PROYEK-TENGAH-SEMESTER-PBP)
 - **Dokumentasi API (Swagger)**: [/api/docs/](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/docs/) · [ReDoc](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/redoc/) · [skema OpenAPI](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/api/schema/)
-- **Desain Figma SwapDrobe**: [Figma Mobile Design SwapDrobe](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1) *(tautan dari proyek website; perbarui jika tersedia tautan khusus desain mobile)*
+- **Desain Figma SwapDrobe**: [Prototype Mobile SwapDrobe di Figma](https://www.figma.com/design/IYIk4KFx26bL2SRAvCVp8v/Prototype-Mobile-Apps-PBP---C12?node-id=2001-733&t=9jV1ZNbDW1iXOORr-1)
 - **APK**: [Unduh APK terbaru (`app-release.apk`)](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest/download/app-release.apk) · [halaman GitHub Releases](https://github.com/pbp-kelompok-c12-26/PROYEK-AKHIR-SEMESTER-PBP/releases/latest)
   - Setiap push ke `main`, GitHub Actions menjalankan cek format, analisis, dan test. Kalau semuanya lulus, APK release di-build lalu diterbitkan sebagai GitHub Release baru (`build-<nomor>`).
   - Tautan di atas selalu mengarah ke release terbaru, jadi tidak perlu diganti setiap ada build baru. Release lama tetap tersimpan di halaman Releases.
@@ -152,7 +152,7 @@ Perubahan data dari website maupun aplikasi mobile tersimpan pada backend yang s
 
 ### Kontrak API
 
-- **Autentikasi**: login lewat `/auth/login/` (`pbp_django_auth`), lalu semua request memakai cookie sesi yang sama. Request yang mengubah data membawa header `X-CSRFToken` dan `Referer` (ditangani `WardrobeApi`).
+- **Autentikasi (token)**: aplikasi login lewat `POST /auth/login/` dan menerima token dari Django REST Framework (`rest_framework.authtoken`). Token disimpan di perangkat, lalu dikirim di setiap request lewat header `Authorization: Token <key>`. Request dengan token tidak memerlukan CSRF. `POST /auth/logout/` mencabut token di server. Request tanpa token atau dengan token yang sudah tidak berlaku dibalas `401`, lalu aplikasi kembali ke halaman Login. Website tetap memakai sesi login Django biasa.
 - **Format error seragam** untuk semua endpoint `/api/`:
 
   ```json
@@ -179,12 +179,13 @@ lib/
 ├── account/               # Profil, edit profil, keamanan akun, profil publik
 ├── onboarding/            # Onboarding setelah login pertama
 ├── screens/               # Login, Register, dan pembungkus tab AppShell
+├── services/              # AuthState: token login (login, register, logout)
 └── widgets/               # komponen lintas modul: navigasi, like, lokasi, banner
 ```
 
 - **Per modul**: `models/` (parsing JSON), `data/` atau `repositories/` (request ke API), `logic/` (aturan bisnis murni yang mudah di-test), `state/` (Provider), `screens/`, dan `widgets/`.
-- **Satu klien HTTP**: semua modul memakai `WardrobeApi`, yang mengambil cookie sesi dari `CookieRequest` dan menambahkan CSRF. Klien ini juga mendukung `PATCH`, `DELETE`, dan multipart, serta mengubah error server menjadi `ApiException`, `NetworkException`, atau `SessionExpiredException`.
-- **State management**: `Provider` (`CookieRequest` untuk sesi, `WardrobeProvider` untuk Lemari) dan `ValueNotifier` untuk sinyal lintas modul, misalnya badge request baru dan muat ulang Lemari setelah pakaian ditawarkan.
+- **Satu klien HTTP**: semua modul memakai `WardrobeApi`, yang menambahkan header token dari `AuthState` ke setiap request. Klien ini juga mendukung `PATCH`, `DELETE`, dan multipart, serta mengubah error server menjadi `ApiException`, `NetworkException`, atau `SessionExpiredException`.
+- **State management**: `MultiProvider` di `main.dart` menyediakan `AuthState` (`ChangeNotifier` yang menyimpan token) dan `WardrobeApi` untuk seluruh aplikasi. `WardrobeProvider` dipakai untuk Lemari, dan `ValueNotifier` untuk sinyal lintas modul, misalnya badge request baru dan muat ulang Lemari setelah pakaian ditawarkan.
 - **Tema**: token warna, gradasi, bayangan, breakpoint, dan font Poppins diambil dari CSS website (`wardrobe_theme.dart`, `account_theme.dart`), lalu dipakai semua modul.
 - **Tema pink**: tombol di app bar (antara Disukai dan Akun) sama dengan *Aktifkan tema pink* di navbar website. Seperti `theme-pink.css`, tema ini hanya mengganti warna latar halaman, kartu, panel, dialog, input, kotak info, dan tempat foto. Pilihan disimpan di `SharedPreferences` dengan kunci `swapdrobe-theme`, sama dengan `localStorage` website. Warnanya disediakan lewat `ThemeExtension` (`lib/theme/pink_theme.dart`), jadi pergantian tema dianimasikan 180 ms tanpa memuat ulang halaman.
 - **Navigasi**: `AppShell` memakai `NavigationBar` dan `IndexedStack` sehingga posisi scroll tiap tab tetap. Antarmodul berpindah lewat fungsi rute per modul (`openListingDetail`, `openSwapRequestForm`, `openScheduleForm`, `openPublicProfile`, dan seterusnya).
@@ -247,7 +248,7 @@ Modul Lemari di aplikasi mobile adalah versi Flutter dari halaman Digital Wardro
 lib/digital_wardrobe/
 ├── models/          # ClothingItem, Outfit, pilihan (choices), WardrobeContext
 ├── logic/           # aturan bisnis murni: filter, status, validasi, kolase
-├── data/            # WardrobeApi (HTTP + sesi + CSRF), repository, cache offline
+├── data/            # WardrobeApi (HTTP + header token), repository, cache offline
 ├── state/           # WardrobeProvider (Provider + ChangeNotifier)
 ├── widgets/         # kartu, dialog, tombol hologram, komponen form
 ├── screens/         # Lemari, detail pakaian/outfit, form pakaian/outfit
@@ -272,10 +273,10 @@ Alur data: widget → `WardrobeProvider` → `WardrobeRepository` → `WardrobeA
 
 ### Catatan teknis
 
-- **Sesi dan CSRF**: API memakai `SessionAuthentication`, sehingga POST/PATCH/DELETE wajib membawa header `X-CSRFToken`; di HTTPS Django juga memeriksa header `Referer`. `pbp_django_auth` tidak mengirim keduanya dan tidak punya PATCH/DELETE/multipart, jadi modul ini memakai `WardrobeApi` yang mengambil cookie sesi dari `CookieRequest` (login yang sama) lalu menambahkan kedua header tersebut. Backend tidak diubah.
+- **Autentikasi token**: `WardrobeApi` mengirim header `Authorization: Token <key>` dari `AuthState`, jadi request `POST`, `PATCH`, `DELETE`, dan multipart (upload foto) tidak memerlukan cookie atau token CSRF. Kalau server membalas `401`, token dihapus dari perangkat dan pengguna diarahkan ke halaman Login.
 - **Data lintas modul**: serializer Digital Wardrobe tidak memuat status terkunci, ditawarkan, sudah di-swap, dan jumlah jadwal yang dihitung `views.py` di website. Aplikasi menyusunnya dari endpoint baca modul lain. Kalau swap request sudah disembunyikan oleh user, pakaian yang sudah di-swap bisa tampil sebagai *Sudah dihapus dari lemari*.
 - **Tanggal**: ditampilkan dalam UTC karena `TIME_ZONE` server adalah UTC, sehingga sama dengan website.
-- **Platform**: dibuat untuk APK Android. Di Flutter Web, simpan dan hapus ke PWS tidak berjalan karena cookie CSRF berada di domain lain.
+- **Platform**: dibuat dan diuji untuk APK Android.
 
 ### Menjalankan test modul
 
@@ -324,7 +325,7 @@ test/outfit_calendar/                # unit test model
 | `DELETE` | `/api/outfit-calendar/schedules/<id>/` | Menghapus jadwal |
 | `GET` | `/api/digital-wardrobe/outfits/` | Pilihan outfit di form dan foto kolase di kalender |
 
-Request memakai `WardrobeApi` dari modul Digital Wardrobe supaya cookie sesi, token CSRF, serta method `PATCH` dan `DELETE` ditangani dengan cara yang sama. Pembaruan `last_worn_date` dan penyimpanan *snapshot* dilakukan oleh backend.
+Request memakai `WardrobeApi` dari modul Digital Wardrobe supaya token login, method `PATCH` dan `DELETE`, serta format error ditangani dengan cara yang sama. Pembaruan `last_worn_date` dan penyimpanan *snapshot* dilakukan oleh backend.
 
 ```bash
 flutter test test/outfit_calendar
@@ -403,7 +404,7 @@ flutter test test/outfit_calendar
 
 | Method | Endpoint | Kegunaan |
 | :--- | :--- | :--- |
-| `POST` | `/auth/login/`, `/auth/register/`, `/auth/logout/` | Autentikasi (`pbp_django_auth`) |
+| `POST` | `/auth/login/`, `/auth/register/`, `/auth/logout/` | Login (mendapat token), daftar akun, dan logout (mencabut token) |
 | `GET` | `/auth/profile/`, `/auth/profile/listings/` | Profil Saya dan pakaian yang ditawarkan |
 | `GET`, `POST` | `/auth/profile/edit/` | Data form dan simpan Edit Profil (multipart) |
 | `POST` | `/auth/password/` | Ganti password |
@@ -415,7 +416,8 @@ flutter test test/outfit_calendar
 
 | Lokasi | Cakupan |
 | :--- | :--- |
-| `test/digital_wardrobe/` | Aturan bisnis, klien API (cookie, CSRF, multipart, format error), provider, dan widget Lemari |
+| `test/digital_wardrobe/` | Aturan bisnis, klien API (header token, multipart, format error), provider, dan widget Lemari |
+| `test/services/` | `AuthState`: login menyimpan token, login gagal, dan logout mencabut token |
 | `test/outfit_calendar/` | Model jadwal, thumbnail, format tanggal |
 | `test/items_for_swap/` | Model listing dan halaman Item Swap Saya |
 | `test/swap_requests/` | Logika status dan halaman Permintaan Swap |
@@ -428,9 +430,9 @@ Backend memiliki test terpisah di repositori Django, misalnya `PROJECTS/test_api
 
 ## Teknologi
 
-- **Mobile**: Flutter 3.47.9, `provider`, `pbp_django_auth`, `http`, `shared_preferences` (cache offline), `cached_network_image`, `image_picker`, dan `flutter_svg`
+- **Mobile**: Flutter 3.47.9, `provider`, `http`, `shared_preferences` (token login dan cache offline), `cached_network_image`, `image_picker`, dan `flutter_svg`
 - **Backend dan web service**: Django 5.2 dan Django REST Framework, `drf-spectacular` (OpenAPI/Swagger), PostgreSQL, serta Cloudinary
-- **CI/CD**: GitHub Actions (format, analyze, test, build APK)
+- **CI/CD**: GitHub Actions (format, analyze, test, build APK, lalu terbit di GitHub Releases)
 - **Website/backend PWS**: [SwapDrobe PWS](https://stephanie-revalina-swapdrobe.pws.cs.ui.ac.id/)
 
 ## Pengungkapan Penggunaan AI — Modul Digital Wardrobe (Mobile)
