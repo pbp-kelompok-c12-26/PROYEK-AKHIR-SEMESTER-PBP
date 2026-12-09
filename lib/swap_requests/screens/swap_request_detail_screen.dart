@@ -14,6 +14,7 @@ import '../swap_request_routes.dart';
 import '../widgets/swap_dialogs.dart';
 import '../widgets/swap_parts.dart';
 import '../../theme/pink_theme.dart';
+import '../../widgets/not_found_view.dart';
 
 /// Detail swap request (templates/swap_requests/detail.html + partials/detail_state.html).
 /// Tampilan berbeda untuk pengirim (requester) dan pemilik pakaian (owner).
@@ -39,6 +40,9 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
   SwapRequest? _swap;
   String? _error;
 
+  /// Server menjawab 404: swap request sudah dihapus / tidak ada.
+  bool _notFound = false;
+
   /// Aksi yang sedang diproses ('delete', 'accept', 'reject', 'confirm').
   String? _busy;
   String _choice = '';
@@ -56,13 +60,21 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
       setState(() {
         _swap = swap;
         _error = null;
+        _notFound = false;
         _choice = swap.myConfirmation;
       });
       // Detail menandai notifikasi sudah dilihat: perbarui badge tab Request.
       refreshSwapBadge(context);
     } catch (error) {
       if (!mounted) return;
-      if (_swap == null) setState(() => _error = swapErrorMessage(error));
+      if (_swap == null) {
+        setState(() {
+          _error = swapErrorMessage(error);
+          _notFound = isNotFoundError(error);
+        });
+        // Halaman "tidak tersedia" sudah menjelaskan, tidak perlu toast lagi.
+        if (_notFound) return;
+      }
       await handleSwapError(context, error);
     }
   }
@@ -170,6 +182,14 @@ class _SwapRequestDetailScreenState extends State<SwapRequestDetailScreen> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 64),
                   child: Center(child: CircularProgressIndicator()),
+                )
+              else if (swap == null && _notFound)
+                const NotFoundView(
+                  title: 'Swap request ini sudah tidak tersedia',
+                  text:
+                      'Request ini mungkin sudah dibatalkan atau dihapus, atau '
+                      'tautannya salah. Cek daftar Permintaan Swap untuk '
+                      'request yang masih aktif.',
                 )
               else if (swap == null)
                 EmptyState(
